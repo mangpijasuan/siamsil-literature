@@ -387,3 +387,57 @@ test("stored preferences are read safely: junk means defaults and off, and only 
   assert.deepEqual(parseSettings(JSON.stringify({ enabled: true, keys: { next: "k" } })).keys, DEFAULT_KEYS); // a clash falls back to the defaults
   assert.deepEqual(Object.keys(parseSettings(JSON.stringify({ enabled: true, draft: "SECRET", keys: {} }))).sort(), ["enabled", "keys"]);
 });
+
+import { LIMITS, StudioRateLimiter, bucketFor } from "./ratelimit.ts";
+
+test("a session is limited per kind of request, and each window starts over", () => {
+  const clock = { t: 1_000_000 };
+  const limiter = new StudioRateLimiter(() => clock.t);
+  for (let i = 0; i < LIMITS.write.limit; i++) assert.deepEqual(limiter.hit("write", "s1"), { allowed: true });
+  const refused = limiter.hit("write", "s1");
+  assert.equal(refused.allowed, false);
+  assert.ok(!refused.allowed && refused.retryAfterSeconds >= 1 && refused.retryAfterSeconds <= 60);
+  assert.deepEqual(limiter.hit("write", "s2"), { allowed: true }, "another session is not affected");
+  assert.deepEqual(limiter.hit("read", "s1"), { allowed: true }, "another bucket is not affected");
+  clock.t += LIMITS.write.windowMs;
+  assert.deepEqual(limiter.hit("write", "s1"), { allowed: true }, "a new window starts over");
+});
+
+test("decisions and edits are the tightest limit, and sign-in is limited as a whole", () => {
+  assert.ok(LIMITS.write.limit < LIMITS.search.limit && LIMITS.search.limit < LIMITS.read.limit);
+  assert.equal(bucketFor("decision"), "write");
+  assert.equal(bucketFor("sense_edit"), "write");
+  assert.equal(bucketFor("entry_edit"), "write");
+  assert.equal(bucketFor("search"), "search");
+  for (const kind of ["summary", "senses", "sense", "history", "entry"]) assert.equal(bucketFor(kind), "read", kind);
+  const limiter = new StudioRateLimiter(() => 5);
+  let refused = 0;
+  for (let i = 0; i < LIMITS.signin.limit + 5; i++) if (!limiter.hit("signin", "anonymous").allowed) refused += 1;
+  assert.equal(refused, 5);
+});
+
+test("the limiter table cannot grow without bound", () => {
+  const limiter = new StudioRateLimiter(() => 1);
+  for (let i = 0; i < 12_000; i++) limiter.hit("read", `session-${i}`);
+  assert.ok((limiter as unknown as { counts: Map<string, unknown> }).counts.size <= 5_000);
+});
+
+test("Studio code logs nothing but fixed phrases, and keeps no review data or token in browser storage", () => {
+  const roots = [join(import.meta.dirname, "..", "..", "app", "(studio)"), join(import.meta.dirname), join(import.meta.dirname, "..", "..", "components", "studio")];
+  const walk = (dir: string): string[] => readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    return statSync(path).isDirectory() ? walk(path) : /\.tsx?$/.test(entry) ? [path] : [];
+  });
+  const sources = roots.flatMap(walk).filter((path) => !path.endsWith(".test.ts"));
+  assert.ok(sources.length > 20, `found ${sources.length} files`);
+  for (const path of sources) {
+    const source = readFileSync(path, "utf8");
+    // The only console call is the sign-in failure log, which writes a stage and a fixed reason or an error class.
+    const logs = source.match(/console\.\w+\(/g) ?? [];
+    assert.ok(path.endsWith("oidc.ts") ? logs.length === 1 : logs.length === 0, `${path} has ${logs.length} console calls`);
+    assert.ok(!/sessionStorage|indexedDB|document\.cookie/.test(source), `${path} touches browser storage`);
+    // localStorage is for the shortcut preference only.
+    if (/localStorage/.test(source)) assert.ok(path.endsWith("StudioWorkspace.tsx"), `${path} uses localStorage`);
+    assert.ok(!/accessToken[^;\n]*(console|JSON\.stringify|Response|NextResponse)/.test(source), `${path} may send the token somewhere`);
+  }
+});

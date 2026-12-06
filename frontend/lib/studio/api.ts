@@ -1,7 +1,8 @@
 import "server-only";
 
 import { studioConfig } from "./config";
-import { sessionStore } from "./store";
+import { bucketFor } from "./ratelimit";
+import { sessionStore, studioLimiter } from "./store";
 import { safeWriteError, type DecisionRequest, type EntryEditRequest, type SenseEditRequest } from "./writes";
 import type { StudioSession } from "./session";
 
@@ -104,6 +105,9 @@ async function readCapped(response: Response): Promise<unknown> {
 }
 
 export async function callOwnerApi(session: StudioSession, call: OwnerCall): Promise<OwnerResult> {
+  // Counted per session before anything is built or sent, so a refused request costs the API nothing.
+  const verdict = studioLimiter().hit(bucketFor(call.kind), session.id);
+  if (!verdict.allowed) return { ...genericError(429), retryAfter: String(verdict.retryAfterSeconds) };
   let planned;
   try {
     planned = target(call);
