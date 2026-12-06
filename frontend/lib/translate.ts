@@ -154,3 +154,32 @@ export function looksEnglish(text: string): boolean {
   const hits = words.filter((word) => ENGLISH_WORDS.has(word)).length;
   return hits >= 1 && hits / words.length >= 0.3;
 }
+
+const POS_NAMES: Record<string, string> = {
+  n: "Noun", noun: "Noun", v: "Verb", verb: "Verb", vi: "Verb", vt: "Verb", adj: "Adjective", adjective: "Adjective", a: "Adjective",
+  adv: "Adverb", adverb: "Adverb", prep: "Preposition", preposition: "Preposition", conj: "Conjunction", conjunction: "Conjunction",
+  pron: "Pronoun", pronoun: "Pronoun", interj: "Exclamation", excl: "Exclamation", exclamation: "Exclamation", int: "Exclamation",
+  num: "Number", numeral: "Number", phrase: "Phrase", art: "Article", det: "Determiner", part: "Particle",
+};
+
+/** English grammar names for the abbreviations a dictionary entry uses; anything unknown is shown as written (capitalised). */
+export function partOfSpeechName(raw: string | null | undefined): string {
+  const value = (raw ?? "").trim().replace(/\.$/, "");
+  if (!value) return "Entry";
+  return POS_NAMES[value.toLowerCase()] ?? value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export type DefinitionGroup<T> = { heading: string; items: T[] };
+
+/** Dictionary matches only, grouped by part of speech in the order they first appear (best match first). Nothing is added or changed. */
+export function definitionGroups<T extends { source: string; part_of_speech?: string | null }>(matches: T[]): DefinitionGroup<T>[] {
+  const groups: DefinitionGroup<T>[] = [];
+  for (const match of matches) {
+    if (match.source !== "dictionary") continue;
+    const heading = partOfSpeechName(match.part_of_speech);
+    const group = groups.find((g) => g.heading === heading);
+    if (group) group.items.push(match);
+    else groups.push({ heading, items: [match] });
+  }
+  return groups;
+}
