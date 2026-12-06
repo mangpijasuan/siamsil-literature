@@ -169,77 +169,88 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
     toggle({ id: savedId(result), source: query, target: result.translation, direction, system: result.system, version: result.system_version, at: Date.now() });
   }
 
+  const showGenerate = !loading && (!!current?.error || (!auto && !current));
   return (
     <section className="tr-exp" id="tr-experimental" aria-label="Machine translation (experimental)">
-      <div className="tr-exp-mode"><span className="tr-chip tr-chip-experimental">Experimental MT</span><span>Optional · generated, not verified</span></div>
-      {systems.length > 1 && (
-        <label className="tr-exp-model-pick">
-          <span className="tr-side-label">Experimental model</span>
-          <select
-            className="tr-exp-select"
-            value={system ?? ""}
-            onChange={(event) => {
-              setSystem(event.target.value);
-              setAnswer(null);
-            }}
-          >
-            {systems.map((item) => (
-              <option key={item.name} value={item.name}>
-                {modelLabel(item.name)}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <button
-        type="button"
-        className="tr-exp-switch"
-        disabled={loading || !query.trim()}
-        aria-describedby={hosted ? "tr-exp-provider-note" : undefined}
-        onClick={generate}
-      >
-        {current?.error ? "Try again (experimental)" : current?.result ? "Regenerate (experimental)" : "Generate translation (experimental)"}
-      </button>
-      <label className="tr-exp-auto">
-        <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
-        <span>Generate automatically when I translate{hosted ? " (sends the text to the hosted provider)" : ""}</span>
-      </label>
-      {hosted && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
-
       {(loading || current) && (
         <div className={`tr-exp-card${loading ? " is-pending" : ""}`} aria-busy={loading}>
-          <div className="tr-exp-head">
-            <span className="tr-chip tr-chip-experimental">Experimental</span>
-            <span className="tr-chip tr-chip-unverified">Unreviewed</span>
-            <span className="tr-side-label tr-exp-title">Machine translation · {shown.target.name}</span>
-          </div>
+          <p className="tr-exp-lang" lang="en">{shown.target.name}</p>
           {loading && <p className="tr-exp-loading" role="status">{progress ? `Translating… ${progress.done} of ${progress.total} sentences done` : "Translating…"}</p>}
           {current?.error && <p className="tr-exp-error" role="alert">{current.error}</p>}
           {current?.result && (
             <>
               <p className="font-playfair tr-exp-text" lang={LANG_ATTR[shown.target.code]}>{current.result.translation}</p>
-              <p className="tr-exp-note">{current.result.note}</p>
-              <p className="tr-exp-model">
-                Model: {current.result.system} ({current.result.system_version})
-              </p>
               <div className="tr-exp-actions">
-                <button type="button" className="tr-action" onClick={() => copyResult(current.result!.translation)}>
-                  <IconCopy /> {copied ? "Copied" : "Copy"}
+                <button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name} translation`} title={copied ? "Copied" : "Copy"} onClick={() => copyResult(current.result!.translation)}>
+                  <IconCopy />
                 </button>
                 <button
                   type="button"
-                  className={`tr-action tr-exp-save${isSaved(savedId(current.result)) ? " saved" : ""}`}
+                  className={`tr-icon-action tr-exp-save${isSaved(savedId(current.result)) ? " saved" : ""}`}
                   aria-pressed={isSaved(savedId(current.result))}
+                  aria-label={isSaved(savedId(current.result)) ? "Saved on this device" : "Save this translation on this device"}
                   title="Saved on this device only, marked experimental and unreviewed"
                   onClick={() => saveResult(current.result!)}
                 >
-                  <IconBookmark filled={isSaved(savedId(current.result))} /> {isSaved(savedId(current.result)) ? "Saved" : "Save"}
+                  <IconBookmark filled={isSaved(savedId(current.result))} />
                 </button>
+                <span className="tr-exp-copied" role="status">{copied ? "Copied" : ""}</span>
               </div>
+              <p className="tr-exp-meta">
+                <span className="tr-chip tr-chip-experimental">Experimental</span>
+                <span className="tr-chip tr-chip-unverified">Unreviewed</span>
+                <span className="tr-exp-model">Model: {current.result.system} ({current.result.system_version})</span>
+              </p>
+              <details className="tr-exp-about">
+                <summary>About this translation</summary>
+                <p className="tr-exp-note">{current.result.note}</p>
+              </details>
             </>
           )}
         </div>
       )}
+      {showGenerate && (
+        <button
+          type="button"
+          className="tr-exp-switch"
+          disabled={!query.trim()}
+          aria-describedby={hosted ? "tr-exp-provider-note" : undefined}
+          onClick={generate}
+        >
+          {current?.error ? "Try again (experimental)" : "Generate translation (experimental)"}
+        </button>
+      )}
+      {hosted && !auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
+      <details className="tr-exp-options">
+        <summary>Options</summary>
+        {systems.length > 1 && (
+          <label className="tr-exp-model-pick">
+            <span className="tr-side-label">Experimental model</span>
+            <select
+              className="tr-exp-select"
+              value={system ?? ""}
+              onChange={(event) => {
+                setSystem(event.target.value);
+                setAnswer(null);
+              }}
+            >
+              {systems.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {modelLabel(item.name)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="tr-exp-auto">
+          <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
+          <span>Generate automatically when I translate{hosted ? " (sends the text to the hosted provider)" : ""}</span>
+        </label>
+        {hosted && auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
+        {current?.result && (
+          <button type="button" className="tr-exp-switch" disabled={loading || !query.trim()} onClick={generate}>Regenerate (experimental)</button>
+        )}
+      </details>
     </section>
   );
 }
