@@ -329,3 +329,6 @@ html[data-app-theme="dark"] :is(.sr-status, .tr-chip, .tr-chip-unverified, .tr-c
 html[data-app-theme="dark"] :is(.sr-feature, .sr-resource-rail a, .sr-panel, .sr-daily-meta):hover { border-color: var(--ds-line-strong); }
 html[data-app-theme="dark"] .sr-home .sr-reference-top { margin-top: 28px; }
 .sr-home .sr-reference-top + .sr-section-title { margin-top: 36px; }
+
+/* Full-screen tool pages (Translate, Dictionary) are titled in Google Sans, with no emblem. */
+.shell-brand-translate .literature-wordmark { font-family: var(--font-google-sans), var(--font-inter), system-ui, sans-serif; font-weight: 500; letter-spacing: 0; font-size: 22px; }

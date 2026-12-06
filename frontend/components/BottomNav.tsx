@@ -11,6 +11,9 @@ const TABS = [
   { href: "/bible", Icon: IconCross, label: "Bible" },
 ];
 
+// Full-screen tools: no floating bar over their controls. The menu button in the top bar reaches every page.
+const TOOL_PAGES = ["/zomitranslate", "/zomidictionary"];
+
 const MORE_PAGES = ["/church-manager", "/library", "/songs", "/learning", "/chat", "/workspace", "/profile"];
 
 function MoreIcon() {
@@ -27,8 +30,7 @@ export default function BottomNav() {
   // so an unknown address (a 404) highlights nothing.
   const onMorePage = MORE_PAGES.some((href) => pathname.startsWith(href));
 
-  // Siamsil Translate is a full-screen tool: no floating bar over the language buttons. The menu button in the top bar reaches every page.
-  if (isWebsiteRoute(pathname) || pathname === "/zomitranslate") return null;
+  if (isWebsiteRoute(pathname) || TOOL_PAGES.includes(pathname)) return null;
 
   return (
     <nav className="bottom-nav" aria-label="Main sections">
