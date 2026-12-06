@@ -154,11 +154,7 @@ export default function TranslateClient({
 
   return (
     <div className="tr-root tr-workbench-page">
-      <header className="tr-workbench-heading">
-        <p className="tr-workbench-kicker">SIAMSIL LANGUAGE TOOLS</p>
-        <h1 className="font-playfair tr-h1">Zomi Translate</h1>
-        <p>Translate text, and look up stored matches with source and review status.</p>
-      </header>
+      <h1 className="tr-sr-only">Siamsil Translate</h1>
 
       <div className="tr-body tr-workbench-body">
         <form className="tr-workbench" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
@@ -206,7 +202,7 @@ export default function TranslateClient({
                 if (text.trim() && !pending) submit(text);
               }
             }}
-            placeholder={`Type ${chosen.source.name}…`}
+            placeholder="Enter text"
             aria-label={`${chosen.source.name} text to look up`}
             lang={chosen.source.code}
           />
@@ -265,12 +261,12 @@ export default function TranslateClient({
           </section>
         </div>
         </form>
-        <div className="tr-notice">
-          <IconInfo />
+        <details className="tr-notice tr-notice-details">
+          <summary><IconInfo /> About these results</summary>
           <p>
             Stored matches retain their source and review status. Corpus examples are machine-translated; unreviewed matches are not verified. Bible matches are published text. Experimental generation is opt-in and shown separately. <Link href="/resources">Source information →</Link>
           </p>
-        </div>
+        </details>
 
         <div className="tr-workbench-starters">
           <div className="word-section-label">{selected === "ctd-en" ? "Try English → Zomi" : "Try"}</div>

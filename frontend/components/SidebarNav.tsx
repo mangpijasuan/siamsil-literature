@@ -213,7 +213,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
           </button>
 
           <Link href="/" className="shell-brand shell-brand-mobile" aria-label="Siamsil Literature home">
-            <BrandWordmark />
+            <BrandWordmark label={pathname === "/zomitranslate" ? "Siamsil Translate" : undefined} />
           </Link>
 
           {pathname === "/chat" ? null : pathname === "/zomidictionary" ? (

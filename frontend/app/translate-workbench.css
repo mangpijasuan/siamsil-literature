@@ -126,3 +126,42 @@ html[data-app-theme="dark"] .tr-workbench-page .tr-count { color: var(--ds-ink-2
 
 .tr-workbench-page .tr-output-panel .tr-exp { margin-top: 12px; }
 .tr-workbench-page .tr-exp-auto { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 13px; color: var(--ds-ink-2); }
+
+/* ── Siamsil Translate: a clean, Google-Translate-style screen ───────────────────────────────────────────────────── */
+.tr-sr-only, .tr-workbench-page .tr-language-picker label, .tr-workbench-page .tr-source-panel > .tr-panel-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+.tr-workbench-page .tr-workbench-body { padding-top: clamp(14px, 3vw, 28px); }
+.tr-workbench-page .tr-notice-details { padding: 0; border: 0; background: none; }
+.tr-workbench-page .tr-notice-details summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--ds-ink-2); font-size: 13px; }
+.tr-workbench-page .tr-notice-details summary:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; border-radius: 6px; }
+.tr-workbench-page .tr-notice-details[open] { padding: 8px 12px; border: 1px solid var(--ds-line); border-left: 3px solid #D4AF37; background: var(--ds-surface); }
+.tr-workbench-page .tr-notice-details p { margin: 4px 0 0; }
+@media (max-width: 767px) {
+  .tr-workbench-page .tr-workbench-body { padding-inline: 12px; }
+  .tr-workbench-page .tr-workbench { display: flex; flex-direction: column; gap: 12px; border: 0; background: none; overflow: visible; }
+  .tr-workbench-page .tr-workbench-panels { order: 1; border: 1px solid var(--ds-line); border-radius: 28px; background: var(--ds-surface); overflow: clip; }
+  .tr-workbench-page .tr-language-bar { order: 2; padding: 0; border: 0; background: none; grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); grid-template-rows: 56px; gap: 6px; align-items: center; }
+  .tr-workbench-page .tr-language-picker { grid-row: 1; display: block; }
+  .tr-workbench-page .tr-swap { grid-row: 1; background: none; border: 0; color: var(--ds-ink-2); }
+  .tr-workbench-page .tr-language-picker select { height: 56px; min-height: 56px; border: 0; border-radius: 18px; background: var(--ds-surface); color: var(--ds-ink); font-size: 17px; font-weight: 500; text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; padding-inline: 10px; }
+  .tr-workbench-page .tr-source-panel { min-height: 34vh; padding: 20px 20px 14px; }
+  .tr-workbench-page .tr-input { font-size: 26px; line-height: 1.35; min-height: 150px; padding: 0; }
+  .tr-workbench-page .tr-input:placeholder-shown { height: 150px; min-height: 150px; }
+  .tr-workbench-page .tr-input::placeholder { font-size: 28px; color: var(--ds-ink-3); }
+  .tr-workbench-page .tr-output-panel { background: var(--ds-surface-2); border-top: 1px solid var(--ds-line); padding: 18px 20px; min-height: 0; }
+  .tr-workbench-page .tr-output-panel > .tr-panel-label { margin-bottom: 8px; }
+  .tr-workbench-page .tr-output-panel:has(.tr-output-placeholder):not(:has(.tr-exp)) { display: none; }
+  .tr-workbench-page .tr-submit { border-radius: 999px; min-height: 48px; padding-inline: 22px; }
+  .tr-workbench-page .tr-count { display: none; }
+  .tr-workbench-page .tr-workbench-starters, .tr-workbench-page .tr-notice-details { order: 3; }
+}
+@media (max-width: 767px) {
+  /* The generated translation is the answer: no boxes within boxes, and the stored-match notice steps aside when it is present. */
+  .tr-workbench-page .tr-output-panel:has(.tr-exp) .tr-output-empty { display: none; }
+  .tr-workbench-page .tr-output-panel .tr-exp { margin-top: 0; padding: 0; border: 0; background: none; display: flex; flex-direction: column; }
+  .tr-workbench-page .tr-output-panel .tr-exp-card { order: -1; border: 0; padding: 0 0 12px; background: none; }
+  .tr-workbench-page .tr-exp-text { font-size: 24px; line-height: 1.4; font-weight: 500; }
+  .tr-workbench-page .tr-exp-mode > span:not(.tr-chip) { display: none; }
+  .tr-workbench-page .tr-exp-switch { align-self: flex-start; min-height: 40px; }
+  .tr-workbench-page .tr-exp-note { font-size: 12px; }
+}
+html[data-app-theme="dark"] .tr-workbench-page :is(.tr-side-label, .tr-exp-model) { color: var(--ds-ink-2); }
