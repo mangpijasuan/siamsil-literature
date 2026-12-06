@@ -29,6 +29,11 @@ function IconBookmark({ filled }: { filled?: boolean }) {
   );
 }
 
+/** A model version may be a build timestamp; show only its date. */
+function shortVersion(version: string): string {
+  return /^\d{4}-\d{2}-\d{2}T/.test(version) ? version.slice(0, 10) : version;
+}
+
 function modelLabel(name: string): string {
   if (name.includes("bible")) return "Bible (experimental)";
   if (name.includes("everyday")) return "Everyday (experimental)";
@@ -199,7 +204,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
               <p className="tr-exp-meta">
                 <span className="tr-chip tr-chip-experimental">Experimental</span>
                 <span className="tr-chip tr-chip-unverified">Unreviewed</span>
-                <span className="tr-exp-model">Model: {current.result.system} ({current.result.system_version})</span>
+                <span className="tr-exp-model">Model: {current.result.system} · {shortVersion(current.result.system_version)}</span>
               </p>
               <details className="tr-exp-about">
                 <summary>About this translation</summary>

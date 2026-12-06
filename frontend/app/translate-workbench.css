@@ -213,3 +213,20 @@ html body:has(.tr-workbench-page) { padding-bottom: max(20px, env(safe-area-inse
 }
 .tr-workbench-page .tr-icon-action svg { width: 20px; height: 20px; }
 .tr-workbench-page .tr-output-panel:has(.tr-exp-card) > .tr-panel-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ── Smoother input and output: regular weight, grayscale smoothing, one rounded focus ring, no square corners inside the card ── */
+.tr-workbench-page { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+.tr-workbench-page .tr-input { font-weight: 400; letter-spacing: 0; resize: none; caret-color: var(--ds-focus); background: transparent; border: 0; box-shadow: none; }
+.tr-workbench-page .tr-output-text, .tr-workbench-page .tr-exp-text { font-weight: 400; letter-spacing: 0; }
+.tr-workbench-page .tr-source-panel:has(.tr-input:focus-visible) { box-shadow: none; }
+.tr-workbench-page .tr-workbench:has(.tr-input:focus-visible) { border-color: var(--ds-focus); box-shadow: 0 0 0 1px var(--ds-focus); }
+.tr-workbench-page .tr-completion, .tr-workbench-page .tr-suggestion { font-weight: 400; }
+@media (max-width: 767px) {
+  .tr-workbench-page .tr-workbench:has(.tr-input:focus-visible) { border-color: transparent; box-shadow: none; }
+  .tr-workbench-page .tr-workbench-panels:has(.tr-input:focus-visible) { border-color: var(--ds-focus); box-shadow: 0 0 0 1px var(--ds-focus); }
+  .tr-workbench-page .tr-input-bar, .tr-workbench-page .tr-input { border-top: 0; border-bottom: 0; }
+  .tr-workbench-page .tr-input-bar { margin-top: 6px; }
+  /* After a translation the language bar and the planned-feature row step aside; tapping the input brings the language bar back. */
+  .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text):not(:has(.tr-input:focus)) .tr-language-bar { display: none; }
+  .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text) .tr-soon-row, .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text) .tr-soon-note { display: none; }
+}
