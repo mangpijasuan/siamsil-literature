@@ -5,6 +5,7 @@ import {
   DEFAULT_DIRECTION,
   isCurrentLookup,
   definitionGroups,
+  groupByPartOfSpeech,
   isLongText,
   partOfSpeechName,
   looksEnglish,
@@ -164,4 +165,13 @@ test("dictionary matches are grouped by part of speech, and nothing else is adde
   assert.equal(partOfSpeechName("excl."), "Exclamation");
   assert.equal(partOfSpeechName("  "), "Entry");
   assert.equal(partOfSpeechName("particle word"), "Particle word");
+});
+
+test("any entries can be grouped by part of speech without losing or reordering them", () => {
+  const rows = [{ id: 1, part_of_speech: "v" }, { id: 2, part_of_speech: "n." }, { id: 3, part_of_speech: "v." }, { id: 4 }, { id: 5, part_of_speech: "n" }];
+  const groups = groupByPartOfSpeech(rows);
+  assert.deepEqual(groups.map((g) => g.heading), ["Verb", "Noun", "Entry"]);
+  assert.deepEqual(groups.map((g) => g.items.map((r) => r.id)), [[1, 3], [2, 5], [4]]);
+  assert.equal(groups.flatMap((g) => g.items).length, rows.length);
+  assert.deepEqual(groupByPartOfSpeech([]), []);
 });

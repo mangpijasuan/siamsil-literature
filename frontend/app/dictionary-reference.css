@@ -139,3 +139,20 @@ html body .dict-root .dict-primary-submit:disabled { opacity: .75; cursor: progr
 }
 @media (min-width: 960px) { .dict-root .dict-back-text, .dict-root .dict-detail-close { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .dict-detail { transition: none; } }
+
+/* ── Dictionary improvements, part 2: groups by part of speech, strip fades, word of the day, Zomi spelling help ── */
+.dict-root .dict-pos-heading { margin: 0; padding: 14px 20px 4px; font-size: 14px; font-weight: 600; color: var(--ds-gold-ink); }
+.dict-root .dict-alpha-strip-mobile { --fade: 28px; }
+@media (max-width: 959px) {
+  .dict-root .dict-alpha-strip-mobile[data-fade-right="true"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); }
+  .dict-root .dict-alpha-strip-mobile[data-fade-left="true"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent); }
+  .dict-root .dict-alpha-strip-mobile[data-fade-left="true"][data-fade-right="true"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+}
+.dict-root .dict-wotd { display: grid; gap: 4px; justify-items: center; width: min(100%, 420px); margin: 18px auto 4px; padding: 16px 18px; text-align: center; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 22px; color: var(--ds-ink); text-decoration: none; }
+.dict-root .dict-wotd:hover { border-color: #D4AF37; }
+.dict-root .dict-wotd:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+.dict-root .dict-wotd-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-gold-ink); }
+.dict-root .dict-wotd-word { font-size: 26px; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.dict-root .dict-wotd-zomi { font-size: 18px; color: var(--ds-link); overflow-wrap: anywhere; }
+.dict-root .dict-wotd-meta { font-size: 12px; color: var(--ds-ink-2); }
+.dict-root .dict-header > div:not(.dict-search-row) { max-width: 880px; margin-inline: auto; width: 100%; }
