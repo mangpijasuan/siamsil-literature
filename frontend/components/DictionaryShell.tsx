@@ -148,7 +148,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
     <div className="dict-root">
       {/* ── Page header ── */}
       <div className="dict-header">
-        <h1 className="font-playfair dict-h1">Zomi Dictionary</h1>
+        <h1 className="dict-sr-only">Siamsil Dictionary</h1>
 
         <Link
           href={hrefFor({ dir: direction === "en-ctd" ? "ctd-en" : "en-ctd" })}
@@ -159,7 +159,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
           <span className="dict-swap-icon" aria-hidden="true"><IconSwap /></span>
           <span>{direction === "en-ctd" ? "Zomi" : "English"}</span>
         </Link>
-        <p className="dict-direction-note">{direction === "en-ctd" ? "English → Zomi" : "Zomi → English"} · Bidirectional lookup · <span>ISO 639-3: ctd</span></p>
+        <p className="dict-direction-note dict-sr-only">{direction === "en-ctd" ? "English → Zomi" : "Zomi → English"} · Bidirectional lookup · <span>ISO 639-3: ctd</span></p>
 
         <div className="dict-search-row">
           <form action="/zomidictionary" method="GET" className="dict-search-form" role="search" aria-label="Dictionary lookup">
@@ -169,7 +169,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               id="dictionary-query"
               type="search"
               defaultValue={query}
-              placeholder="Search English or Zomi…"
+              placeholder="Search a word"
               aria-label={direction === "en-ctd" ? "Search English headwords" : "Search Zomi words"}
               className="dict-search-input"
               list="dict-word-completions"

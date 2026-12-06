@@ -81,6 +81,9 @@ function MenuIcon() {
 // The Siamsil Technology Hub lockup: the quill-and-books mark with the SIAMSIL wordmark and tagline, white and gold on a
 // transparent background, for the navy bars. logo-lockup-light.png is the version for light backgrounds; logo-og.png is the
 // lockup on navy for link previews. All are built by scripts/build-brand.py (design/brand/README.md).
+/** Full-screen tools are titled by name in the top bar, with no emblem. */
+const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary" };
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
@@ -212,8 +215,8 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
             <MenuIcon />
           </button>
 
-          <Link href="/" className={`shell-brand shell-brand-mobile${pathname === "/zomitranslate" ? " shell-brand-translate" : ""}`} aria-label={pathname === "/zomitranslate" ? "Siamsil Translate, go to home" : "Siamsil Literature home"}>
-            {pathname === "/zomitranslate" ? <BrandWordmark label="Siamsil Translate" emblem={false} /> : <BrandWordmark />}
+          <Link href="/" className={`shell-brand shell-brand-mobile${TOOL_TITLES[pathname] ? " shell-brand-translate" : ""}`} aria-label={TOOL_TITLES[pathname] ? `${TOOL_TITLES[pathname]}, go to home` : "Siamsil Literature home"}>
+            {TOOL_TITLES[pathname] ? <BrandWordmark label={TOOL_TITLES[pathname]} emblem={false} /> : <BrandWordmark />}
           </Link>
 
           {pathname === "/chat" ? null : pathname === "/zomidictionary" ? (
