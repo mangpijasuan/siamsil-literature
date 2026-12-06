@@ -3,13 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useSavedTranslations } from "@/lib/localData";
 import { savedTranslationId } from "@/lib/workspace";
-import {
-  ApiError,
-  type ExperimentalTranslation as Result,
-  type ExperimentalTranslationStatus,
-  getExperimentalTranslationStatus,
-  translateExperimental,
-} from "@/lib/api";
+import { ApiError, type ExperimentalTranslation as Result, translateExperimental } from "@/lib/api";
+import TranslateFeedback from "@/components/TranslateFeedback";
+import { modelLabel, useMtSettings } from "@/lib/mtSettings";
 import { type Direction, languages, splitSentences } from "@/lib/translate";
 
 const LANG_ATTR = { en: "en", ctd: "ctd" } as const;
@@ -18,6 +14,13 @@ function IconCopy() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+  );
+}
+function IconShare() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" /><polyline points="16 6 12 2 8 6" /><line x1="12" y1="2" x2="12" y2="15" />
     </svg>
   );
 }
@@ -32,13 +35,6 @@ function IconBookmark({ filled }: { filled?: boolean }) {
 /** A model version may be a build timestamp; show only its date. */
 function shortVersion(version: string): string {
   return /^\d{4}-\d{2}-\d{2}T/.test(version) ? version.slice(0, 10) : version;
-}
-
-function modelLabel(name: string): string {
-  if (name.includes("bible")) return "Bible (experimental)";
-  if (name.includes("everyday")) return "Everyday (experimental)";
-  if (name === "OpenAI") return "Hosted (experimental)";
-  return name;
 }
 
 /** Opt-in machine translation, shown apart from Siamsil's stored translations and always labelled experimental. */
@@ -56,8 +52,8 @@ function readAuto(): boolean | null {
 export default function ExperimentalTranslation({ query, direction }: { query: string; direction: Direction }) {
   const [autoChoice, setAutoChoice] = useState<boolean | null>(() => (typeof window === "undefined" ? null : readAuto()));
   const autoStarted = useRef<string | null>(null);
-  const [status, setStatus] = useState<ExperimentalTranslationStatus | null>(null);
-  const [system, setSystem] = useState<string | null>(null);
+  const { status, system, systems } = useMtSettings();
+  const [canShare, setCanShare] = useState(false);
   const [answer, setAnswer] = useState<{ key: string; result?: Result; error?: string } | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -69,28 +65,10 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   const current = answer?.key === key ? answer : null;
   const loading = pendingKey === key;
   const hosted = status?.system === "OpenAI";
-  const systems = status?.systems?.length ? status.systems : status?.system
-    ? [{ name: status.system, version: status.system_version ?? "" }]
-    : [];
 
   useEffect(() => {
-    let cancelled = false;
-    getExperimentalTranslationStatus()
-      .then((value) => {
-        if (cancelled) return;
-        setStatus(value);
-        const names = value.systems?.map((item) => item.name) ?? [];
-        setSystem((current) => {
-          if (current && names.includes(current)) return current;
-          return value.system ?? names[0] ?? null;
-        });
-      })
-      .catch(() => {
-        if (!cancelled) setStatus(null);
-      });
-    return () => {
-      cancelled = true;
-    };
+    const frame = requestAnimationFrame(() => setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function"));
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   // Local models generate automatically by default. A hosted provider receives the text, so it
@@ -175,36 +153,59 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   }
 
   const showGenerate = !loading && (!!current?.error || (!auto && !current));
+
+  async function shareResult(value: string) {
+    try {
+      await navigator.share({ text: value });
+    } catch {
+      /* closed without sharing */
+    }
+  }
+
   return (
     <section className="tr-exp" id="tr-experimental" aria-label="Machine translation (experimental)">
       {(loading || current) && (
         <div className={`tr-exp-card${loading ? " is-pending" : ""}`} aria-busy={loading}>
-          <p className="tr-exp-lang" lang="en">{shown.target.name}</p>
+          <div className="tr-exp-top">
+            <p className="tr-exp-lang" lang="en">{shown.target.name}</p>
+            {current?.result && (
+              <button
+                type="button"
+                className={`tr-icon-action tr-exp-save${isSaved(savedId(current.result)) ? " saved" : ""}`}
+                aria-pressed={isSaved(savedId(current.result))}
+                aria-label={isSaved(savedId(current.result)) ? "Saved on this device. Select to remove" : "Save this translation on this device"}
+                title="Saved on this device only, marked experimental and unreviewed"
+                onClick={() => saveResult(current.result!)}
+              >
+                <IconBookmark filled={isSaved(savedId(current.result))} />
+              </button>
+            )}
+          </div>
           {loading && <p className="tr-exp-loading" role="status">{progress ? `Translating… ${progress.done} of ${progress.total} sentences done` : "Translating…"}</p>}
           {current?.error && <p className="tr-exp-error" role="alert">{current.error}</p>}
           {current?.result && (
             <>
               <p className="font-playfair tr-exp-text" lang={LANG_ATTR[shown.target.code]}>{current.result.translation}</p>
               <div className="tr-exp-actions">
+                <TranslateFeedback
+                  sourceText={query} output={current.result.translation} direction={direction}
+                  targetName={shown.target.name} targetLang={LANG_ATTR[shown.target.code]}
+                  system={current.result.system} systemVersion={current.result.system_version}
+                />
                 <button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name} translation`} title={copied ? "Copied" : "Copy"} onClick={() => copyResult(current.result!.translation)}>
                   <IconCopy />
                 </button>
-                <button
-                  type="button"
-                  className={`tr-icon-action tr-exp-save${isSaved(savedId(current.result)) ? " saved" : ""}`}
-                  aria-pressed={isSaved(savedId(current.result))}
-                  aria-label={isSaved(savedId(current.result)) ? "Saved on this device" : "Save this translation on this device"}
-                  title="Saved on this device only, marked experimental and unreviewed"
-                  onClick={() => saveResult(current.result!)}
-                >
-                  <IconBookmark filled={isSaved(savedId(current.result))} />
-                </button>
-                <span className="tr-exp-copied" role="status">{copied ? "Copied" : ""}</span>
+                {canShare && (
+                  <button type="button" className="tr-icon-action" aria-label="Share this translation" title="Share" onClick={() => void shareResult(current.result!.translation)}>
+                    <IconShare />
+                  </button>
+                )}
               </div>
+              <p className="tr-exp-copied" role="status">{copied ? "Copied" : ""}</p>
               <p className="tr-exp-meta">
                 <span className="tr-chip tr-chip-experimental">Experimental</span>
                 <span className="tr-chip tr-chip-unverified">Unreviewed</span>
-                <span className="tr-exp-model">Model: {current.result.system} · {shortVersion(current.result.system_version)}</span>
+                <span className="tr-exp-model">Model: {modelLabel(current.result.system)} · {shortVersion(current.result.system_version)}</span>
               </p>
               <details className="tr-exp-about">
                 <summary>About this translation</summary>
@@ -228,30 +229,12 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
       {hosted && !auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
       <details className="tr-exp-options">
         <summary>Options</summary>
-        {systems.length > 1 && (
-          <label className="tr-exp-model-pick">
-            <span className="tr-side-label">Experimental model</span>
-            <select
-              className="tr-exp-select"
-              value={system ?? ""}
-              onChange={(event) => {
-                setSystem(event.target.value);
-                setAnswer(null);
-              }}
-            >
-              {systems.map((item) => (
-                <option key={item.name} value={item.name}>
-                  {modelLabel(item.name)}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label className="tr-exp-auto">
           <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
           <span>Generate automatically when I translate{hosted ? " (sends the text to the hosted provider)" : ""}</span>
         </label>
         {hosted && auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
+        {systems.length > 1 && <p className="tr-exp-note">Model: {system ? modelLabel(system) : "default"}. Change it in the box above the translation.</p>}
         {current?.result && (
           <button type="button" className="tr-exp-switch" disabled={loading || !query.trim()} onClick={generate}>Regenerate (experimental)</button>
         )}

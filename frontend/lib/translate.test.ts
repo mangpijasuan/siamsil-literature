@@ -5,6 +5,7 @@ import {
   DEFAULT_DIRECTION,
   isCurrentLookup,
   definitionGroups,
+  detectDirection,
   groupByPartOfSpeech,
   isLongText,
   partOfSpeechName,
@@ -174,4 +175,12 @@ test("any entries can be grouped by part of speech without losing or reordering 
   assert.deepEqual(groups.map((g) => g.items.map((r) => r.id)), [[1, 3], [2, 5], [4]]);
   assert.equal(groups.flatMap((g) => g.items).length, rows.length);
   assert.deepEqual(groupByPartOfSpeech([]), []);
+});
+
+test("detect language only switches on clear English, and otherwise keeps the chosen direction", () => {
+  assert.deepEqual(detectDirection("good morning", "ctd-en"), { direction: "en-ctd", detected: "English" });
+  assert.deepEqual(detectDirection("Thank you for the water", "ctd-en"), { direction: "en-ctd", detected: "English" });
+  assert.deepEqual(detectDirection("ZOMI_PLACEHOLDER", "ctd-en"), { direction: "ctd-en", detected: null });
+  assert.deepEqual(detectDirection("water", "en-ctd"), { direction: "en-ctd", detected: null });
+  assert.deepEqual(detectDirection("", "ctd-en"), { direction: "ctd-en", detected: null });
 });

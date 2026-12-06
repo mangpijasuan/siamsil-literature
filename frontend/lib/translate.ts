@@ -195,3 +195,12 @@ export function groupByPartOfSpeech<T extends { part_of_speech?: string | null }
   }
   return groups;
 }
+
+/**
+ * "Detect language" can only be sure about English: text full of common English words is read as English.
+ * Anything else keeps the direction already chosen, so a weak guess never flips the translation silently.
+ */
+export function detectDirection(text: string, current: Direction): { direction: Direction; detected: "English" | null } {
+  if (looksEnglish(text)) return { direction: "en-ctd", detected: "English" };
+  return { direction: current, detected: null };
+}

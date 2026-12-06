@@ -62,15 +62,24 @@ function readTranslations(): SavedTranslation[] {
 }
 
 /** Machine translations kept on this device (experimental, unreviewed), apart from saved dictionary words. */
+const TRANSLATIONS_EVENT = "siamsil:saved-translations";
+
 export function useSavedTranslations() {
   const [saved, setSaved] = useState<SavedTranslation[]>([]);
 
+  // Every place that shows saved translations on a page follows the same list.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => setSaved(readTranslations()));
-    return () => window.cancelAnimationFrame(frame);
+    const onChange = (event: Event) => setSaved((event as CustomEvent<SavedTranslation[] | undefined>).detail ?? readTranslations());
+    window.addEventListener(TRANSLATIONS_EVENT, onChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(TRANSLATIONS_EVENT, onChange);
+    };
   }, []);
 
   return {
+    items: saved,
     isSaved(id: string) {
       return saved.some((item) => item.id === id);
     },
@@ -84,6 +93,7 @@ export function useSavedTranslations() {
       } catch {
         /* storage blocked: the button state still follows this page */
       }
+      window.dispatchEvent(new CustomEvent(TRANSLATIONS_EVENT, { detail: next }));
     },
   };
 }

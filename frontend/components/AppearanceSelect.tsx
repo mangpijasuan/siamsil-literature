@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import {
   APPEARANCE_EVENT,
   APPEARANCE_KEY,
   DEFAULT_APPEARANCE,
+  defaultAppearanceFor,
   LEGACY_APPEARANCE_KEY,
   normalizeAppearance,
   readAppearance,
@@ -17,9 +19,9 @@ let visitOnlyMode: Appearance | null = null;
 function read(): Appearance {
   if (visitOnlyMode) return visitOnlyMode;
   try {
-    return readAppearance(localStorage);
+    return readAppearance(localStorage, window.location.pathname);
   } catch {
-    return DEFAULT_APPEARANCE;
+    return defaultAppearanceFor(window.location.pathname);
   }
 }
 
@@ -39,6 +41,12 @@ function subscribe(listener: () => void) {
 
 /** Keep all routes synchronized with changes made in another tab, including the Bible reader. */
 export function AppearanceSync() {
+  // With no saved choice, a page's own default applies (Translate opens dark), so follow the route.
+  const pathname = usePathname();
+  useEffect(() => {
+    const wanted = read();
+    if (document.documentElement.getAttribute("data-app-theme") !== wanted) apply(wanted);
+  }, [pathname]);
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.storageArea === localStorage && (event.key === APPEARANCE_KEY || event.key === LEGACY_APPEARANCE_KEY || event.key === null)) {
