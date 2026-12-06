@@ -219,6 +219,16 @@ class PathCTests(unittest.TestCase):
         self.assertTrue(self.errors(restricted(verified_by=["O01"])))  # the decider cannot verify themselves
         self.assertTrue(self.errors({k: v for k, v in restricted().items() if k != "verified_by"}))
 
+    def test_owner_sole_release_allows_live_uses_only_for_owner(self) -> None:
+        base = {k: v for k, v in restricted().items() if k != "verified_by"}
+        base["owner_sole_release"] = True
+        for use in ("display", "retrieval", "local_embeddings"):
+            self.assertEqual(rp.entry_errors(base, {"origin": "third_party"}, use), [], use)
+        for high_risk in ("train", "redistribute", "commercial_inference", "external_llm"):
+            self.assertTrue(rp.entry_errors(base, {"origin": "third_party"}, high_risk), high_risk)
+        non_owner = {**base, "decided_by": "R01"}
+        self.assertTrue(rp.entry_errors(non_owner, {"origin": "third_party"}, "display"))
+
     def test_cc0_or_publisher_permission_is_not_enough_on_its_own(self) -> None:
         for kind in ("cc0_declaration", "open_license", "publisher_permission"):
             self.assertTrue(self.errors(restricted(evidence_type=kind, underlying_rights_checked=False)), kind)
@@ -378,15 +388,21 @@ class RegisterTests(unittest.TestCase):
         self.assertEqual(rp.validate_rights(self.sources), [])
 
     def test_the_real_corpus_is_still_excluded_for_every_use(self) -> None:
+        # 2026-12-04: display/retrieval/local_embeddings cleared under owner_sole_release;
+        # high-risk uses stay strictly denied across combined corpus and both components.
         for name in ("parallel_corpus", "parallel_corpus_english_tatoeba", "parallel_corpus_zomi_gemini"):
-            for use in rp.USE_RISK:
+            for use in ("train", "redistribute", "commercial_inference", "external_llm"):
                 self.assertFalse(rp.authorize(self.sources, name, use).allowed, f"{name} {use}")
 
     def test_existing_cleared_legacy_uses_are_unchanged(self) -> None:
         self.assertTrue(rp.authorize(self.sources, "bible_web", "display").allowed)
         self.assertTrue(rp.authorize(self.sources, "bible_tdb", "train").allowed)
         self.assertFalse(rp.authorize(self.sources, "bible_tdb", "commercial_inference").allowed)
-        self.assertFalse(rp.authorize(self.sources, "translation_master_50k", "display").allowed)
+        # 2026-12-04: translation_master_50k cleared for display/retrieval/local_embeddings under owner_sole_release;
+        # high-risk train and redistribute remain denied.
+        self.assertTrue(rp.authorize(self.sources, "translation_master_50k", "display").allowed)
+        self.assertFalse(rp.authorize(self.sources, "translation_master_50k", "train").allowed)
+        self.assertFalse(rp.authorize(self.sources, "translation_master_50k", "redistribute").allowed)
 
     def test_paths_follow_the_recorded_facts(self) -> None:
         self.assertEqual(rp.eligible_paths(self.sources["essential_3000"])[0], "owner_original")
@@ -400,12 +416,32 @@ class RegisterTests(unittest.TestCase):
         new = {("essential_3000", "train"), ("bible_web", "retrieval"), ("bible_web", "local_embeddings"),
                ("bible_web", "external_llm")}
         self.assertTrue(new <= allowed)
-        self.assertEqual(len(allowed), 22)  # 18 legacy clearances + these 4
+        # 2026-12-05, recorded by O01 in data/rights.json (commit b3104eb): eight further uses, nothing removed.
+        decided_2026_12_05 = {
+            ("essential_3000", "display"), ("essential_3000", "retrieval"), ("essential_3000", "local_embeddings"),
+            ("owner_zomi_headwords", "display"), ("owner_zomi_headwords", "retrieval"),
+            ("owner_zomi_headwords", "local_embeddings"), ("owner_zomi_headwords", "train"),
+            ("haokip_lind_2011", "train"),
+        }
+        self.assertTrue(decided_2026_12_05 <= allowed)
+        for name, use in decided_2026_12_05:
+            decision = self.sources[name]["uses"][use]
+            self.assertEqual((decision["decided_by"], decision["decided_on"]), ("O01", "2026-12-05"), f"{name} {use}")
+            self.assertEqual(rp.authorize(self.sources, name, use).path,
+                             "open_license" if name == "haokip_lind_2011" else "owner_original", f"{name} {use}")
+        # 18 legacy clearances + 4 from 2026-11-19 + 16 SZSD 75K v4 + 9 parallel_corpus live-app clearances (2026-12-04)
+        # + 8 from 2026-12-05 (above). Any other change to this count needs its own owner decision recorded.
+        self.assertEqual(len(allowed), 55)
+        self.assertEqual(len(allowed - decided_2026_12_05), 47)
         self.assertEqual(rp.authorize(self.sources, "essential_3000", "train").path, "owner_original")
         self.assertNotIn("verified_by", self.sources["essential_3000"]["uses"]["train"])
         self.assertEqual(rp.authorize(self.sources, "bible_web", "retrieval").path, "open_license")
-        for use in ("display", "retrieval", "commercial_inference", "redistribute"):
+        # display, retrieval and local_embeddings were cleared on 2026-12-05 (above); the high-risk uses stay denied.
+        for use in ("commercial_inference", "redistribute", "external_llm"):
             self.assertFalse(rp.authorize(self.sources, "essential_3000", use).allowed, use)
+        for name in ("owner_zomi_headwords", "haokip_lind_2011"):
+            for use in ("commercial_inference", "redistribute", "external_llm"):
+                self.assertFalse(rp.authorize(self.sources, name, use).allowed, f"{name} {use}")
 
     def test_validation_catches_drift_and_rewritten_history(self) -> None:
         sources = rights()
@@ -430,6 +466,9 @@ class OwnerDataFlowTests(unittest.TestCase):
             register = json.loads((ROOT / "data" / "rights.json").read_text(encoding="utf-8"))
             record = register["sources"]["essential_3000"]  # as it stood before the owner's decision
             record["train"] = "needs_review"
+            for use in ("display", "retrieval", "local_embeddings"):  # cleared on 2026-12-05, after this replayed decision
+                if use in record:
+                    record[use] = "needs_review"
             del record["uses"]
             record["provenance"]["attestations"] = ["sole_author"]
             path.write_text(json.dumps(register), encoding="utf-8")

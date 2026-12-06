@@ -47,11 +47,54 @@ export function useSavedWords() {
   };
 }
 
+const TRANSLATIONS_KEY = "siamsil.saved-translations";
+export type SavedTranslation = {
+  id: string; source: string; target: string; direction: "en-ctd" | "ctd-en"; system: string; version: string; at: number;
+};
+
+function readTranslations(): SavedTranslation[] {
+  try {
+    const raw = localStorage.getItem(TRANSLATIONS_KEY);
+    return raw ? (JSON.parse(raw) as SavedTranslation[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Machine translations kept on this device (experimental, unreviewed), apart from saved dictionary words. */
+export function useSavedTranslations() {
+  const [saved, setSaved] = useState<SavedTranslation[]>([]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setSaved(readTranslations()));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  return {
+    isSaved(id: string) {
+      return saved.some((item) => item.id === id);
+    },
+    toggle(entry: SavedTranslation) {
+      const next = saved.some((item) => item.id === entry.id)
+        ? saved.filter((item) => item.id !== entry.id)
+        : [entry, ...saved].slice(0, 100);
+      setSaved(next);
+      try {
+        localStorage.setItem(TRANSLATIONS_KEY, JSON.stringify(next));
+      } catch {
+        /* storage blocked: the button state still follows this page */
+      }
+    },
+  };
+}
+
+export const MAX_HISTORY_LENGTH = 80;
 const HISTORY_KEY = "siamsil.search-history";
 
 export function pushHistory(kind: "dictionary" | "translate", query: string) {
   const trimmed = query.trim();
-  if (!trimmed) return;
+  // Recent searches are words and short phrases; a pasted paragraph is not kept (and would only make a giant chip).
+  if (!trimmed || trimmed.length > MAX_HISTORY_LENGTH) return;
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     const current = raw ? (JSON.parse(raw) as Array<{ kind: string; query: string; at: number }>) : [];

@@ -1,17 +1,17 @@
 /* Siamsil Design System v1.0 — the final layer. Loaded last, so it wins over globals.css, siamsil-theme.css and siamsil-home.css.
    Palette: French navy, midnight navy, white, gold, and the logo's red (used only as a small accent).
    Rules: flat surfaces, no purple, no decorative artwork outside the public landing page, shadows only for floating layers.
-   Appearance: html[data-app-theme="light" | "dark"] is the resolved Light / Dark / System choice (see lib/appearance.ts). */
+   Appearance: html[data-app-theme="light" | "dark"] is the Standard Light / Dark choice (see lib/appearance.ts). */
 
 :root {
   --ds-midnight: #051b3b;
-  --ds-french: #123a6b;
+  --ds-french: #183153;
   --ds-french-2: #1b4d8f;
-  --ds-gold: #e5b522;
+  --ds-gold: #D4AF37;
   --ds-gold-soft: #f4ce65;
   --ds-gold-ink: #7a5600;   /* gold-family text on white (7:1) */
   --ds-red: #e00000;
-  --ds-bg: #f6f8fb;
+  --ds-bg: #F4F6F9;   /* off-white slate canvas: soft, so white cards read as cards */
   --ds-surface: #ffffff;
   --ds-surface-2: #eef2f8;
   --ds-ink: #0b1f3b;
@@ -23,19 +23,23 @@
   color-scheme: light;
 }
 html[data-app-theme="dark"] {
-  --ds-bg: #07101f;
-  --ds-surface: #0f1d33;
-  --ds-surface-2: #14263f;
-  --ds-ink: #eef3fb;
-  --ds-ink-2: #c3cfe0;
-  --ds-ink-3: #a3b2c7;
-  --ds-line: #2a3d5a;
-  --ds-link: #8fb8ec;
-  --ds-focus: #f4ce65;
-  --ds-gold-ink: #f4ce65;
+  /* Institutional neutral palette: no blue tint. French navy only marks badges and pills; gold marks actions, active states and focus. */
+  --ds-midnight: #16181C;   /* header, rail and drawer surface */
+  --ds-bg: #111214;         /* primary canvas */
+  --ds-surface: #1C1F24;    /* cards, inputs, panels */
+  --ds-surface-2: #23272D;  /* raised or hovered surface inside a card */
+  --ds-ink: #F3F4F6;
+  --ds-ink-2: #A1A7B3;
+  --ds-ink-3: #6E7582;
+  --ds-line: rgba(255, 255, 255, 0.09);
+  --ds-line-strong: rgba(255, 255, 255, 0.18);
+  --ds-badge-bg: #183153;
+  --ds-badge-ink: #F3F4F6;
+  --ds-link: #D4AF37;
+  --ds-focus: #D4AF37;
+  --ds-gold-ink: #D4AF37;
   color-scheme: dark;
 }
-
 /* Map every legacy token onto the system tokens, so rules written against them follow the appearance. */
 html:root {
   --bg: var(--ds-bg); --cream: var(--ds-bg); --surface: var(--ds-surface); --white: #ffffff;
@@ -60,9 +64,9 @@ body .bottom-nav { border-top: 1px solid rgba(255, 255, 255, .1); }
 body .shell-topbar-search { box-shadow: none; background: #fff; }
 body .desktop-sidebar .side-panel-nav, body .mobile-drawer .side-panel-nav { background: transparent !important; }
 body .desktop-sidebar .side-panel-item.active, body .mobile-drawer .side-panel-item.active { background: var(--ds-gold); color: var(--ds-midnight); box-shadow: none; }
-.app-theme-select { width: 100%; min-height: 44px; border: 1px solid #5d7190; border-radius: 10px; color: var(--ds-gold-soft); background: var(--ds-midnight); font: inherit; font-size: 13px; padding: 0 8px; }
-.app-theme-select:focus-visible { outline: 3px solid var(--ds-gold-soft); outline-offset: 2px; }
-.desktop-sidebar.collapsed .app-theme-select { font-size: 10px; padding: 0 2px; }
+html[data-app-theme="dark"] body :is(.desktop-sidebar,.mobile-drawer) .side-panel-item:is(.active,:hover) { background: var(--ds-surface-2); color: var(--ds-ink); }
+.app-theme-select { min-height: 44px; border: 1px solid var(--ds-line); border-radius: 10px; color: var(--ds-ink); background: var(--ds-surface); font: inherit; font-size: 14px; padding: 0 12px; }
+.app-theme-select:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
 
 /* ── Tool headers (Dictionary, Translate, Home search band): flat navy ── */
 body .dict-header, body .tr-header, body .hx-hero {
@@ -76,22 +80,18 @@ body .dict-header, body .tr-header, body .hx-hero {
 .public-header a { color: #fff; text-decoration: none; }
 .public-header a:focus-visible { outline: 3px solid var(--ds-gold-soft); outline-offset: 4px; }
 .public-header .public-start { background: var(--ds-gold); color: var(--ds-midnight); padding: 10px 16px; border-radius: 9px; font-weight: 600; }
-.public-actions .app-theme-select { width: auto; }
 .public-landing .sr-hero { padding: 56px var(--st-gutter); }
 .public-landing .sr-hero {
-  background:
-    linear-gradient(90deg, rgba(5, 27, 59, .96) 0%, rgba(5, 27, 59, .84) 40%, rgba(5, 27, 59, .25) 78%, rgba(5, 27, 59, .08) 100%),
-    url("/hero-zomi-hills.webp") right center / cover no-repeat, var(--ds-midnight) !important;
-  text-align: left;
+  background: linear-gradient(125deg, #0B1626, #183153) !important;
+  text-align: center;
 }
-.public-landing .sr-hero-inner { margin-inline: 0; max-width: 680px; }
-.public-landing .sr-title, .public-landing .sr-summary, .public-landing .sr-search { margin-inline: 0; }
-.public-landing .sr-quick, .public-landing .sr-ctas { justify-content: flex-start; }
+.public-landing .sr-hero-inner { margin-inline: auto; max-width: 780px; }
+.public-landing .sr-title, .public-landing .sr-summary, .public-landing .sr-search { margin-inline: auto; }
+.public-landing .sr-quick, .public-landing .sr-ctas { justify-content: center; }
 .public-landing .sr-hero::after { display: none; }
 @media (max-width: 767px) {
   .public-header { gap: 12px; } .public-header nav { order: 3; width: 100%; gap: 16px; font-size: 13px; }
-  .public-landing .sr-hero { padding: 32px 16px;
-    background: linear-gradient(180deg, rgba(5, 27, 59, .72), rgba(5, 27, 59, .9)), url("/hero-zomi-hills-sm.webp") 62% center / cover no-repeat, var(--ds-midnight) !important; }
+  .public-landing .sr-hero { padding: 32px 16px; }
 }
 @media (min-width: 1024px) { .public-landing .sr-content { max-width: 1440px; margin-inline: auto; } }
 
@@ -103,7 +103,6 @@ html body .sr-home .sr-feature, .sr-home .sr-panel, .sr-home .sr-verse-box, .sr-
   background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 12px; box-shadow: none; color: var(--ds-ink);
 }
 html body .sr-home .sr-feature:hover { border-color: var(--ds-gold); box-shadow: none; transform: none; }
-html body .sr-home .sr-feature-tile { box-shadow: none; }
 html body .sr-home .sr-feature-title, .sr-home .sr-panel h2, .sr-home .sr-section-title { color: var(--ds-ink); }
 html body .sr-home .sr-feature-copy, .sr-home .sr-panel p { color: var(--ds-ink-2); }
 html body .sr-home .sr-metrics { background: var(--ds-midnight); box-shadow: none; }
@@ -178,14 +177,155 @@ html body .sr-home .sr-more { color: var(--ds-gold-ink); }
 .citizenship-learning-copy span { color: #fff; }
 .tr-submit:disabled { background: var(--ds-surface-2); color: var(--ds-ink-3) !important; opacity: 1; }
 
-/* ── Wordmark (owner's logo, unmodified; cropped by CSS only) ── */
-.brand-wordmark { --wm-h: 40px; position: relative; display: block; height: var(--wm-h); overflow: hidden; flex: none; }
-.public-brand .brand-wordmark { --wm-h: 38px; }
-@media (max-width: 767px) { .brand-wordmark, .public-brand .brand-wordmark { --wm-h: 32px; } }
-html[data-app-theme="dark"] .wm-light-only, html:not([data-app-theme="dark"]) .wm-dark-only { display: none; }
+/* ── Literature division lockup ── */
+.literature-lockup { --literature-emblem-size: 23px; --literature-type-size: 29px; display: inline-flex; align-items: center; gap: 11px; flex: none; white-space: nowrap; color: #183153; }
+.literature-lockup .literature-emblem { display: block; width: var(--literature-emblem-size); height: var(--literature-emblem-size); flex: none; object-fit: contain; }
+.literature-lockup .literature-wordmark { display: block; font-family: var(--font-playfair), Georgia, serif; font-size: var(--literature-type-size); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+.literature-lockup-white, html[data-app-theme="dark"] .literature-lockup-auto { color: #fff; }
+.literature-lockup-white .literature-emblem, html[data-app-theme="dark"] .literature-lockup-auto .literature-emblem { filter: brightness(0) invert(1); }
+@media (max-width: 767px) { .literature-lockup { --literature-emblem-size: 18px; --literature-type-size: 22px; gap: 9px; } }
 
 /* ── Tap targets: standalone links and the search clear button are at least 32px tall ── */
 .public-header nav a, html body .sr-home .sr-panel-head a, html body .sr-home .sr-more { display: inline-flex; align-items: center; min-height: 32px; }
 .dict-search-clear { min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
 html body .sr-home .sr-note { color: var(--ds-ink-2); }
+
+.public-landing .sr-hero .sr-title em, .public-landing .sr-hero .sr-eyebrow { color: var(--ds-gold-soft); }
+.public-landing .sr-hero .sr-search { color-scheme: light; }
+.public-landing .sr-hero .sr-search input::placeholder { color: #55657d; }
+.public-landing .sr-hero .sr-chip { min-height: 36px; display: inline-flex; align-items: center; border-color: #8191a8; }
+.public-landing .sr-hero .sr-chip:hover { background: var(--ds-surface-2); }
+html body .sr-home .sr-features { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 1080px; gap: 14px; }
+html body .sr-home .sr-feature { display: grid; grid-template-columns: 56px minmax(0,1fr); grid-template-rows: auto 1fr; column-gap: 16px; row-gap: 5px; padding: 20px; min-height: 126px; align-items: start; }
+.sr-home .sr-feature-icon { grid-row: 1 / span 2; width: 56px; height: 56px; border-radius: 12px; background: var(--ds-surface-2); color: var(--ds-link); }
+.sr-home .sr-feature-icon svg { stroke-width: 1.6; }
+html body .sr-home .sr-feature-title { align-self: start; font-size: 16px; line-height: 1.35; }
+html body .sr-home .sr-feature-copy { align-self: start; padding: 0; font-size: 13px; }
+html[data-app-theme="dark"] body .sr-home .sr-feature:hover, html[data-app-theme="dark"] body .sr-home .sr-feature:focus-visible { background: var(--ds-surface-2) !important; }
+.sr-home .sr-trust-line { text-align: center; color: var(--ds-ink-2); font-size: 13px; margin: 0 0 20px; line-height: 1.6; }
+.sr-home .sr-trust-line a { color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; }
+.sr-home .sr-provenance { display: grid; justify-items: start; gap: 8px; margin-block: 12px; overflow-wrap: anywhere; }
+.sr-home .sr-provenance small { color: var(--ds-ink-2); font-size: 12px; }
+.sr-home .sr-status { background: var(--ds-surface-2); color: var(--ds-ink); border: 1px solid var(--ds-line); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; }
+@media (max-width: 900px) { html body .sr-home .sr-features { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 580px) { html body .sr-home .sr-features { grid-template-columns: 1fr; } html body .sr-home .sr-feature { min-height: 0; grid-template-columns: 48px minmax(0,1fr); } .sr-home .sr-feature-icon { width: 48px; height: 48px; } }
+
+/* Search: one rounded focus treatment rather than nested square outlines. */
+html body :is(.dict-search-form,.shell-topbar-search,.sr-search,.library-search) input[type="search"]:focus {
+  outline: none; box-shadow: none;
+}
+html body :is(.dict-header .dict-search-form,.shell-topbar-search,.sr-hero .sr-search,.library-search):focus-within {
+  outline: none; box-shadow: 0 0 0 3px var(--ds-gold-soft);
+}
+html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.sr-search,.library-search) input):focus-visible {
+  outline: none; border-radius: 12px; box-shadow: 0 0 0 3px var(--ds-focus);
+}
+.public-actions { gap: 10px; flex-wrap: nowrap; }
+.public-signin, .public-header .public-start { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; white-space: nowrap; border-radius: 9px; font-weight: 600; }
+.public-signin { border: 1px solid #8191a8; }
+.shell-account-actions { display: none; }
+@media (min-width: 1024px) {
+  /* siamsil-theme.css sets this right offset with !important; the extra selector weight and !important here leave room for Sign in and Sign up. */
+  /* Reserve space for the complete Siamsil Literature lockup and a 24px gap. */
+  html body .shell-topbar .shell-topbar-search {
+    left: auto !important;
+    right: calc(var(--st-gutter) + 180px) !important;
+    width: min(300px, calc(100% - var(--shell-rail-width) - 2 * var(--st-gutter) - 290px - 24px - 180px)) !important;
+  }
+  .shell-account-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .shell-account-actions a { color: #fff; white-space: nowrap; font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 9px; }
+  .shell-account-actions .shell-signup { color: var(--ds-midnight); background: var(--ds-gold); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* The tablet shell centers the brand; the compact search action avoids an overlapping full search field. */
+  html body .shell-topbar .shell-topbar-search { display: none !important; }
+  html body .shell-topbar .shell-topbar-search-btn { display: grid; }
+}
+@media (max-width: 767px) {
+  .public-header { gap: 12px; padding: 12px 14px; }
+  .public-actions { gap: 6px; }
+  .public-signin, .public-header .public-start { padding: 6px 10px; min-height: 36px; font-size: 12px; }
+  .public-header nav { justify-content: space-between; gap: 8px; }
+  body .bottom-nav .nav-label { font-size: 10px; letter-spacing: -.025em; }
+}
+.account-availability { margin: clamp(24px, 6vw, 80px) auto; max-width: 560px; padding: clamp(22px, 5vw, 40px); background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 16px; color: var(--ds-ink); }
+.account-availability h1 { font-size: 32px; font-weight: 700; margin: 8px 0 12px; }
+@media (max-width: 390px) {
+  .public-brand .literature-lockup, .shell-topbar .literature-lockup { --literature-emblem-size: 16px; --literature-type-size: 19px; gap: 7px; }
+}
+.account-availability p { line-height: 1.65; color: var(--ds-ink-2); }
+.account-availability .account-eyebrow { color: var(--ds-gold-ink); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.account-actions a { color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 .dict-az-letter { min-height: 24px; min-width: 24px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* ── Shell refinement: grouped rail, deeper rail than top bar, pinned Workspace & account ───────────────────────
+   Rail #0D1B30 sits a step deeper than the top bar #132642; active item is gold #D4AF37 with navy #0F213A text. */
+:root { --rail-bg: #0D1B30; --topbar-bg: #132642; --rail-line: rgba(255, 255, 255, .11); --rail-ink-faint: rgba(255, 255, 255, .6); --active-ink: #0F213A; }
+html[data-app-theme="dark"] { --rail-bg: #08111F; --topbar-bg: #0F1F36; }
+body .shell-topbar { background: var(--topbar-bg) !important; }
+body .desktop-sidebar, body .mobile-drawer { background: var(--rail-bg) !important; }
+
+/* Earlier layers (globals.css, siamsil-theme.css) set several of these with !important, so the rules below repeat that. */
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav { display: flex; flex-direction: column; gap: 0 !important; padding: 6px 10px 10px !important; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-group,
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-account { display: flex; flex-direction: column; gap: 2px !important; padding: 8px 0 6px; border-top: 1px solid var(--rail-line); }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-group:first-child { border-top: 0; padding-top: 2px; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-group-title {
+  display: block; padding: 2px 10px 3px; font-size: 10px; font-weight: 700; letter-spacing: .07em; line-height: 1.4; white-space: nowrap;
+  text-transform: uppercase; color: var(--rail-ink-faint);
+}
+body :is(.desktop-sidebar:not(.collapsed), .mobile-drawer) .side-panel-nav .side-panel-item { min-height: 38px; padding: 0 10px; gap: 10px; border-radius: 8px; }
+body :is(.desktop-sidebar:not(.collapsed), .mobile-drawer) .side-panel-nav .side-panel-icon,
+body :is(.desktop-sidebar:not(.collapsed), .mobile-drawer) .side-panel-nav .st-nav-glyph { width: 22px; height: 22px; }
+body :is(.desktop-sidebar:not(.collapsed), .mobile-drawer) .side-panel-nav .side-panel-label { font-size: 14px; font-weight: 500; line-height: 1.2; }
+body :is(.desktop-sidebar:not(.collapsed), .mobile-drawer) .side-panel-nav .side-panel-account .side-panel-copy { display: flex; flex-direction: row !important; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: var(--ds-gold) !important; box-shadow: none !important; border-color: transparent; color: var(--active-ink); }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active .side-panel-icon,
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active .side-panel-label { background: transparent; color: var(--active-ink) !important; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active .side-panel-label { font-weight: 700; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item:focus-visible { outline: 2px solid var(--ds-gold-soft); outline-offset: 1px; }
+
+/* Workspace and account: pinned to the foot of the rail. */
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-account { margin-top: auto; padding-top: 10px; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-account .side-panel-item { padding: 0 8px; gap: 8px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .04); }
+body :is(.desktop-sidebar:not(.collapsed), .mobile-drawer) .side-panel-nav .side-panel-account .side-panel-label { font-size: 13.5px; }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-account .side-panel-item.active { border-color: var(--ds-gold); }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-badge {
+  margin-left: auto; flex-shrink: 0; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); line-height: 15px;
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0; color: var(--rail-ink-faint);
+}
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item.active .side-panel-badge { color: var(--active-ink); background: rgba(15, 33, 58, .12); }
+.side-panel-account-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
+.side-panel-account-actions a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; color: #fff; border: 1px solid rgba(255, 255, 255, .35); text-decoration: none; white-space: nowrap;
+}
+.side-panel-account-actions a:hover { border-color: #fff; }
+.side-panel-account-actions .side-panel-signup { background: var(--ds-gold); border-color: var(--ds-gold); color: var(--active-ink); }
+.side-panel-account-actions a:focus-visible { outline: 2px solid var(--ds-gold-soft); outline-offset: 2px; }
+/* The collapsed icon rail keeps the groups as hairlines and the Workspace icon; the top bar still offers Sign in and Sign up. */
+body .desktop-sidebar.collapsed .side-panel-nav .side-panel-group-title,
+body .desktop-sidebar.collapsed .side-panel-nav .side-panel-badge,
+body .desktop-sidebar.collapsed .side-panel-nav .side-panel-account-actions { display: none; }
+body .desktop-sidebar.collapsed .side-panel-nav .side-panel-group, body .desktop-sidebar.collapsed .side-panel-nav .side-panel-account { padding-top: 6px; }
+body .desktop-sidebar.collapsed .side-panel-nav .side-panel-group:first-child { padding-top: 2px; }
+/* Short windows: tighter rows so every group and the account block stay in view; the rail scrolls if it still cannot fit. */
+body .desktop-sidebar:not(.collapsed) .side-panel-nav { overflow-y: auto; min-height: 0; }
+@media (max-height: 800px) and (min-width: 1024px) {
+  body .desktop-sidebar:not(.collapsed) .side-panel-nav .side-panel-item { min-height: 34px; }
+  body .desktop-sidebar:not(.collapsed) .side-panel-nav .side-panel-group { padding-block: 5px 3px; }
+  body .desktop-sidebar:not(.collapsed) .side-panel-nav .side-panel-group-title { padding-block: 0 2px; }
+  body .desktop-sidebar:not(.collapsed) .side-panel-nav .side-panel-account { padding-top: 6px; }
+  body .desktop-sidebar:not(.collapsed) .side-panel-account-actions a { min-height: 32px; }
+}
+@media (max-height: 680px) and (min-width: 1024px) {
+  body .desktop-sidebar:not(.collapsed) .side-panel-nav .side-panel-account .side-panel-group-title { display: none; }
+}
+
+/* ── Dark appearance: neutral surfaces, French navy badges, gold highlights ── */
+html[data-app-theme="dark"] .sr-hero, html[data-app-theme="dark"] .public-landing .sr-hero, html[data-app-theme="dark"] .literature-page-hero { background: var(--ds-midnight) !important; background-image: none !important; }
+html[data-app-theme="dark"] :is(.sr-status, .tr-chip, .tr-chip-unverified, .tr-chip-experimental, .sr-trust-index) { background: var(--ds-badge-bg); color: var(--ds-badge-ink); border-color: var(--ds-line-strong); }
+html[data-app-theme="dark"] :is(.sr-feature, .sr-resource-rail a, .sr-panel, .sr-daily-meta):hover { border-color: var(--ds-line-strong); }
+html[data-app-theme="dark"] .sr-home .sr-reference-top { margin-top: 28px; }
+.sr-home .sr-reference-top + .sr-section-title { margin-top: 36px; }
