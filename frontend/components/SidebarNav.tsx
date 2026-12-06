@@ -65,7 +65,7 @@ const NAV_GROUPS: Array<{ title: string; tabs: NavTab[] }> = [
     ],
   },
 ];
-const PROFILE_TAB: NavTab = { href: "/workspace", Icon: IconUser, glyph: "profile", label: "Workspace", short: "Workspace", hint: "Local saved words, progress & appearance", badge: "Local" };
+const PROFILE_TAB: NavTab = { href: "/workspace", Icon: IconUser, glyph: "profile", label: "Workspace", short: "Workspace", hint: "Saved words, progress & appearance, kept on this device" };
 
 const SIDEBAR_KEY = "siamsil-sidebar-collapsed";
 const DESKTOP_QUERY = "(min-width: 1024px)";
