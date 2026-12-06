@@ -13,7 +13,7 @@ RC-6 gate in `SZSD_OWNER_REVIEW_CENTER_V1.md` ("review passes") stays open until
 | Log-leak test | **Done here** | a static test fails if any Studio file adds a `console` call (the one allowed call logs a stage and a fixed phrase or an error class), uses `sessionStorage`, `indexedDB` or `document.cookie`, or sends the access token anywhere. Mutation-checked (adding a `console.log` fails it) |
 | Cache tests | Done earlier, kept | privacy headers on every Studio response, errors included; a test fails if a new handler skips the helpers |
 | 150K benchmark | **Run here, recorded below** | `scripts/benchmark_owner_review.py`, synthetic data only |
-| Independent security review | **Not done** | packet in section 4 |
+| Independent security review | **Not done** | packet in section 4; the reviewer is the person the project owner approved (section 5) |
 
 ## 2. Benchmark (synthetic, 150,000 entries and 450,000 senses)
 
@@ -43,7 +43,7 @@ decision and edit routes.
 | 1 | `/studio/login` is open to anyone and was unlimited. Each call starts a provider discovery call and stores a flow; the store keeps 20 flows, oldest first, so a flood could evict the owner's pending sign-in and make this server call the provider in a loop. | Medium | Fixed: the sign-in routes share a 20-per-minute limit |
 | 2 | No throttle on a valid session, so a copied cookie could scrape reads or hammer writes at full speed. | Medium | Fixed: per-session limits, tightest on decisions and edits |
 | 3 | The callback refusal wrote the raw request flow cookie back into `Set-Cookie`. | Low | Fixed: only well-formed flow ids are written back |
-| 4 | **Trade-off, not fixed:** because the sign-in limit counts all callers together, someone who can reach the site can use up the 20 attempts and block the owner's sign-in for up to a minute. The Studio is meant to run on a private server, so the practical fix is a network allowlist or VPN in front of it. | Low (availability only) | Documented; decision for the operator |
+| 4 | **Trade-off, resolved by decision D14 (section 5):** because the sign-in limit counts all callers together, someone who can reach the site can use up the 20 attempts and block the owner's sign-in for up to a minute. The Studio is meant to run on a private server, so the practical fix is a network allowlist or VPN in front of it. | Low (availability only) | Resolved by deployment rule D14 |
 | 5 | Sessions and limits are in process (D11): a restart signs the owner out and clears the counters, and a second instance would count separately. | Accepted | Documented; the Studio refuses to start in production without `SIAMSIL_STUDIO_PRIVATE_SERVER=true` |
 | 6 | `style-src` allows `unsafe-inline` (framework and component styles). Scripts do not. | Low | Accepted; revisit with a style nonce if the framework allows |
 | 7 | `connect-src`/`script-src` allow `unsafe-eval` and websockets in development only. | None in production | Checked in `headers.ts` |
@@ -52,6 +52,8 @@ No finding allowed an unauthenticated read or write of review data, a decision w
 everything the Studio forwards that the owner is not allowed to do; the Studio is not the security boundary.
 
 ## 4. Packet for the independent reviewer
+
+Only the person the project owner has approved may do this review. The assistant does not choose, contact or substitute a reviewer.
 
 **Scope:** `frontend/lib/studio/**`, `frontend/app/(studio)/**`, `frontend/components/studio/**`, `frontend/proxy.ts`, and on the API side `backend/owner_review/**`,
 `backend/identity/**`, `backend/dictionary/review_repository.py`, `backend/dictionary/decision_machine.py`, migrations 0007–0009.
@@ -74,4 +76,24 @@ four minutes, because the sign-in rate limit needs fresh windows) and `node --te
 
 | Reviewer | Date | Result |
 |---|---|---|
-| _not yet reviewed_ | | |
+| _the person approved by the project owner (name to be recorded by the owner)_ | | |
+
+## 5. Decision D14: where the Studio runs (taken by the assistant at the owner's request, 2026-12-06)
+
+The project owner left this to the assistant. Decision: **the Studio is reachable only from a private network.** It is never published on the
+public site's domain, and no public DNS record points at it.
+
+Required before RC-7 (real data):
+1. **One private server** (`SIAMSIL_STUDIO_PRIVATE_SERVER=true`, already enforced at startup). It is reached through a VPN or an identity-aware
+   access layer (for example Cloudflare Access or a WireGuard/Tailscale network) or an IP allowlist, at the network edge, not in application code.
+2. **No application-level IP allowlist.** Address headers such as `X-Forwarded-For` can be forged unless a trusted proxy sets them, and a wrong
+   allowlist would give a false sense of safety. The network edge is the control; the Studio's own checks (sign-in, pinned owner, origin, rate
+   limits, CSP) are the second layer.
+3. **HTTPS only**, with the redirect URI on that private hostname (the `__Host-` cookie needs it).
+4. **The API reachable only from the Studio server** (not from the internet, not through the public site's rewrite; `/api/v1/owner/*` is already refused by the interceptor).
+5. **The edge denies everything else.** With that in place, finding 4 (someone using up the shared sign-in limit) can only be done by a person who is already on the private network.
+
+Why not the public site's server: sessions and rate counters are in memory (D11), so the Studio needs exactly one instance; the public site runs
+on serverless-style infrastructure that cannot give that. Why not a second public hostname: it would expose the sign-in routes to the internet for no benefit, since there is one user.
+
+This decision changes no code. If the owner prefers a different arrangement, record the change here and have the reviewer re-check section 4, point 7.
