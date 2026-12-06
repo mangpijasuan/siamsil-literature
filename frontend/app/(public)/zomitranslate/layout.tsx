@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "../../translate-workbench.css";
 
 export const metadata: Metadata = {
-  title: "Zomi Translate",
+  title: "Siamsil Translate",
   description:
     "Zomi Translate on Siamsil — look up English–Zomi pairs from Bible, dictionary, and daily use.",
   alternates: { canonical: "/zomitranslate" },
