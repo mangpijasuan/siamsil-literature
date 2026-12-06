@@ -230,3 +230,19 @@ html body:has(.tr-workbench-page) { padding-bottom: max(20px, env(safe-area-inse
   .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text):not(:has(.tr-input:focus)) .tr-language-bar { display: none; }
   .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text) .tr-soon-row, .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text) .tr-soon-note { display: none; }
 }
+
+/* ── Definitions card: stored dictionary entries by part of speech, with their source and review labels ── */
+.tr-workbench-page .tr-defs { margin-top: 16px; padding: 18px 20px; border: 1px solid var(--ds-line); border-radius: 20px; background: var(--ds-surface); }
+.tr-workbench-page .tr-defs-title { margin: 0; font-size: 17px; font-weight: 400; color: var(--ds-ink-2); }
+.tr-workbench-page .tr-defs-title strong { color: var(--ds-ink); font-weight: 500; overflow-wrap: anywhere; }
+.tr-workbench-page .tr-defs-from { margin: 4px 0 0; font-size: 12px; color: var(--ds-ink-2); }
+.tr-workbench-page .tr-defs-pos { margin: 16px 0 6px; font-size: 15px; font-weight: 600; color: var(--ds-gold-ink); }
+.tr-workbench-page .tr-defs-list { margin: 0; padding: 0; list-style: none; counter-reset: def; }
+.tr-workbench-page .tr-def { counter-increment: def; position: relative; padding: 10px 0 10px 30px; border-top: 1px solid var(--ds-line); }
+.tr-workbench-page .tr-def:first-child { border-top: 0; }
+.tr-workbench-page .tr-def::before { content: counter(def); position: absolute; inset-inline-start: 0; top: 12px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--ds-badge-bg, #183153); color: var(--ds-badge-ink, #fff); font-size: 12px; font-weight: 600; }
+.tr-workbench-page .tr-def-target { margin: 0; font-size: 20px; line-height: 1.4; font-weight: 400; color: var(--ds-ink); overflow-wrap: anywhere; }
+.tr-workbench-page .tr-def-source { margin: 2px 0 0; font-size: 14px; color: var(--ds-ink-2); overflow-wrap: anywhere; }
+.tr-workbench-page .tr-def-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.tr-workbench-page .tr-defs-more { display: inline-block; margin-top: 10px; }
+@media (max-width: 767px) { .tr-workbench-page .tr-defs { padding: 16px; } }

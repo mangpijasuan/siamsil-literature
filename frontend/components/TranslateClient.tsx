@@ -14,6 +14,7 @@ import SpellingSuggestions from "@/components/SpellingSuggestions";
 import {
   type Direction,
   isCurrentLookup,
+  definitionGroups,
   isLongText,
   looksEnglish,
   languageOptions,
@@ -120,7 +121,10 @@ export default function TranslateClient({
   const shown = languages(direction);
   const chosen = languages(selected);
   const primarySides = primary ? orientPair(primary, direction) : null;
-  const alternates = showLookup ? initialResults.slice(1) : [];
+  const definitions = showLookup && !isLongText(query) ? definitionGroups(initialResults) : [];
+  const defined = new Set(definitions.flatMap((group) => group.items));
+  // Dictionary entries shown in the Definitions card are not repeated under "Other matches".
+  const alternates = showLookup ? initialResults.slice(1).filter((match) => !defined.has(match)) : [];
   const shownAlternates = showAll ? alternates : alternates.slice(0, VISIBLE_ALTERNATES);
 
   function submit(next: string, nextDirection: Direction = selected) {
@@ -285,6 +289,32 @@ export default function TranslateClient({
         </div>
         <p className="tr-soon-note" role="status">{soonNote}</p>
         </form>
+
+        {definitions.length > 0 && (
+          <section className="tr-defs" aria-labelledby="tr-defs-title">
+            <h2 id="tr-defs-title" className="tr-defs-title">Definitions of <strong lang={shown.source.code}>{query}</strong></h2>
+            <p className="tr-defs-from">From the Siamsil dictionary. Each entry keeps its source and review status.</p>
+            {definitions.map((group) => (
+              <div className="tr-defs-group" key={group.heading}>
+                <h3 className="tr-defs-pos">{group.heading}</h3>
+                <ol className="tr-defs-list">
+                  {group.items.map((match, index) => {
+                    const sides = orientPair(match, direction);
+                    return (
+                      <li key={`${match.id ?? index}-${sides.target}`} className="tr-def">
+                        <p className="tr-def-target" lang={shown.target.code}>{sides.target}</p>
+                        {sides.source.trim().toLowerCase() !== query.trim().toLowerCase() && <p className="tr-def-source" lang={shown.source.code}>{sides.source}</p>}
+                        <div className="tr-def-meta"><MatchBadges match={match} />{match.domain ? <span className="tr-reference">{match.domain}</span> : null}{match.reference ? <span className="tr-reference">{match.reference}</span> : null}</div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+            <Link className="tr-link tr-defs-more" href={`/zomidictionary?q=${encodeURIComponent(query)}&dir=${direction}`}>Open in the dictionary →</Link>
+          </section>
+        )}
+
         <details className="tr-notice tr-notice-details">
           <summary><IconInfo /> About these results</summary>
           <p>

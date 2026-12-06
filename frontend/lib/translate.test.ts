@@ -4,7 +4,9 @@ import { test } from "node:test";
 import {
   DEFAULT_DIRECTION,
   isCurrentLookup,
+  definitionGroups,
   isLongText,
+  partOfSpeechName,
   looksEnglish,
   splitSentences,
   languageOptions,
@@ -143,4 +145,23 @@ test("longer text is never placed in a lookup link", () => {
   const long = "one two three four five six seven eight nine ten";
   assert.equal(translateHref(long, "en-ctd"), "/zomitranslate?dir=en-ctd");
   assert.equal(translateHref("water", "en-ctd"), "/zomitranslate?q=water&dir=en-ctd");
+});
+
+test("dictionary matches are grouped by part of speech, and nothing else is added", () => {
+  const rows = [
+    { source: "dictionary", part_of_speech: "n.", zomi: "Z1" },
+    { source: "bible", part_of_speech: null, zomi: "Z2" },
+    { source: "dictionary", part_of_speech: "v", zomi: "Z3" },
+    { source: "dictionary", part_of_speech: "n", zomi: "Z4" },
+    { source: "dictionary", part_of_speech: null, zomi: "Z5" },
+    { source: "daily_use", part_of_speech: "n", zomi: "Z6" },
+  ];
+  const groups = definitionGroups(rows);
+  assert.deepEqual(groups.map((g) => g.heading), ["Noun", "Verb", "Entry"]);
+  assert.deepEqual(groups[0].items.map((r) => r.zomi), ["Z1", "Z4"]);
+  assert.equal(groups.flatMap((g) => g.items).length, 4, "Bible and daily-use matches are not definitions");
+  assert.deepEqual(definitionGroups([{ source: "bible" }]), []);
+  assert.equal(partOfSpeechName("excl."), "Exclamation");
+  assert.equal(partOfSpeechName("  "), "Entry");
+  assert.equal(partOfSpeechName("particle word"), "Particle word");
 });
