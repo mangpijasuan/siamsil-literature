@@ -5,7 +5,7 @@ import { SESSION_COOKIE_OPTIONS } from "@/lib/studio/guard";
 import { applyPrivacyHeaders } from "@/lib/studio/headers";
 import { completeSignIn, logSignInFailure } from "@/lib/studio/oidc";
 import { flowIds, withoutFlowId } from "@/lib/studio/session";
-import { sessionStore } from "@/lib/studio/store";
+import { sessionStore, studioLimiter } from "@/lib/studio/store";
 
 export const dynamic = "force-dynamic";
 
@@ -23,12 +23,19 @@ function refuse(remaining: string, status = 403) {
 export async function GET(request: Request) {
   const config = studioConfig();
   if (!config.enabled) return new NextResponse(null, { status: 404 });
+  const verdict = studioLimiter().hit("signin", "anonymous");
+  if (!verdict.allowed) {
+    return new NextResponse("Too many sign-in attempts. Wait a moment and try again.", {
+      status: 429, headers: applyPrivacyHeaders(new Headers({ "content-type": "text/plain", "Retry-After": String(verdict.retryAfterSeconds) })),
+    });
+  }
   const url = new URL(request.url);
   const cookie = request.headers.get("cookie")?.split(/;\s*/).find((part) => part.startsWith(`${FLOW_COOKIE}=`))?.slice(FLOW_COOKIE.length + 1);
   const state = url.searchParams.get("state");
   const code = url.searchParams.get("code");
   const taken = sessionStore().takeFlowForState(flowIds(cookie), state); // single use, and only the flow this state belongs to
-  if (!taken || !code || url.searchParams.has("error")) return refuse(cookie ?? "");
+  // Only well-formed flow identifiers are ever written back to the cookie, never the raw request value.
+  if (!taken || !code || url.searchParams.has("error")) return refuse(flowIds(cookie).join("."));
   const { flow, id: flowId } = taken;
   const remaining = withoutFlowId(cookie, flowId);
   try {
