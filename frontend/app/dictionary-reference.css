@@ -116,3 +116,26 @@ html body:has(.dict-root) { padding-bottom: max(20px, env(safe-area-inset-bottom
 /* The muted grey (#6E7582) is below 4.5:1 on the dark cards and result rows, so the dictionary uses the secondary grey for small text. */
 html[data-app-theme="dark"] .dict-root { --ds-ink-3: var(--ds-ink-2); --gray: var(--ds-ink-2); }
 html[data-app-theme="dark"] .dict-root .dict-word-btn > div:first-child > div:nth-child(3) { color: var(--ds-ink) !important; opacity: .92; }
+
+/* ── Dictionary improvements: our own suggestion list, a searching state, and the entry as a full page on phones ── */
+html body .dict-root .dict-search-form { position: relative; }
+.dict-root .dict-suggest { position: absolute; z-index: 20; inset-inline: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; max-height: min(55vh, 340px); overflow-y: auto; background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 22px; box-shadow: 0 12px 32px rgba(0, 0, 0, .22); }
+.dict-root .dict-suggest[hidden] { display: none; }
+.dict-root .dict-suggest-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border-radius: 16px; cursor: pointer; color: var(--ds-ink); font-size: 18px; }
+.dict-root .dict-suggest-item:hover, .dict-root .dict-suggest-item.active { background: var(--ds-surface-2); }
+.dict-root .dict-suggest-icon { display: grid; place-items: center; color: var(--ds-ink-2); flex: none; }
+.dict-root .dict-suggest-text { min-width: 0; overflow-wrap: anywhere; }
+html body .dict-root .dict-primary-submit:disabled { opacity: .75; cursor: progress; }
+.dict-root[data-searching="true"] .dict-list-col { opacity: .55; transition: opacity .15s; pointer-events: none; }
+.dict-root .dict-copy-btn { margin-inline-end: 6px; }
+@media (prefers-reduced-motion: reduce) { .dict-root[data-searching="true"] .dict-list-col { transition: none; } }
+@media (max-width: 959px) {
+  .dict-root .dict-detail-backdrop { display: none !important; }
+  /* The entry is its own screen, with a Back button at the top. */
+  .dict-detail { inset: 0; width: 100%; max-height: none; height: 100dvh; border-radius: 0 !important; box-shadow: none; padding: 0 16px 32px; z-index: 90; transition: transform .22s ease; overscroll-behavior: contain; }
+  .dict-detail.mobile-open { transform: none; }
+  .dict-detail-close { position: sticky; top: 0; z-index: 3; align-self: flex-start; display: inline-flex !important; align-items: center; gap: 6px; width: auto; height: 48px; min-height: 48px; padding: 0 14px 0 8px; margin: 0 0 8px -8px; border-radius: 999px; background: var(--ds-surface); color: var(--ds-ink); font: inherit; font-size: 16px; font-weight: 500; }
+  .dict-detail-close:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+}
+@media (min-width: 960px) { .dict-root .dict-back-text, .dict-root .dict-detail-close { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .dict-detail { transition: none; } }
