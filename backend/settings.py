@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -10,6 +11,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = BACKEND_ROOT.parent
+
+# Requests per client per minute applied in staging and production when no limit is configured.
+DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE = 120
 
 
 class Settings(BaseSettings):
@@ -45,7 +49,17 @@ class Settings(BaseSettings):
     oidc_clock_skew_seconds: int = Field(default=30, ge=0, le=300)
     bootstrap_admin_subjects: list[str] = Field(default_factory=list)
 
+    # Owner Review Center (docs/SZSD_OWNER_REVIEW_CENTER_V1.md). Off by default: with it off the owner routes are not
+    # mounted and every owner path is a 404. Turning it on needs a pinned OIDC subject, a cursor secret and a database.
+    owner_review_enabled: bool = False
+    owner_oidc_subject: str | None = None
+    owner_roster_code: str = "O01"
+    owner_cursor_secret: SecretStr | None = None
+    owner_review_rate_limit_per_minute: int = Field(default=120, ge=1, le=10_000)
+
     # Requests per client per minute on translate, search, and assistant routes; 0 disables.
+    # Staging and production default to DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE when this is not set,
+    # so a hosted deployment is never unlimited by accident; set 0 explicitly to turn it off.
     # Limits are per process. Behind a proxy, set uvicorn's FORWARDED_ALLOW_IPS so the
     # client address is the real client, not the proxy, before enabling.
     rate_limit_per_minute: int = Field(default=0, ge=0, le=10_000)
@@ -54,7 +68,8 @@ class Settings(BaseSettings):
     translation_system: Literal["retrieval"] = "retrieval"
 
     # Opt-in experimental machine translation (docs/ROADMAP.md, Phase 2 decision of 2026-10-28):
-    # a folder made by ml_pipeline/scripts/export_mt_serving.py. Unset turns the mode off.
+    # a folder from export_mt_serving.py, or a parent directory of several such folders.
+    # Unset turns the mode off.
     experimental_mt_dir: Path | None = None
     # Development only: serve a model trained on sources not yet cleared for training.
     experimental_mt_allow_uncleared: bool = False
@@ -98,6 +113,15 @@ class Settings(BaseSettings):
         return value
 
     @model_validator(mode="after")
+    def default_rate_limit_when_hosted(self) -> "Settings":
+        if (
+            self.environment in {"staging", "production"}
+            and "rate_limit_per_minute" not in self.model_fields_set
+        ):
+            self.rate_limit_per_minute = DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE
+        return self
+
+    @model_validator(mode="after")
     def require_database_when_configured(self) -> "Settings":
         if self.database_required and not self.database_url:
             raise ValueError("SIAMSIL_DATABASE_URL is required when SIAMSIL_DATABASE_REQUIRED=true")
@@ -119,6 +143,23 @@ class Settings(BaseSettings):
             if Path(self.rights_file).resolve() != (Path(self.data_dir) / "rights.json").resolve():
                 raise ValueError("SIAMSIL_RIGHTS_FILE must be the verified register (SIAMSIL_DATA_DIR/rights.json) "
                                  "in staging and production; unset it")
+        if self.owner_review_enabled:
+            problems = []
+            if not self.oidc_enabled:
+                problems.append("SIAMSIL_OIDC_ENABLED=true")
+            if not (self.owner_oidc_subject or "").strip():
+                problems.append("SIAMSIL_OWNER_OIDC_SUBJECT")
+            if self.owner_cursor_secret is None or len(self.owner_cursor_secret.get_secret_value()) < 32:
+                problems.append("SIAMSIL_OWNER_CURSOR_SECRET (at least 32 characters)")
+            if not self.database_url:
+                problems.append("SIAMSIL_DATABASE_URL")
+            if not re.fullmatch(r"[A-Z]{1,3}[0-9]{2,4}", self.owner_roster_code):
+                problems.append("SIAMSIL_OWNER_ROSTER_CODE (a roster code such as O01)")
+            if problems:
+                raise ValueError("The Owner Review Center is enabled but needs: " + ", ".join(problems))
+            if self.environment == "production":
+                # Decision D1: local or private first. The real-data gates (design section 14.2) are not met yet.
+                raise ValueError("The Owner Review Center is not allowed in production until the real-data gates are met")
         if self.oidc_enabled:
             missing = [
                 name

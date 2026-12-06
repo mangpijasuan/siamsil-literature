@@ -7,26 +7,63 @@
  * Links without a direction (from before the selector existed) read as en-ctd.
  */
 
-export type Direction = "en-ctd" | "ctd-en";
+// Mirror the supported pairs in backend/services/language_catalog.py. Reference-only languages
+// must not appear in translation pickers. New pairs also need backend/API and orientPair support.
+export const LANGUAGE_REGISTRY = {
+  en: { code: "en", name: "English", pickerName: "English" },
+  ctd: { code: "ctd", name: "Zomi", pickerName: "Zomi" },
+} as const;
+export type LanguageCode = keyof typeof LANGUAGE_REGISTRY;
+export type Language = (typeof LANGUAGE_REGISTRY)[LanguageCode];
+export const TRANSLATION_DIRECTIONS = {
+  "en-ctd": { source: "en", target: "ctd" },
+  "ctd-en": { source: "ctd", target: "en" },
+} as const satisfies Record<string, { source: LanguageCode; target: LanguageCode }>;
+export type Direction = keyof typeof TRANSLATION_DIRECTIONS;
 
 export const DEFAULT_DIRECTION: Direction = "en-ctd";
 
-export type Language = { code: "en" | "ctd"; name: string };
+const DIRECTIONS = Object.keys(TRANSLATION_DIRECTIONS) as Direction[];
 
-const ENGLISH: Language = { code: "en", name: "English" };
-const ZOMI: Language = { code: "ctd", name: "Zomi" };
+export function languageOptions(side: "source" | "target"): Language[] {
+  return [...new Set(DIRECTIONS.map(direction => TRANSLATION_DIRECTIONS[direction][side]))].map(code => LANGUAGE_REGISTRY[code]);
+}
+
+/** Select a valid pair, retaining the other language when that pair exists. */
+export function selectLanguage(direction: Direction, side: "source" | "target", code: string): Direction {
+  const current = TRANSLATION_DIRECTIONS[direction];
+  const other = side === "source" ? "target" : "source";
+  const candidates = DIRECTIONS.filter(candidate => TRANSLATION_DIRECTIONS[candidate][side] === code);
+  return candidates.find(candidate => TRANSLATION_DIRECTIONS[candidate][other] === current[other]) ?? candidates[0] ?? direction;
+}
 
 export function parseDirection(value: string | string[] | undefined | null): Direction {
   const raw = Array.isArray(value) ? value[0] : value;
-  return raw === "ctd-en" || raw === "zom-en" ? "ctd-en" : DEFAULT_DIRECTION;
+  const canonical = raw === "zom-en" ? "ctd-en" : raw === "en-zom" ? "en-ctd" : raw;
+  return DIRECTIONS.find(direction => direction === canonical) ?? DEFAULT_DIRECTION;
 }
 
 export function reverseDirection(direction: Direction): Direction {
-  return direction === "en-ctd" ? "ctd-en" : "en-ctd";
+  const pair = TRANSLATION_DIRECTIONS[direction];
+  return DIRECTIONS.find(candidate => TRANSLATION_DIRECTIONS[candidate].source === pair.target && TRANSLATION_DIRECTIONS[candidate].target === pair.source) ?? direction;
 }
 
 export function languages(direction: Direction): { source: Language; target: Language } {
-  return direction === "en-ctd" ? { source: ENGLISH, target: ZOMI } : { source: ZOMI, target: ENGLISH };
+  const pair = TRANSLATION_DIRECTIONS[direction];
+  return { source: LANGUAGE_REGISTRY[pair.source], target: LANGUAGE_REGISTRY[pair.target] };
+}
+
+/** Only display lookup results that belong to the currently selected pair and submitted text. */
+export function isCurrentLookup(text: string, selected: Direction, query: string, direction: Direction): boolean {
+  return !!query && text.trim() === query && selected === direction;
+}
+
+/** Linguistic review and source type are independent labels. Published Bible text is not a Siamsil-approved translation. */
+export function matchProvenance(match: { source: string; label?: string | null; verified: boolean; flagged?: boolean | null }) {
+  const source = match.source === "daily_use" ? (match.verified && !match.flagged ? "Reviewed phrase" : "Daily-use phrase") :
+    ({ dictionary: "Dictionary", translation_pair: "Workbook pair", bible: "Bible", parallel_corpus: "Corpus example" } as Record<string, string>)[match.source] ?? match.label ?? match.source;
+  const status = match.flagged ? "Needs review" : match.source === "bible" ? "Published text" : match.verified ? "Verified" : "Unreviewed";
+  return { source, status };
 }
 
 /** A stored English–Zomi pair, read in the order of the chosen direction. */
@@ -40,10 +77,20 @@ export function orientPair<T extends { english: string; zomi: string }>(
 }
 
 /** URL for a lookup. The default direction is written out too, so links stay unambiguous. */
+/**
+ * Stored matches are for words and short phrases. A longer text (more than 60 characters or 8 words) will not have one, so
+ * the page says so and points to machine translation instead of suggesting a single-word search.
+ */
+export function isLongText(text: string): boolean {
+  const value = text.trim();
+  return value.length > 60 || value.split(/\s+/).filter(Boolean).length > 8;
+}
+
 export function translateHref(query: string, direction: Direction): string {
   const value = query.trim();
   const params = new URLSearchParams();
-  if (value) params.set("q", value);
+  // Longer text is never put in a link (it would land in browser history, logs and referrers).
+  if (value && !isLongText(value)) params.set("q", value);
   params.set("dir", direction);
   return `/zomitranslate?${params.toString()}`;
 }
@@ -61,4 +108,49 @@ export function swapState(
   const next = reverseDirection(direction);
   const target = shownTarget?.trim();
   return { text: target ? target : text, direction: next };
+}
+
+/**
+ * Splits text into sentence-sized pieces for machine translation, so a long
+ * paragraph is sent in small requests instead of one that times out. Keeps the
+ * original wording; pieces longer than `max` are split at word boundaries.
+ */
+export function splitSentences(text: string, max = 220): string[] {
+  const pieces = text
+    .replace(/\r\n?/g, "\n")
+    .split(/(?<=[.!?…])\s+|\n+/)
+    .map((piece) => piece.trim())
+    .filter(Boolean);
+  const out: string[] = [];
+  for (const piece of pieces) {
+    if (piece.length <= max) {
+      out.push(piece);
+      continue;
+    }
+    let line = "";
+    for (const word of piece.split(/\s+/)) {
+      if (line && line.length + 1 + word.length > max) {
+        out.push(line);
+        line = word;
+      } else {
+        line = line ? `${line} ${word}` : word;
+      }
+    }
+    if (line) out.push(line);
+  }
+  return out;
+}
+
+const ENGLISH_WORDS = new Set([
+  "the", "and", "of", "to", "in", "is", "are", "was", "were", "that", "this", "it", "for", "with",
+  "you", "he", "she", "we", "they", "have", "has", "not", "but", "be", "on", "as", "at", "by",
+  "good", "morning", "thank", "thanks", "hello", "please", "what", "where", "how", "my", "your",
+]);
+
+/** True when the text is clearly English (common English words), used to warn about a wrong direction. */
+export function looksEnglish(text: string): boolean {
+  const words = text.toLowerCase().match(/[a-z']+/g) ?? [];
+  if (words.length === 0) return false;
+  const hits = words.filter((word) => ENGLISH_WORDS.has(word)).length;
+  return hits >= 1 && hits / words.length >= 0.3;
 }

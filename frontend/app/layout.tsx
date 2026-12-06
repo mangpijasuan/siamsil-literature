@@ -1,17 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
-import BottomNav from "@/components/BottomNav";
-import SidebarNav from "@/components/SidebarNav";
+import { Google_Sans, Inter, Playfair_Display } from "next/font/google";
+import { AppearanceSync } from "@/components/AppearanceSelect";
 import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 import { PREFERENCES_BOOT_SCRIPT } from "@/lib/bible/preferences";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./siamsil-theme.css";
 import "./siamsil-design.css";
+import "./literature.css";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+});
+
+// Used on Siamsil Translate only. Not preloaded, so other pages never download it.
+const googleSans = Google_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-google-sans",
+  display: "swap",
+  preload: false,
 });
 
 const playfair = Playfair_Display({
@@ -21,13 +29,13 @@ const playfair = Playfair_Display({
 });
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: "#0b1f3b",
+  colorScheme: "light",
+  themeColor: "#183153",
 };
 
 export const metadata: Metadata = {
   title: {
-    default: "Siamsil — Zomi Dictionary & Translate",
+    default: "Siamsil Literature — Language, books and knowledge",
     template: "%s | Siamsil",
   },
   description: SITE_DESCRIPTION,
@@ -36,11 +44,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: "Siamsil — Zomi Dictionary & Translate",
+    title: "Siamsil Literature — Language, books and knowledge",
     description: SITE_DESCRIPTION,
     ...(SITE_URL ? { images: [{ url: "/logo-og.png", alt: "Siamsil" }] } : {}),
   },
-  twitter: { card: "summary", title: "Siamsil — Zomi Dictionary & Translate", description: SITE_DESCRIPTION },
+  twitter: { card: "summary", title: "Siamsil Literature — Language, books and knowledge", description: SITE_DESCRIPTION },
   keywords: [
     "Siamsil",
     "Zomi Dictionary",
@@ -58,18 +66,18 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${googleSans.variable} h-full`} suppressHydrationWarning>
       <head>
-        {/* Application appearance (Light, Dark or System) applied while the page is parsed, before first paint, and before the
-            Bible reading settings below, whose "System" theme follows it. Static script with no user input. */}
+        {/* Application appearance (Standard Light or Dark) applied while the page is parsed, before first paint, and before the
+            Bible reading settings below, whose appearance follows it. Static script with no user input. */}
         <script id="app-appearance" dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
         {/* Bible reading settings (theme, text size) applied while the page is parsed, before first paint.
             Static script with no user input; the root layout is not re-rendered on client navigation. */}
         <script id="bible-preferences" dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
       </head>
       <body>
-        <SidebarNav>{children}</SidebarNav>
-        <BottomNav />
+        <AppearanceSync />
+        {children}
       </body>
     </html>
   );

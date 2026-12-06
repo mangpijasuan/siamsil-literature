@@ -52,6 +52,10 @@ export function IconLibrary({ size = 18, className = "", filled = false }: IconP
   );
 }
 
+export function IconMusic({ size = 18, className = "" }: IconProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>;
+}
+
 export function IconCross({ size = 18, className = "", filled = false }: IconProps) {
   // Cross reads clearly as a filled mark; use same solid form with optional softer outline ring when inactive
   return (
@@ -80,6 +84,10 @@ export function IconCross({ size = 18, className = "", filled = false }: IconPro
       )}
     </svg>
   );
+}
+
+export function IconChurch({ size = 18, className = "" }: IconProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true"><path d="M12 2v5M9.5 4.5h5M3 21V12l9-6 9 6v9H3zM9 21v-5a3 3 0 0 1 6 0v5" /></svg>;
 }
 
 export function IconAcademic({ size = 18, className = "", filled = false }: IconProps) {
