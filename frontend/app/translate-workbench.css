@@ -166,16 +166,6 @@ html[data-app-theme="dark"] .tr-workbench-page .tr-count { color: var(--ds-ink-2
 }
 html[data-app-theme="dark"] .tr-workbench-page :is(.tr-side-label, .tr-exp-model) { color: var(--ds-ink-2); }
 
-/* Planned features: shown, clearly marked as not available yet. They do nothing but say so (no microphone or camera access). */
-.tr-workbench-page .tr-mic { width: 44px; height: 44px; display: inline-grid; place-items: center; margin-inline-start: auto; border: 0; border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-ink-2); cursor: pointer; opacity: .85; }
-.tr-workbench-page .tr-mic + .tr-submit { margin-inline-start: 0; }
-.tr-workbench-page .tr-soon-row { display: flex; justify-content: space-around; gap: 8px; margin-top: 18px; }
-.tr-workbench-page .tr-soon { position: relative; display: grid; justify-items: center; gap: 8px; min-width: 88px; padding: 4px; border: 0; background: none; color: var(--ds-ink-2); font: inherit; font-size: 14px; cursor: pointer; }
-.tr-workbench-page .tr-soon-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: var(--ds-badge-bg, #183153); color: var(--ds-badge-ink, #fff); opacity: .8; }
-.tr-workbench-page .tr-soon-badge { position: absolute; top: 0; inset-inline-end: 4px; padding: 2px 8px; border-radius: 999px; background: #D4AF37; color: #183153; font-size: 11px; font-weight: 700; }
-.tr-workbench-page .tr-soon:focus-visible, .tr-workbench-page .tr-mic:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
-.tr-workbench-page .tr-soon-note { min-height: 1.5em; margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--ds-ink-2); }
-@media (max-width: 767px) { .tr-workbench-page .tr-soon-row { order: 3; } .tr-workbench-page .tr-soon-note { order: 4; margin: 0; } }
 
 /* Siamsil Translate is set in Google Sans, with no emblem in the top bar. */
 .shell-brand-translate .literature-wordmark { font-family: var(--font-google-sans), var(--font-inter), system-ui, sans-serif; font-weight: 500; letter-spacing: 0; font-size: 22px; }
@@ -228,7 +218,6 @@ html body:has(.tr-workbench-page) { padding-bottom: max(20px, env(safe-area-inse
   .tr-workbench-page .tr-input-bar { margin-top: 6px; }
   /* After a translation the language bar and the planned-feature row step aside; tapping the input brings the language bar back. */
   .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text):not(:has(.tr-input:focus)) .tr-language-bar { display: none; }
-  .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text) .tr-soon-row, .tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text) .tr-soon-note { display: none; }
 }
 
 /* ── Definitions card: stored dictionary entries by part of speech, with their source and review labels ── */
@@ -246,3 +235,4 @@ html body:has(.tr-workbench-page) { padding-bottom: max(20px, env(safe-area-inse
 .tr-workbench-page .tr-def-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .tr-workbench-page .tr-defs-more { display: inline-block; margin-top: 10px; }
 @media (max-width: 767px) { .tr-workbench-page .tr-defs { padding: 16px; } }
+.tr-workbench-page .tr-input-bar .tr-submit { margin-inline-start: auto; }
