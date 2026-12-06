@@ -47,6 +47,16 @@ function IconInfo() {
     </svg>
   );
 }
+const SOON: Array<{ id: string; label: string; message: string; path: string }> = [
+  { id: "live", label: "Live translate", message: "Live translation is planned. It is not available yet.", path: "M12 3a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3" },
+  { id: "camera", label: "Camera", message: "Camera translation is planned. It is not available yet.", path: "M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" },
+  { id: "practice", label: "Practice", message: "Practice is planned. It is not available yet.", path: "M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5" },
+];
+
+function SoonIcon({ path }: { path: string }) {
+  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
+}
+
 function IconClose() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -82,6 +92,7 @@ export default function TranslateClient({
   // Longer text is kept in this page only and never put in the address bar (history, logs, referrers).
   const [localLong, setLocalLong] = useState<{ text: string; direction: Direction } | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [soonNote, setSoonNote] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const recent = useRecentSearches("translate");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -238,6 +249,9 @@ export default function TranslateClient({
                 <IconClose /> <span>Clear</span>
               </button>
             )}
+            <button type="button" className="tr-mic" aria-disabled="true" aria-label="Voice input, coming soon" title="Voice input is planned. It is not available yet." onClick={() => setSoonNote("Voice input is planned. It is not available yet.")}>
+              <SoonIcon path={SOON[0].path} />
+            </button>
             <button type="submit" className="tr-submit" disabled={!text.trim() || text.length > MAX_LENGTH || pending}>
               {pending ? "Looking up…" : "Translate"}
             </button>
@@ -260,6 +274,16 @@ export default function TranslateClient({
             {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} />}
           </section>
         </div>
+        <div className="tr-soon-row" role="group" aria-label="Planned features">
+          {SOON.map((item) => (
+            <button key={item.id} type="button" className="tr-soon" aria-disabled="true" onClick={() => setSoonNote(item.message)}>
+              <span className="tr-soon-icon"><SoonIcon path={item.path} /></span>
+              <span className="tr-soon-label">{item.label}</span>
+              <span className="tr-soon-badge">Soon</span>
+            </button>
+          ))}
+        </div>
+        <p className="tr-soon-note" role="status">{soonNote}</p>
         </form>
         <details className="tr-notice tr-notice-details">
           <summary><IconInfo /> About these results</summary>
