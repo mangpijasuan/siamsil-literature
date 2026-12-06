@@ -1,6 +1,7 @@
 "use client";
-import { Fragment, useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { DictionaryEntry, TranslateMatch } from "@/lib/api";
 import { getDictionaryEntry, suggestDictionaryWords, suggestZomiWords } from "@/lib/api";
 import { pushHistory, useRecentSearches, useSavedWords } from "@/lib/localData";
@@ -41,6 +42,27 @@ function IconVerified() {
     </svg>
   );
 }
+function IconBack() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+    </svg>
+  );
+}
+function IconCopy() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </svg>
+  );
+}
+function IconClock() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+    </svg>
+  );
+}
 function IconClose() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -70,12 +92,25 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   const hasLetter = (letter: string) => letter === "All" || letters.length === 0 || letterSet.has(letter);
   const selectedId = selected?.id;
   const examples = exampleState && exampleState.entryId === selectedId ? exampleState.items : [];
+  const router = useRouter();
+  const [searching, startSearch] = useTransition();
   const [typed, setTyped] = useState(query);
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [copied, setCopied] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const lastRow = useRef<HTMLElement | null>(null);
   const typedPrefix = completionPrefix(typed);
   const completions = usefulCompletions(
     useWordCompletions(typedPrefix, direction === "ctd-en" ? completeZomi : completeEnglish),
     typedPrefix ?? "",
   );
+  // The suggestion list: your recent searches while the box is empty, completions while you type.
+  const options: Array<{ value: string; recent: boolean }> = typed.trim()
+    ? completions.map((word) => ({ value: completeTrailingWord(typed, word).trimEnd(), recent: false }))
+    : recent.slice(0, 5).map((word) => ({ value: word, recent: true }));
+  const listOpen = focused && options.length > 0;
 
   useEffect(() => {
     if (!selectedId) return;
@@ -110,6 +145,18 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
     }
   }, [activeLetter]);
 
+  // On a phone the entry is a full page: the page behind it does not scroll, and focus goes to Back and returns to the row.
+  useEffect(() => {
+    if (!detailOpen || !window.matchMedia("(max-width: 959px)").matches) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    backButton.current?.focus();
+    return () => {
+      document.body.style.overflow = previous;
+      lastRow.current?.focus();
+    };
+  }, [detailOpen]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") setDetailOpen(false); };
     window.addEventListener("keydown", handler);
@@ -124,7 +171,37 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
       ? `Letter ${activeLetter} \u00b7 ${letterCount ?? entries.length} ${(letterCount ?? entries.length) === 1 ? "entry" : "entries"}`
       : null;
 
+  function go(href: string) {
+    setFocused(false);
+    startSearch(() => router.push(href));
+  }
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
+    const value = typed.trim();
+    if (!value) return;
+    go(hrefFor({ q: value, letter: "All" }));
+  }
+
+  function onSearchKey(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown" && options.length) { event.preventDefault(); setActive((i) => (i + 1) % options.length); }
+    else if (event.key === "ArrowUp" && options.length) { event.preventDefault(); setActive((i) => (i <= 0 ? options.length - 1 : i - 1)); }
+    else if (event.key === "Escape") { setFocused(false); setActive(-1); }
+    else if (event.key === "Enter" && listOpen && active >= 0) { event.preventDefault(); go(hrefFor({ q: options[active].value, letter: "All" })); }
+  }
+
+  async function copyEntry(entry: DictionaryEntry) {
+    try {
+      await navigator.clipboard.writeText([entry.english, entry.zomi].filter(Boolean).join(" \u2014 "));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard may be blocked */
+    }
+  }
+
   function selectEntry(entry: DictionaryEntry) {
+    lastRow.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSelected(entry);
     setDetailOpen(true);
   }
@@ -145,7 +222,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   const showNoResults = !error && (query || activeLetter !== "All") && entries.length === 0;
 
   return (
-    <div className="dict-root">
+    <div className="dict-root" data-searching={searching ? "true" : undefined}>
       {/* ── Page header ── */}
       <div className="dict-header">
         <h1 className="dict-sr-only">Siamsil Dictionary</h1>
@@ -162,26 +239,30 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
         <p className="dict-direction-note dict-sr-only">{direction === "en-ctd" ? "English → Zomi" : "Zomi → English"} · Bidirectional lookup · <span>ISO 639-3: ctd</span></p>
 
         <div className="dict-search-row">
-          <form action="/zomidictionary" method="GET" className="dict-search-form" role="search" aria-label="Dictionary lookup">
+          <form action="/zomidictionary" method="GET" className="dict-search-form" role="search" aria-label="Dictionary lookup" onSubmit={submitSearch}>
             <span className="dict-search-icon"><IconSearch /></span>
             <input
               name="q"
               id="dictionary-query"
+              ref={searchInput}
               type="search"
               defaultValue={query}
               placeholder="Search a word"
               aria-label={direction === "en-ctd" ? "Search English headwords" : "Search Zomi words"}
               className="dict-search-input"
-              list="dict-word-completions"
+              role="combobox"
+              aria-expanded={listOpen}
+              aria-controls="dict-suggest"
+              aria-autocomplete="list"
+              aria-activedescendant={listOpen && active >= 0 ? `dict-suggest-${active}` : undefined}
               autoComplete="off"
               lang={direction === "ctd-en" ? "ctd" : "en"}
-              onChange={(event) => setTyped(event.target.value)}
+              onChange={(event) => { setTyped(event.target.value); setActive(-1); }}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onKeyDown={onSearchKey}
+              enterKeyHint="search"
             />
-            <datalist id="dict-word-completions">
-              {completions.map((word) => (
-                <option key={word} value={completeTrailingWord(typed, word).trimEnd()} />
-              ))}
-            </datalist>
             {direction === "ctd-en" && <input type="hidden" name="dir" value="ctd-en" />}
             {activeLetter !== "All" && <input type="hidden" name="letter" value={activeLetter} />}
             {query && (
@@ -189,8 +270,18 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
                 <IconClose />
               </Link>
             )}
-            <button type="submit" className="dict-primary-submit">Search</button>
+            <button type="submit" className="dict-primary-submit" disabled={searching}>{searching ? "Searching\u2026" : "Search"}</button>
+            <ul id="dict-suggest" className="dict-suggest" role="listbox" aria-label={typed.trim() ? "Suggestions" : "Recent searches"} hidden={!listOpen} onMouseDown={(event) => event.preventDefault()}>
+              {options.map((option, index) => (
+                <li key={`${option.recent}-${option.value}`} id={`dict-suggest-${index}`} role="option" aria-selected={index === active} className={`dict-suggest-item${index === active ? " active" : ""}`}
+                  lang={direction === "ctd-en" && !option.recent ? "ctd" : undefined} onClick={() => go(hrefFor({ q: option.value, letter: "All" }))}>
+                  <span className="dict-suggest-icon">{option.recent ? <IconClock /> : <IconSearch />}</span>
+                  <span className="dict-suggest-text">{option.value}</span>
+                </li>
+              ))}
+            </ul>
           </form>
+          <p className="dict-sr-only" role="status">{searching ? "Searching\u2026" : ""}</p>
 
         </div>
       </div>
@@ -267,7 +358,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
 
           {entries.length > 0 && (
             <>
-              <div className="word-section-label" style={{ padding: "14px 20px 6px" }}>
+              <div className="word-section-label" role="status" style={{ padding: "14px 20px 6px" }}>
                 {query ? `${entries.length} results` : `${activeLetter} — ${entries.length} entries`}
               </div>
               {entries.map((entry) => (
@@ -314,11 +405,12 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
                 {/* Mobile close */}
                 <button
                   type="button"
+                  ref={backButton}
                   className="dict-detail-close"
                   onClick={() => setDetailOpen(false)}
-                  aria-label="Close"
+                  aria-label="Back to results"
                 >
-                  <IconClose />
+                  <IconBack /><span className="dict-back-text">Results</span>
                 </button>
 
                 {browsing && <p className="dict-ref-context" aria-live="polite">{browsing}</p>}
@@ -330,6 +422,9 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
                     <h2 className="font-playfair dict-detail-word">{selected.english}</h2>
                     {selected.pronunciation && <p className="dict-entry-pronunciation">Pronunciation: {selected.pronunciation}</p>}
                   </div>
+                  <button type="button" className="dict-save-btn dict-copy-btn" onClick={() => void copyEntry(selected)} aria-label={copied ? "Copied" : "Copy word and meaning"} title={copied ? "Copied" : "Copy"}>
+                    <IconCopy />
+                  </button>
                   <button
                     type="button"
                     className={`dict-save-btn${isSaved(selected.id) ? " saved" : ""}`}
@@ -347,6 +442,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
                 </div>
 
                 {/* Tags row */}
+                <p className="dict-sr-only" role="status">{copied ? "Copied" : ""}</p>
                 <div className="dict-detail-tags">
                   {(selected.part_of_speech_full || selected.part_of_speech) && (
                     <span className="badge badge-navy">{selected.part_of_speech_full || selected.part_of_speech}</span>
