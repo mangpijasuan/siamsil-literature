@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from typing import Iterator, Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy.orm import Session
 
 from api_schemas import (
     ExperimentalTranslationResponse,
@@ -10,7 +13,9 @@ from api_schemas import (
     TranslationResponse,
     TranslationSearchResponse,
 )
+from database import get_session_factory
 from rate_limit import rate_limited
+from services import user_suggestions
 from services.bible_lookup import BibleLookup
 from services.bible_versions import get_bible_versions
 from services.data_loader import get_store
@@ -223,3 +228,59 @@ def translate_experimental(request: ExperimentalTranslateRequest):
         "system": translator.name,
         "system_version": translator.version,
     }
+
+
+class FeedbackRequest(BaseModel):
+    """A reader's mark on an experimental translation. Stored as a pending, user_submitted proposal for the owner."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["good", "edit"]
+    direction: str = Field(default="en-ctd", pattern=DIRECTION_PATTERN)
+    source_text: str = Field(..., min_length=1, max_length=user_suggestions.MAX_SOURCE)
+    output_text: str = Field(..., min_length=1, max_length=user_suggestions.MAX_TEXT, description="The machine translation that was shown.")
+    proposed_text: str | None = Field(default=None, max_length=user_suggestions.MAX_TEXT, description="The reader's corrected Zomi or English; required for kind=edit.")
+    system: str | None = Field(default=None, max_length=200)
+    system_version: str | None = Field(default=None, max_length=80)
+
+    @field_validator("direction")
+    @classmethod
+    def _canonical(cls, value: str) -> str:
+        return canonical_direction(value)
+
+
+class FeedbackResponse(BaseModel):
+    status: Literal["recorded"] = "recorded"
+    duplicate: bool = Field(description="True when this exact feedback was already in the queue; nothing new was added.")
+    origin: Literal["user_submitted"] = "user_submitted"
+    review_status: Literal["pending"] = "pending"
+
+
+def get_feedback_session() -> Iterator[Session]:
+    factory = get_session_factory()
+    if factory is None:
+        raise HTTPException(status_code=503, detail="Feedback is not available right now.")
+    with factory.begin() as session:
+        yield session
+
+
+@router.post(
+    "/feedback",
+    response_model=FeedbackResponse,
+    dependencies=[Depends(rate_limited("feedback", 10))],
+    summary="Send feedback on an experimental translation (Good, or a suggested edit)",
+)
+def send_feedback(body: FeedbackRequest, session: Session = Depends(get_feedback_session)) -> FeedbackResponse:
+    """Adds one pending, `user_submitted` row to the owner's review queue. It is a proposal, not a Siamsil translation:
+    it is never shown to other readers, never added to the dictionary or corpus, and never used for training. No account,
+    address or device identifier is stored. The submitted text is not returned or logged."""
+    try:
+        stored = user_suggestions.record(
+            session, kind=body.kind, direction=body.direction, source_text=body.source_text, output_text=body.output_text,
+            proposed_text=body.proposed_text, system=body.system, system_version=body.system_version,
+        )
+    except user_suggestions.SuggestionRejected as error:
+        raise HTTPException(status_code=422, detail=str(error)) from None
+    except user_suggestions.QueueFull:
+        raise HTTPException(status_code=503, detail="Feedback is not available right now.") from None
+    return FeedbackResponse(duplicate=stored.duplicate)

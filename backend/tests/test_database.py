@@ -120,6 +120,7 @@ class DatabaseTests(unittest.TestCase):
                 "dictionary_review_records",
                 "dictionary_revisions",
                 "owner_actions",
+                "user_translation_suggestions",
                 "dictionary_equivalents",
                 "dictionary_examples",
                 "dictionary_issues",
