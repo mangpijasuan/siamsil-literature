@@ -335,7 +335,7 @@ O01 remains the sole required linguistic authority. Linguistic approval is not r
 
 ### 16.1 Owner decisions recorded (2026-12-04)
 
-D1 to D9 were approved as recommended: D1 local or private first, never the public API until the data gates are met; D2 PostgreSQL is the one decision store with JSON-lines export; D3 a `deferral` record kind; D4 one pinned OIDC subject bound to O01; D5 an OIDC provider is still to be chosen (needed from RC-4); D6 a server-side session; D7 internal owner review is distinct from `display` (to be recorded in the rights policy before real data); D8 `published` is read-only; D9 reasons required for reject and defer.
+D1 to D9 were approved as recommended: D1 local or private first, never the public API until the data gates are met; D2 PostgreSQL is the one decision store with JSON-lines export; D3 a `deferral` record kind; D4 one pinned OIDC subject bound to O01; D5 the OIDC provider is Auth0 on its free plan, with Zitadel Cloud as the fallback (decided 2026-12-07 on the owner's delegation; see OWNER_STUDIO_DEPLOYMENT.md); D6 a server-side session; D7 internal owner review is distinct from `display` (to be recorded in the rights policy before real data); D8 `published` is read-only; D9 reasons required for reject and defer.
 
 ### 16.2 RC-1: data layer (built, development only)
 

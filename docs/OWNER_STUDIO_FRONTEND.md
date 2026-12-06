@@ -62,7 +62,7 @@ node frontend/scripts/studio-verify.mjs
 2. **JWKS caching.** `jose` caches provider keys; if a provider replaces a key but keeps the same `kid`, sign-in fails until the cache expires (about 30 s) or the server restarts. Providers rotate with new `kid`s, so this only showed up when the mock provider restarted.
 3. **Approval-currency filter is missing.** Section 19.5 asks the filters to offer "Stale"; the API computes currency per row and cannot filter on it at 450K senses without a stored value. Proposal for RC-5: maintain a small `approval_currency` column in the same transaction as each write, then filter on it. Until then the badge shows Stale but the filter does not.
 4. **One-character search** is refused in the browser and by the API (minimum two).
-5. **The provider is still unchosen (D5).** Everything here uses standard OIDC and was verified against a mock; a real provider needs its audience, token lifetime and passkey/password-manager support confirmed (WCAG 3.3.8).
+5. **Provider (D5): Auth0 free plan, decided; not yet set up.** Everything here uses standard OIDC and was verified against a mock; a real provider's audience, token lifetime and passkey support still have to be confirmed on the owner's tenant (WCAG 3.3.8). See `OWNER_STUDIO_DEPLOYMENT.md`.
 
 ## Review findings addressed (2026-12-06)
 
