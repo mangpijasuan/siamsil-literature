@@ -39,13 +39,15 @@ class FixedWindowLimiter:
 limiter = FixedWindowLimiter()
 
 
-def rate_limited(bucket: str):
+def rate_limited(bucket: str, per_minute: int | None = None):
     """FastAPI dependency enforcing SIAMSIL_RATE_LIMIT_PER_MINUTE for one bucket of routes."""
 
     def dependency(request: Request) -> None:
         limit = get_settings().rate_limit_per_minute
         if limit <= 0:
             return
+        if per_minute is not None:
+            limit = min(limit, per_minute)
         client = request.client.host if request.client else "unknown"
         retry_after = limiter.hit(client, bucket, limit)
         if retry_after is not None:

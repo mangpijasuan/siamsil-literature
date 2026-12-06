@@ -7,7 +7,8 @@ import type { TranslateMatch } from "@/lib/api";
 import { suggestZomiWords } from "@/lib/api";
 import { useWordCompletions } from "@/lib/useWordCompletions";
 import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
-import { pushHistory, useRecentSearches } from "@/lib/localData";
+import { pushHistory, useRecentSearches, useSavedTranslations } from "@/lib/localData";
+import { modelLabel, useMtSettings } from "@/lib/mtSettings";
 import { IconSwap } from "@/components/Icons";
 import ExperimentalTranslation from "@/components/ExperimentalTranslation";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
@@ -15,6 +16,7 @@ import {
   type Direction,
   isCurrentLookup,
   definitionGroups,
+  detectDirection,
   isLongText,
   looksEnglish,
   languageOptions,
@@ -28,6 +30,8 @@ import {
 } from "@/lib/translate";
 
 const MAX_LENGTH = 500;
+// "Detect language" stays as the reader left it while they move around the site (each lookup is a new page render).
+let rememberedDetect = true;
 const VISIBLE_ALTERNATES = 5;
 // English starters always use English → Zomi; no fabricated Zomi starter text.
 const EXAMPLES = ["water", "thank you", "good morning", "family", "school"];
@@ -83,6 +87,14 @@ export default function TranslateClient({
   // Longer text is kept in this page only and never put in the address bar (history, logs, referrers).
   const [localLong, setLocalLong] = useState<{ text: string; direction: Direction } | null>(null);
   const [showAll, setShowAll] = useState(false);
+  // "Detect language" is the default source. It only decides when the text is clearly English; otherwise the chosen direction stands.
+  const [detect, setDetectState] = useState(rememberedDetect);
+  const setDetect = (value: boolean) => { rememberedDetect = value; setDetectState(value); };
+  // Shown on the tab once the looked-up text is clearly English; derived, so it survives the page render of each lookup.
+  const detected: "English" | null = detect && query && looksEnglish(query) ? "English" : null;
+  const [panel, setPanel] = useState<"history" | "saved" | null>(null);
+  const mt = useMtSettings();
+  const saved = useSavedTranslations();
   const [pending, startTransition] = useTransition();
   const recent = useRecentSearches("translate");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -116,8 +128,13 @@ export default function TranslateClient({
   const alternates = showLookup ? initialResults.slice(1).filter((match) => !defined.has(match)) : [];
   const shownAlternates = showAll ? alternates : alternates.slice(0, VISIBLE_ALTERNATES);
 
-  function submit(next: string, nextDirection: Direction = selected) {
+  function submit(next: string, requested: Direction = selected) {
     if (pending || next.length > MAX_LENGTH) return;
+    let nextDirection = requested;
+    if (detect && next.trim()) {
+      nextDirection = detectDirection(next, requested).direction;
+      if (nextDirection !== selected) setSelected(nextDirection);
+    }
     if (isLongText(next)) {
       setLocalLong({ text: next.trim(), direction: nextDirection });
       window.history.replaceState(null, "", translateHref("", nextDirection));
@@ -130,6 +147,7 @@ export default function TranslateClient({
   }
 
   function swap() {
+    setDetect(false);
     // Offer the shown translation as the new input only while it belongs to the typed text.
     const target = primarySides && text.trim() === query && selected === direction ? primarySides.target : null;
     const next = swapState(text, selected, target);
@@ -156,28 +174,59 @@ export default function TranslateClient({
     }
   }
 
+  const mtUnavailable = mt.loaded && !mt.status?.available;
+  const hasAside = definitions.length > 0 || alternates.length > 0;
+  const swapDisabled = pending || reverseDirection(selected) === selected;
+
+  const languageSide = (side: "source" | "target") => (
+    <div className="tr-gbar-side" role="group" aria-label={side === "source" ? "Translate from" : "Translate to"}>
+      {side === "source" && (
+        <button type="button" className="tr-gtab" aria-pressed={detect} disabled={pending} onClick={() => setDetect(true)}>
+          {detect && detected ? `${detected} · detected` : "Detect language"}
+        </button>
+      )}
+      {languageOptions(side).map((lang) => (
+        <button
+          key={lang.code}
+          type="button"
+          className="tr-gtab"
+          aria-pressed={side === "target" ? chosen.target.code === lang.code : !detect && chosen.source.code === lang.code}
+          disabled={pending}
+          onClick={() => { if (side === "source") setDetect(false); pickLanguage(side, lang.code); }}
+        >
+          {lang.name}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="tr-root tr-workbench-page">
       <h1 className="tr-sr-only">Siamsil Translate</h1>
 
       <div className="tr-body tr-workbench-body">
+       <div className="tr-layout">
+        <div className="tr-main">
+        <nav className="tr-modes" aria-label="Translate modes">
+          <span className="tr-mode is-active" aria-current="page">Text</span>
+          <Link className="tr-mode" href="/zomidictionary">Dictionary</Link>
+        </nav>
         <form className="tr-workbench" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
+        <div className="tr-gbar" role="group" aria-label="Translation direction">
+          {languageSide("source")}
+          <button type="button" className="tr-gswap" onClick={swap} aria-label={`Swap languages. Now ${chosen.source.name} to ${chosen.target.name}`} title="Swap languages" disabled={swapDisabled}>
+            <IconSwap />
+          </button>
+          {languageSide("target")}
+        </div>
         <div className="tr-language-bar" role="group" aria-label="Translation direction">
           <div className="tr-language-picker">
             <label htmlFor="tr-source-language">Source language</label>
-            <select id="tr-source-language" data-testid="source-language" value={chosen.source.code} onChange={event => pickLanguage("source", event.target.value)} disabled={pending}>
+            <select id="tr-source-language" data-testid="source-language" value={chosen.source.code} onChange={event => { setDetect(false); pickLanguage("source", event.target.value); }} disabled={pending}>
               {languageOptions("source").map(lang => <option key={lang.code} value={lang.code}>{lang.pickerName}</option>)}
             </select>
-            <div className="tr-language-pills" role="group" aria-label="Quick source choices">{languageOptions("source").map(lang => <button key={lang.code} type="button" aria-pressed={chosen.source.code === lang.code} className="tr-language-pill" onClick={() => pickLanguage("source", lang.code)} disabled={pending}>{lang.name}</button>)}</div>
           </div>
-          <button
-            type="button"
-            className="tr-swap"
-            onClick={swap}
-            aria-label={`Swap languages. Now ${chosen.source.name} to ${chosen.target.name}`}
-            title="Swap languages"
-            disabled={pending || reverseDirection(selected) === selected}
-          >
+          <button type="button" className="tr-swap" onClick={swap} aria-label={`Swap languages. Now ${chosen.source.name} to ${chosen.target.name}`} title="Swap languages" disabled={swapDisabled}>
             <IconSwap />
           </button>
           <div className="tr-language-picker">
@@ -185,7 +234,6 @@ export default function TranslateClient({
             <select id="tr-target-language" data-testid="target-language" value={chosen.target.code} onChange={event => pickLanguage("target", event.target.value)} disabled={pending}>
               {languageOptions("target").map(lang => <option key={lang.code} value={lang.code}>{lang.pickerName}</option>)}
             </select>
-            <div className="tr-language-pills" role="group" aria-label="Quick target choices">{languageOptions("target").map(lang => <button key={lang.code} type="button" aria-pressed={chosen.target.code === lang.code} className="tr-language-pill" onClick={() => pickLanguage("target", lang.code)} disabled={pending}>{lang.name}</button>)}</div>
           </div>
         </div>
         <div className="tr-workbench-panels">
@@ -231,12 +279,20 @@ export default function TranslateClient({
           {zomiInput && !pending && looksEnglish(text) && (
             <p className="tr-direction-hint" role="status">
               This looks like English, but the direction is Zomi → English.{" "}
-              <button type="button" className="tr-link" onClick={() => setSelected("en-ctd")}>Switch to English → Zomi</button>
+              <button type="button" className="tr-link" onClick={() => { setDetect(false); setSelected("en-ctd"); }}>Switch to English → Zomi</button>
             </p>
           )}
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
-            <span className="tr-count" aria-live="polite">{text.length}/{MAX_LENGTH} characters</span>
+            {mt.systems.length > 0 && (
+              <label className="tr-model-pick">
+                <span className="tr-sr-only">Experimental model</span>
+                <select value={mt.system ?? ""} onChange={(event) => mt.setSystem(event.target.value)} disabled={mt.systems.length < 2}>
+                  {mt.systems.map((item) => <option key={item.name} value={item.name}>{modelLabel(item.name)}</option>)}
+                </select>
+              </label>
+            )}
+            <span className="tr-count" aria-live="polite">{text.length}/{MAX_LENGTH}</span>
             {text && (
               <button type="button" className="tr-clear" onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" disabled={pending}>
                 <IconClose /> <span>Clear</span>
@@ -252,42 +308,53 @@ export default function TranslateClient({
             <div className="tr-panel-label">{chosen.target.name} · Translation</div>
             {pending ? <p className="tr-output-placeholder" role="status">Looking up {chosen.source.name} → {chosen.target.name}…</p> :
               showLookup && error ? <div className="tr-error" role="alert">{error}{" "}<button type="button" className="tr-retry" onClick={() => startTransition(() => router.refresh())}>Try again</button></div> :
-              longLookup ? <p className="tr-output-placeholder">Longer text is not stored or put in the page address. It is translated below by the experimental machine translation, if it is available.</p> :
+              longLookup && mtUnavailable ? <p className="tr-output-placeholder">Longer text is not stored or put in the page address, and the experimental machine translation is not available right now.</p> :
               primary && primarySides ? <>
                 <p className="tr-output-text" lang={shown.target.code}>{primarySides.target}</p>
                 <p className="tr-matched-source"><strong>Matched source:</strong> <span lang={shown.source.code}>{primarySides.source}</span></p>
                 <div className="tr-output-provenance"><MatchBadges match={primary} />{primary.label && primary.source === "bible" && <span className="tr-match-note">{primary.label}</span>}{primary.reference && <span className="tr-reference">{primary.reference}</span>}</div>
-                <div className="tr-output-actions"><button type="button" className="tr-action" onClick={() => copy(primarySides.target)}><IconCopy /> {copied ? "Copied" : `Copy ${shown.target.name}`}</button></div>
-              </> : showLookup ? isLongText(query) ? <div className="tr-output-empty"><p className="tr-empty-title">No stored match for longer text</p><p className="tr-empty-text">Stored matches are for single words and short phrases. Longer text is translated by the experimental machine translation below, if it is available.</p></div> :
-              <div className="tr-output-empty"><p className="tr-empty-title">No stored match</p><p className="tr-empty-text">Try a single word, check spelling, or search the dictionary.</p><div className="tr-empty-links"><Link className="tr-link" href={translateHref(query, reverseDirection(direction))}>Reverse lookup →</Link><Link className="tr-link" href={`/zomidictionary?q=${encodeURIComponent(query)}&dir=${direction}`}>Search dictionary →</Link></div></div> :
+                <div className="tr-output-actions"><button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name}`} title={copied ? "Copied" : "Copy"} onClick={() => copy(primarySides.target)}><IconCopy /></button></div>
+              </> : showLookup && !mtUnavailable ? null :
+              showLookup ? <p className="tr-output-placeholder">No stored translation for this text. Try a single word, check the spelling, or look in the dictionary.</p> :
               <p className="tr-output-placeholder">{text.trim() ? "Select Translate to look up this text." : "Your translation will appear here."}</p>}
             {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} />}
           </section>
         </div>
         </form>
 
-        {definitions.length > 0 && (
-          <section className="tr-defs" aria-labelledby="tr-defs-title">
-            <h2 id="tr-defs-title" className="tr-defs-title">Definitions of <strong lang={shown.source.code}>{query}</strong></h2>
-            <p className="tr-defs-from">From the Siamsil dictionary. Each entry keeps its source and review status.</p>
-            {definitions.map((group) => (
-              <div className="tr-defs-group" key={group.heading}>
-                <h3 className="tr-defs-pos">{group.heading}</h3>
-                <ol className="tr-defs-list">
-                  {group.items.map((match, index) => {
-                    const sides = orientPair(match, direction);
+        <div className="tr-hs" role="group" aria-label="Your translations on this device">
+          <button type="button" className="tr-pill" aria-expanded={panel === "history"} aria-controls="tr-hs-panel" onClick={() => setPanel(panel === "history" ? null : "history")}>History</button>
+          <button type="button" className="tr-pill" aria-expanded={panel === "saved"} aria-controls="tr-hs-panel" onClick={() => setPanel(panel === "saved" ? null : "saved")}>Saved</button>
+        </div>
+        {panel && (
+          <section className="tr-hs-panel" id="tr-hs-panel" aria-label={panel === "history" ? "History" : "Saved translations"}>
+            {panel === "history" ? (
+              recent.length === 0 ? <p className="tr-hs-empty">Nothing yet. Words and phrases you translate are kept on this device only.</p> : (
+                <ul className="tr-hs-list">
+                  {recent.map((item) => (
+                    <li key={item}><button type="button" className="tr-hs-item" disabled={pending} onClick={() => { setText(item); submit(item); setPanel(null); }}><span className="tr-hs-text">{item}</span></button></li>
+                  ))}
+                </ul>
+              )
+            ) : (
+              saved.items.length === 0 ? <p className="tr-hs-empty">Nothing saved yet. Select the bookmark on a translation to keep it on this device.</p> : (
+                <ul className="tr-hs-list">
+                  {saved.items.map((item) => {
+                    const sides = languages(item.direction);
                     return (
-                      <li key={`${match.id ?? index}-${sides.target}`} className="tr-def">
-                        <p className="tr-def-target" lang={shown.target.code}>{sides.target}</p>
-                        {sides.source.trim().toLowerCase() !== query.trim().toLowerCase() && <p className="tr-def-source" lang={shown.source.code}>{sides.source}</p>}
-                        <div className="tr-def-meta"><MatchBadges match={match} />{match.domain ? <span className="tr-reference">{match.domain}</span> : null}{match.reference ? <span className="tr-reference">{match.reference}</span> : null}</div>
+                      <li key={item.id} className="tr-hs-saved">
+                        <div>
+                          <p className="tr-hs-text" lang={sides.source.code}>{item.source}</p>
+                          <p className="tr-hs-text tr-hs-target" lang={sides.target.code}>{item.target}</p>
+                          <p className="tr-hs-meta">Experimental · Unreviewed · {modelLabel(item.system)}</p>
+                        </div>
+                        <button type="button" className="tr-link" onClick={() => saved.toggle(item)} aria-label={`Remove saved translation of ${item.source}`}>Remove</button>
                       </li>
                     );
                   })}
-                </ol>
-              </div>
-            ))}
-            <Link className="tr-link tr-defs-more" href={`/zomidictionary?q=${encodeURIComponent(query)}&dir=${direction}`}>Open in the dictionary →</Link>
+                </ul>
+              )
+            )}
           </section>
         )}
 
@@ -303,39 +370,70 @@ export default function TranslateClient({
           <div className="tr-suggestions">
             {EXAMPLES.map((item) => <button key={item} type="button" className="tr-suggestion" disabled={pending} onClick={() => { setSelected("en-ctd"); setText(item); submit(item, "en-ctd"); }}>{item}</button>)}
           </div>
-          {recent.length > 0 && <>
+          {recent.length > 0 && <div className="tr-recent-block">
             <div className="word-section-label">Recent</div>
             <div className="tr-suggestions">{recent.map((item) => <button key={item} type="button" className="tr-suggestion tr-suggestion-recent" title={item.length > 28 ? item : undefined} disabled={pending} onClick={() => { setText(item); submit(item); }}>{item}</button>)}</div>
-          </>}
+          </div>}
+        </div>
         </div>
 
-        {alternates.length > 0 && (
-          <section aria-label="Other matches">
-            <div className="word-section-label">Other matches ({alternates.length})</div>
-            <ul className="tr-alt-list">
-              {shownAlternates.map((match, index) => {
-                const sides = orientPair(match, direction);
-                return (
-                <li key={`${match.source}-${match.id ?? index}`} className="tr-alt">
-                  <div className="tr-alt-chips">
-                    <MatchBadges match={match} />
+        {hasAside && (
+          <aside className="tr-aside" aria-label="Dictionary matches">
+            <h2 className="tr-aside-title">Dictionary</h2>
+            {definitions.length > 0 && (
+              <section className="tr-defs" aria-labelledby="tr-defs-title">
+                <h3 id="tr-defs-title" className="tr-defs-title">Definitions of <strong lang={shown.source.code}>{query}</strong></h3>
+                <p className="tr-defs-from">From the Siamsil dictionary. Each entry keeps its source and review status.</p>
+                {definitions.map((group) => (
+                  <div className="tr-defs-group" key={group.heading}>
+                    <h4 className="tr-defs-pos">{group.heading}</h4>
+                    <ol className="tr-defs-list">
+                      {group.items.map((match, index) => {
+                        const sides = orientPair(match, direction);
+                        return (
+                          <li key={`${match.id ?? index}-${sides.target}`} className="tr-def">
+                            <p className="tr-def-target" lang={shown.target.code}>{sides.target}</p>
+                            {sides.source.trim().toLowerCase() !== query.trim().toLowerCase() && <p className="tr-def-source" lang={shown.source.code}>{sides.source}</p>}
+                            <div className="tr-def-meta"><MatchBadges match={match} />{match.domain ? <span className="tr-reference">{match.domain}</span> : null}{match.reference ? <span className="tr-reference">{match.reference}</span> : null}</div>
+                          </li>
+                        );
+                      })}
+                    </ol>
                   </div>
-                  <p className="tr-alt-en" lang={shown.source.code}>{sides.source}</p>
-                  <p className="tr-alt-zomi" lang={shown.target.code}>{sides.target}</p>
-                  {match.label && match.source === "bible" && <p className="tr-reference">{match.label}</p>}
-                  {match.reference && <p className="tr-reference">{match.reference}</p>}
-                </li>
-                );
-              })}
-            </ul>
-            {alternates.length > VISIBLE_ALTERNATES && (
-              <button type="button" className="tr-more" onClick={() => setShowAll((value) => !value)}>
-                {showAll ? "Show fewer" : `Show ${alternates.length - VISIBLE_ALTERNATES} more`}
-              </button>
+                ))}
+                <Link className="tr-link tr-defs-more" href={`/zomidictionary?q=${encodeURIComponent(query)}&dir=${direction}`}>Open in the dictionary →</Link>
+              </section>
             )}
-          </section>
+            {alternates.length > 0 && (
+              <section className="tr-others" aria-label="Other matches">
+                <h3 className="tr-others-title">Other matches ({alternates.length})</h3>
+                <ul className="tr-alt-list">
+                  {shownAlternates.map((match, index) => {
+                    const sides = orientPair(match, direction);
+                    return (
+                    <li key={`${match.source}-${match.id ?? index}`} className="tr-alt">
+                      <div className="tr-alt-chips">
+                        <MatchBadges match={match} />
+                      </div>
+                      <p className="tr-alt-en" lang={shown.source.code}>{sides.source}</p>
+                      <p className="tr-alt-zomi" lang={shown.target.code}>{sides.target}</p>
+                      {match.label && match.source === "bible" && <p className="tr-reference">{match.label}</p>}
+                      {match.reference && <p className="tr-reference">{match.reference}</p>}
+                    </li>
+                    );
+                  })}
+                </ul>
+                {alternates.length > VISIBLE_ALTERNATES && (
+                  <button type="button" className="tr-more" onClick={() => setShowAll((value) => !value)}>
+                    {showAll ? "Show fewer" : `Show ${alternates.length - VISIBLE_ALTERNATES} more`}
+                  </button>
+                )}
+              </section>
+            )}
+            <Link className="tr-link tr-aside-reverse" href={translateHref(query, reverseDirection(direction))}>Reverse lookup →</Link>
+          </aside>
         )}
-
+       </div>
       </div>
       <div className="screen-pad" />
     </div>

@@ -16,14 +16,24 @@ export function normalizeAppearance(value: unknown): Appearance {
   return APPEARANCES.includes(value as Appearance) ? (value as Appearance) : DEFAULT_APPEARANCE;
 }
 
-/** Preserve explicit legacy choices; retired System falls back to Standard Light. */
-export function readAppearance(storage: Pick<Storage, "getItem">): Appearance {
-  return normalizeAppearance(storage.getItem(APPEARANCE_KEY) ?? storage.getItem(LEGACY_APPEARANCE_KEY));
+/** Pages that open in dark for a visitor who has not chosen a mode. An explicit choice always wins. */
+export const DARK_DEFAULT_PATHS: readonly string[] = ["/zomitranslate"];
+
+export function defaultAppearanceFor(pathname: string | null | undefined): Appearance {
+  const path = (pathname ?? "").replace(/\/+$/, "");
+  return DARK_DEFAULT_PATHS.includes(path) ? "dark" : DEFAULT_APPEARANCE;
+}
+
+/** Preserve explicit legacy choices; retired System falls back to Standard Light. With no choice at all, the page's own default applies. */
+export function readAppearance(storage: Pick<Storage, "getItem">, pathname?: string | null): Appearance {
+  const stored = storage.getItem(APPEARANCE_KEY) ?? storage.getItem(LEGACY_APPEARANCE_KEY);
+  return stored === null ? defaultAppearanceFor(pathname) : normalizeAppearance(stored);
 }
 
 /**
  * Inline script run while the page is parsed, so the saved mode applies before first paint (no flash of the wrong look).
- * It only reads localStorage and sets an attribute and color-scheme on <html>. Static text; no user input.
+ * It only reads localStorage and the path, and sets an attribute and color-scheme on <html>. Static text; no user input.
+ * The route default is never written to storage, so it stays a default and not a choice.
  */
-export const APPEARANCE_BOOT_SCRIPT = `(function(){try{var m="light";try{var s=localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)});if(s===null){s=localStorage.getItem(${JSON.stringify(LEGACY_APPEARANCE_KEY)});if(s==="dark")m="dark";if(s!==null)localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},m)}else if(s==="dark")m="dark"}catch(e){}
+export const APPEARANCE_BOOT_SCRIPT = `(function(){try{var p="";try{p=window.location.pathname||""}catch(e){}var m=${JSON.stringify(DARK_DEFAULT_PATHS)}.indexOf(p.replace(/[/]+$/,""))>=0?"dark":"light";try{var s=localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)});if(s===null){s=localStorage.getItem(${JSON.stringify(LEGACY_APPEARANCE_KEY)});if(s!==null){m=s==="dark"?"dark":"light";localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},m)}}else{m=s==="dark"?"dark":"light"}}catch(e){}
 var h=document.documentElement;h.setAttribute("data-app-theme",m);h.style.colorScheme=m;}catch(e){}})();`;

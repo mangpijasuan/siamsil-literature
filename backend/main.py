@@ -61,8 +61,10 @@ for module in (dictionary, bible, translate, learning, search, ai, words, langua
 
 if settings.owner_review_enabled:
     from owner_review.router import router as owner_review_router
+    from owner_review.suggestions import router as owner_suggestions_router
 
     app.include_router(owner_review_router, prefix="/api/v1")
+    app.include_router(owner_suggestions_router, prefix="/api/v1")
 
 
 def readiness_payload() -> tuple[dict[str, Any], bool]:

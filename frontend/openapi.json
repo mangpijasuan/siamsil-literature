@@ -1604,6 +1604,115 @@
         "title": "ExperimentalTranslationSystem",
         "type": "object"
       },
+      "FeedbackRequest": {
+        "additionalProperties": false,
+        "description": "A reader's mark on an experimental translation. Stored as a pending, user_submitted proposal for the owner.",
+        "properties": {
+          "direction": {
+            "default": "en-ctd",
+            "pattern": "^(en-ctd|ctd-en|en-zom|zom-en)$",
+            "title": "Direction",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "good",
+              "edit"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "output_text": {
+            "description": "The machine translation that was shown.",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Output Text",
+            "type": "string"
+          },
+          "proposed_text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reader's corrected Zomi or English; required for kind=edit.",
+            "title": "Proposed Text"
+          },
+          "source_text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source Text",
+            "type": "string"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          },
+          "system_version": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System Version"
+          }
+        },
+        "required": [
+          "kind",
+          "source_text",
+          "output_text"
+        ],
+        "title": "FeedbackRequest",
+        "type": "object"
+      },
+      "FeedbackResponse": {
+        "properties": {
+          "duplicate": {
+            "description": "True when this exact feedback was already in the queue; nothing new was added.",
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "origin": {
+            "const": "user_submitted",
+            "default": "user_submitted",
+            "title": "Origin",
+            "type": "string"
+          },
+          "review_status": {
+            "const": "pending",
+            "default": "pending",
+            "title": "Review Status",
+            "type": "string"
+          },
+          "status": {
+            "const": "recorded",
+            "default": "recorded",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "duplicate"
+        ],
+        "title": "FeedbackResponse",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -4649,6 +4758,48 @@
           }
         },
         "summary": "Translate Experimental",
+        "tags": [
+          "translate"
+        ]
+      }
+    },
+    "/api/v1/translate/feedback": {
+      "post": {
+        "description": "Adds one pending, `user_submitted` row to the owner's review queue. It is a proposal, not a Siamsil translation:\nit is never shown to other readers, never added to the dictionary or corpus, and never used for training. No account,\naddress or device identifier is stored. The submitted text is not returned or logged.",
+        "operationId": "send_feedback_api_v1_translate_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Send feedback on an experimental translation (Good, or a suggested edit)",
         "tags": [
           "translate"
         ]

@@ -41,3 +41,13 @@ Open the Translate page, enter text, submit it to the page, then select **Genera
 Before proposing production use, compare meaning, naturalness, dialect, omissions, and additions in both directions with Tedim-speaking reviewers. Also check latency and the failure rate. Use evaluation inputs authorized for provider processing, and keep protected sets and reviewer corrections out of provider requests unless separately approved. The hosted pilot is development-only while production authorization and usage controls are pending.
 
 Hosted translations, and any reviewer corrections made to them, are provider-derived. They are excluded from Siamsil's own model training unless the provider's current terms explicitly allow it, and the pilot never saves them to the corpus, the dictionary or any dataset.
+
+## Default model and reader feedback (2026-12-07)
+
+- **Default model.** When several cleared models are mounted, Siamsil Translate starts on **Everyday (experimental)** (the first model whose
+  name contains "everyday"). A reader's own pick, made in the model menu in the source card, is remembered on that device only and wins
+  while that model is still mounted. The server's own default is used when no model name says "everyday".
+- **Good and Suggest edit.** Each experimental translation has a Good mark and an inline *Suggest edit* box pre-filled with the
+  translation. Both go to a pending, `user_submitted` queue for the project owner. They are proposals, not Siamsil translations, are never
+  shown to other readers, and are never used for training. The rules and the owner's read-only view are in
+  [USER_TRANSLATION_FEEDBACK.md](USER_TRANSLATION_FEEDBACK.md).

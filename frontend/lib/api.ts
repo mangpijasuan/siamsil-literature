@@ -231,6 +231,13 @@ export function getExperimentalTranslationStatus(): Promise<ExperimentalTranslat
   return expectData(apiClient().GET("/api/v1/translate/experimental"), "/api/v1/translate/experimental");
 }
 
+export type TranslationFeedback = components["schemas"]["FeedbackRequest"];
+
+/** Send "Good" or a suggested edit to the owner's review queue. The text is a proposal, never published. */
+export function sendTranslationFeedback(body: TranslationFeedback): Promise<components["schemas"]["FeedbackResponse"]> {
+  return expectData(apiClient().POST("/api/v1/translate/feedback", { body }), "/api/v1/translate/feedback");
+}
+
 /** A machine translation, always labelled experimental; never a verified translation. */
 export function translateExperimental(
   text: string,

@@ -546,6 +546,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/translate/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send feedback on an experimental translation (Good, or a suggested edit)
+         * @description Adds one pending, `user_submitted` row to the owner's review queue. It is a proposal, not a Siamsil translation:
+         *     it is never shown to other readers, never added to the dictionary or corpus, and never used for training. No account,
+         *     address or device identifier is stored. The submitted text is not returned or logged.
+         */
+        post: operations["send_feedback_api_v1_translate_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/translate/search": {
         parameters: {
             query?: never;
@@ -1212,6 +1234,64 @@ export interface components {
             version: string;
         } & {
             [key: string]: unknown;
+        };
+        /**
+         * FeedbackRequest
+         * @description A reader's mark on an experimental translation. Stored as a pending, user_submitted proposal for the owner.
+         */
+        FeedbackRequest: {
+            /**
+             * Direction
+             * @default en-ctd
+             */
+            direction: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "good" | "edit";
+            /**
+             * Output Text
+             * @description The machine translation that was shown.
+             */
+            output_text: string;
+            /**
+             * Proposed Text
+             * @description The reader's corrected Zomi or English; required for kind=edit.
+             */
+            proposed_text?: string | null;
+            /** Source Text */
+            source_text: string;
+            /** System */
+            system?: string | null;
+            /** System Version */
+            system_version?: string | null;
+        };
+        /** FeedbackResponse */
+        FeedbackResponse: {
+            /**
+             * Duplicate
+             * @description True when this exact feedback was already in the queue; nothing new was added.
+             */
+            duplicate: boolean;
+            /**
+             * Origin
+             * @default user_submitted
+             * @constant
+             */
+            origin: "user_submitted";
+            /**
+             * Review Status
+             * @default pending
+             * @constant
+             */
+            review_status: "pending";
+            /**
+             * Status
+             * @default recorded
+             * @constant
+             */
+            status: "recorded";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2706,6 +2786,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExperimentalTranslationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_feedback_api_v1_translate_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackResponse"];
                 };
             };
             /** @description Validation Error */
