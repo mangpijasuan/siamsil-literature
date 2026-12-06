@@ -27,7 +27,8 @@ export default function BottomNav() {
   // so an unknown address (a 404) highlights nothing.
   const onMorePage = MORE_PAGES.some((href) => pathname.startsWith(href));
 
-  if (isWebsiteRoute(pathname)) return null;
+  // Siamsil Translate is a full-screen tool: no floating bar over the language buttons. The menu button in the top bar reaches every page.
+  if (isWebsiteRoute(pathname) || pathname === "/zomitranslate") return null;
 
   return (
     <nav className="bottom-nav" aria-label="Main sections">
