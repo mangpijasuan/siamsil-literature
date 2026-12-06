@@ -20,6 +20,10 @@ async function signIn() {
 }
 const cookieHeader = (jar) => Object.entries(jar).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join("; ");
 
+// The sign-in routes share one rate limit (20 a minute, RC-6), so the sections that sign in start in a fresh window.
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const freshWindow = () => sleep(61_000);
+
 // 1 unauthenticated
 let r = await fetch(`${BASE}/studio`, { redirect: "manual" });
 check("unauthenticated /studio redirects to login", r.status === 302 && r.headers.get("location")?.endsWith("/studio/login"));
@@ -78,6 +82,7 @@ r = await fetch(`${BASE}/studio/api/summary`, { headers: h });
 check("a copied cookie is dead after logout (server-side revocation)", r.status === 401);
 
 // 7 callback abuse
+await freshWindow();
 r = await fetch(`${BASE}/studio/callback?code=abc&state=def`, { redirect: "manual" });
 check("callback without a flow is refused", r.status === 403 && priv(r));
 const flow = await fetch(`${BASE}/studio/login`, { redirect: "manual" });
@@ -107,12 +112,14 @@ check("the flow is single use (state was consumed by the failed attempt)", r.sta
   const rReplay = await finish(backA); check("a finished flow cannot be replayed", rReplay.status === 403);
   for (const s of [sessionB, cookies["__Host-siamsil-studio"]]) await fetch(`${BASE}/studio/logout`, { method: "POST", headers: { cookie: `__Host-siamsil-studio=${s}`, "x-studio-request": "1", origin: BASE } });
 }
-// 9 many login starts do not pile up server memory: the server stays responsive and keeps answering
+// 9 many login starts neither pile up server memory nor evict the owner: the first ones work, then the route answers 429 with Retry-After
+await freshWindow();
 {
-  let ok = 0;
-  for (let i = 0; i < 60; i++) { const r = await fetch(`${BASE}/studio/login`, { redirect: "manual" }); if (r.status === 302) ok += 1; }
-  check("repeated login starts keep working (flows are capped server-side)", ok === 60);
+  let ok = 0, refused = 0, retry = null;
+  for (let i = 0; i < 60; i++) { const r = await fetch(`${BASE}/studio/login`, { redirect: "manual" }); if (r.status === 302) ok += 1; if (r.status === 429) { refused += 1; retry = r.headers.get("retry-after"); } }
+  check("repeated login starts are limited (20 a minute) with a Retry-After", ok >= 1 && ok <= 20 && refused >= 40 && /^[0-9]{1,2}$/.test(retry ?? ""), `ok=${ok} refused=${refused} retry-after=${retry}`);
 }
+await freshWindow();
 // 10 an oversized search body with no usable Content-Length is refused after authentication, without being buffered
 {
   const { jar } = await signIn(); const h = { cookie: cookieHeader(jar) };
@@ -157,6 +164,21 @@ check("the flow is single use (state was consumed by the failed attempt)", r.sta
   const other = "ZS-800031"; const o = await detail(other);
   r = await decide(other, { expected_row_version: o.row_version, expected_content_hash: o.content_hash, action: "defer", reason: "synthetic", idempotency_key: "key-defer-00001" }); const d = await r.json();
   check("defer with a reason records it", r.status === 200 && d.sense.status === "deferred");
+  await fetch(`${BASE}/studio/logout`, { method: "POST", headers: { ...h, "x-studio-request": "1", origin: BASE } });
+}
+
+// 12 per-session limits (RC-6): decisions and edits are limited to 30 a minute; reads are counted apart and keep working
+{
+  const { jar } = await signIn(); const h = { cookie: cookieHeader(jar) };
+  const hdr = { ...h, "content-type": "application/json", "x-studio-request": "1", origin: BASE };
+  let counted = 0, refused = 0, retry = null;
+  for (let i = 0; i < 40; i++) {
+    const res = await fetch(`${BASE}/studio/api/senses/ZS-800040/decision`, { method: "POST", headers: hdr, body: JSON.stringify({ action: "approve", expected_row_version: 1, expected_content_hash: "0".repeat(64), idempotency_key: `key-limit-${String(i).padStart(6, "0")}` }) });
+    if (res.status === 429) { refused += 1; retry = res.headers.get("retry-after"); check("a limited request is private and generic", priv(res) && (await res.json()).error.code === "rate_limited"); } else counted += 1;
+  }
+  check("writes are limited to 30 a minute per session, with a Retry-After", counted === 30 && refused === 10 && /^[0-9]{1,2}$/.test(retry ?? ""), `allowed=${counted} refused=${refused} retry-after=${retry}`);
+  const read = await fetch(`${BASE}/studio/api/summary`, { headers: h });
+  check("a limited write does not stop reads", read.status === 200);
   await fetch(`${BASE}/studio/logout`, { method: "POST", headers: { ...h, "x-studio-request": "1", origin: BASE } });
 }
 

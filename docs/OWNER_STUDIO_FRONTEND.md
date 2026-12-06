@@ -96,7 +96,7 @@ The detail pane now has **Approve, Reject and Defer**, each behind one confirmat
 
 ## Not done
 
-Rate limiting at the Studio layer and an independent security review (RC-6); real data (RC-7).
+The independent security review (RC-6, see `OWNER_STUDIO_SECURITY_REVIEW_RC6.md`); real data (RC-7).
 
 
 ## Editing (RC-5c)
@@ -107,7 +107,7 @@ Rate limiting at the Studio layer and an independent security review (RC-6); rea
 - **Conflicts:** if the sense changed meanwhile (another tab, an earlier edit), the form keeps the draft, offers *Compare with the current version*, and the diff is then against the current content. Nothing is overwritten.
 - **Headword collisions (D10)** are refused by the API and shown with the other entry's id. Nothing is merged or deleted.
 - **Unsaved edits** are never dropped silently: switching sense, going back to the list, signing out and closing the tab ask first. A retry of an unchanged edit reuses its idempotency key, so it cannot be recorded twice.
-- **Verification (synthetic data, production build):** 17 browser checks (diff marking, unsaved prompt, axe 0 violations on the form, save notice, conflict + compare + resave, collision, entry save, no horizontal scroll at 390 px) and the 52 `studio-verify.mjs` checks pass; tsc, eslint, 107 unit tests and `next build` pass.
+- **Verification (synthetic data, production build):** 17 browser checks (diff marking, unsaved prompt, axe 0 violations on the form, save notice, conflict + compare + resave, collision, entry save, no horizontal scroll at 390 px) and the `studio-verify.mjs` checks pass; tsc, eslint, 107 unit tests and `next build` pass.
 
 
 ## Keyboard shortcuts (RC-5d)
@@ -118,4 +118,11 @@ Rate limiting at the Studio layer and an independent security review (RC-6); rea
 - `a`/`r`/`d` **only open the same confirmation dialog** as the buttons (reject and defer still need a reason). There is no shortcut that saves, confirms, submits, publishes or decides, and none for bulk actions.
 - **Stored on this device:** only the on/off choice and the keys, under one `localStorage` key, and only when the key set is valid. No review text, search, draft or token is ever stored. Unreadable or invalid stored data falls back to the defaults (off).
 - Fixed along the way: a pending shortcut request is cleared once taken, so the confirmation can not reopen when the decision panel comes back after an edit.
-- **Verification (synthetic data, production build):** 29 browser checks (off by default, enable, duplicate-key error, Esc and focus return, j/k/[/]/`/`/h/e/?/r, no firing in fields or while editing, remap and reload, storage contents, axe 0 violations in the dialog, no horizontal scroll or dialog overflow at 390 px) and the 52 `studio-verify.mjs` checks pass; 111 unit tests, tsc, eslint and `next build` pass.
+- **Verification (synthetic data, production build):** 29 browser checks (off by default, enable, duplicate-key error, Esc and focus return, j/k/[/]/`/`/h/e/?/r, no firing in fields or while editing, remap and reload, storage contents, axe 0 violations in the dialog, no horizontal scroll or dialog overflow at 390 px) and the `studio-verify.mjs` checks pass; 111 unit tests, tsc, eslint and `next build` pass.
+
+## Hardening (RC-6)
+
+- **Rate limits (per server process, like sessions):** per session, reads 240/min, search 60/min, decisions and edits 30/min; the sign-in routes share 20/min. A refused request is a private, generic `429` with `Retry-After` and costs the API nothing. A limited write does not stop reads.
+- **Log-leak and storage test:** a static test fails if Studio code adds a `console` call (other than the one sign-in failure log), touches `sessionStorage`, `indexedDB` or `document.cookie`, or sends the access token anywhere.
+- **150K benchmark** and a **self-review with an independent-reviewer packet:** `OWNER_STUDIO_SECURITY_REVIEW_RC6.md`. The independent review itself is **not done**.
+- `studio-verify.mjs` now takes about four minutes (it waits for fresh sign-in windows) and has 4 more checks for the limits; all pass.

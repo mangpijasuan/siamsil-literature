@@ -5,7 +5,7 @@ import { FLOW_COOKIE_OPTIONS } from "@/lib/studio/guard";
 import { applyPrivacyHeaders } from "@/lib/studio/headers";
 import { beginSignIn, logSignInFailure } from "@/lib/studio/oidc";
 import { newId, withFlowId } from "@/lib/studio/session";
-import { sessionStore } from "@/lib/studio/store";
+import { sessionStore, studioLimiter } from "@/lib/studio/store";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,13 @@ export async function GET(request: Request) {
   const missing = missingSettings(config);
   if (missing.length) {
     return new NextResponse("Sign-in is not configured.", { status: 503, headers: applyPrivacyHeaders(new Headers({ "content-type": "text/plain" })) });
+  }
+  // Anyone can open this route, so it is limited as a whole: a flood must not evict the owner's pending sign-in or make this server call the provider in a loop.
+  const verdict = studioLimiter().hit("signin", "anonymous");
+  if (!verdict.allowed) {
+    return new NextResponse("Too many sign-in attempts. Wait a moment and try again.", {
+      status: 429, headers: applyPrivacyHeaders(new Headers({ "content-type": "text/plain", "Retry-After": String(verdict.retryAfterSeconds) })),
+    });
   }
   try {
     const { url, flow } = await beginSignIn(config);
