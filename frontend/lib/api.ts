@@ -319,6 +319,11 @@ export function getWordOfDay(): Promise<DictionaryEntry> {
   );
 }
 
+/** The word of the day, or null when it is not available (it is optional page content). */
+export function getDailyWordOrNull(): Promise<DictionaryEntry | null> {
+  return getWordOfDay().catch(() => null);
+}
+
 export function askSiamsil(message: string): Promise<AskResponse> {
   return expectData(
     apiClient().POST("/api/v1/ai/ask", { body: { message } }),

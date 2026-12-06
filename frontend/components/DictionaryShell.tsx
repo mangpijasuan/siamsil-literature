@@ -7,6 +7,8 @@ import { getDictionaryEntry, suggestDictionaryWords, suggestZomiWords } from "@/
 import { pushHistory, useRecentSearches, useSavedWords } from "@/lib/localData";
 import { IconSwap } from "@/components/Icons";
 import { useWordCompletions } from "@/lib/useWordCompletions";
+import SpellingSuggestions from "@/components/SpellingSuggestions";
+import { groupByPartOfSpeech } from "@/lib/translate";
 import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
 
 const EXAMPLE_WORDS = ["water", "house", "mother", "eat", "love"];
@@ -78,9 +80,11 @@ type Props = {
   direction: "en-ctd" | "ctd-en";
   letters: Array<{ letter: string; count: number }>;
   error: string | null;
+  /** Shown on the empty page only. */
+  wordOfDay?: DictionaryEntry | null;
 };
 
-export default function DictionaryShell({ entries, query, activeLetter, direction, letters, error }: Props) {
+export default function DictionaryShell({ entries, query, activeLetter, direction, letters, error, wordOfDay = null }: Props) {
   const [selected, setSelected] = useState<DictionaryEntry | null>(entries[0] ?? null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [exampleState, setExampleState] = useState<{ entryId: number; items: TranslateMatch[] } | null>(null);
@@ -101,6 +105,8 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   const searchInput = useRef<HTMLInputElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
   const lastRow = useRef<HTMLElement | null>(null);
+  const pushedEntry = useRef(false);
+  const [fade, setFade] = useState({ left: false, right: false });
   const typedPrefix = completionPrefix(typed);
   const completions = usefulCompletions(
     useWordCompletions(typedPrefix, direction === "ctd-en" ? completeZomi : completeEnglish),
@@ -145,6 +151,24 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
     }
   }, [activeLetter]);
 
+  // Edge fades on the A–Z strip show when more letters are off-screen.
+  useEffect(() => {
+    const strip = mobileAlphabetRef.current;
+    if (!strip) return;
+    const update = () => setFade({ left: strip.scrollLeft > 4, right: strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 4 });
+    update();
+    strip.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => { strip.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+  }, [activeLetter]);
+
+  // The phone back gesture closes the entry page instead of leaving the Dictionary.
+  useEffect(() => {
+    const onPop = () => { pushedEntry.current = false; setDetailOpen(false); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   // On a phone the entry is a full page: the page behind it does not scroll, and focus goes to Back and returns to the row.
   useEffect(() => {
     if (!detailOpen || !window.matchMedia("(max-width: 959px)").matches) return;
@@ -158,7 +182,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   }, [detailOpen]);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") setDetailOpen(false); };
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") closeEntry(); };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
@@ -204,6 +228,20 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
     lastRow.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSelected(entry);
     setDetailOpen(true);
+    if (!pushedEntry.current && window.matchMedia("(max-width: 959px)").matches) {
+      pushedEntry.current = true;
+      window.history.pushState(null, "", window.location.href);
+    }
+  }
+
+  /** Close the entry page. If it added a history step, go back one so the stack stays as it was. */
+  function closeEntry() {
+    if (pushedEntry.current) {
+      pushedEntry.current = false;
+      window.history.back();
+      return;
+    }
+    setDetailOpen(false);
   }
 
   function hrefFor(next: { letter?: string; dir?: string; q?: string }) {
@@ -246,7 +284,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               id="dictionary-query"
               ref={searchInput}
               type="search"
-              defaultValue={query}
+              value={typed}
               placeholder="Search a word"
               aria-label={direction === "en-ctd" ? "Search English headwords" : "Search Zomi words"}
               className="dict-search-input"
@@ -282,8 +320,8 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
             </ul>
           </form>
           <p className="dict-sr-only" role="status">{searching ? "Searching\u2026" : ""}</p>
-
         </div>
+        {direction === "ctd-en" && <SpellingSuggestions value={typed} onChange={setTyped} />}
       </div>
 
       {/* ── Three-column body ── */}
@@ -293,7 +331,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
         <div className="dict-list-col" ref={listRef}>
           {/* All | A–Z index: one bar above the results. On a phone it scrolls sideways; from tablet width it wraps and
               stays pinned, so every letter is reachable at any window height (the old vertical rail was clipped). */}
-          <nav className="alpha-strip dict-alpha-strip-mobile dict-alpha-bar" ref={mobileAlphabetRef} aria-label="English headword index">
+          <nav className="alpha-strip dict-alpha-strip-mobile dict-alpha-bar" ref={mobileAlphabetRef} aria-label="English headword index" data-fade-left={fade.left ? "true" : undefined} data-fade-right={fade.right ? "true" : undefined}>
             {["All", ...LETTERS].map(l => (
               <Fragment key={l}>
                 {hasLetter(l) ? (
@@ -317,6 +355,16 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               </div>
               <p className="font-playfair" style={{ fontSize: 16, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 4 }}>Search the Zomi Dictionary</p>
               <p style={{ fontSize: 13, color: "var(--gray)" }}>Type a word above or tap a letter</p>
+              {wordOfDay && (
+                <Link className="dict-wotd" href={hrefFor({ q: wordOfDay.english, letter: "All", dir: "en-ctd" })}>
+                  <span className="dict-wotd-label">Word of the day</span>
+                  <span className="dict-wotd-word">{wordOfDay.english}</span>
+                  {wordOfDay.zomi && <span className="dict-wotd-zomi" lang="ctd">{wordOfDay.zomi}</span>}
+                  <span className="dict-wotd-meta">
+                    {wordOfDay.verified && !wordOfDay.flagged ? "Verified entry" : "Unreviewed entry"}{wordOfDay.source ? ` · ${wordOfDay.source}` : ""}
+                  </span>
+                </Link>
+              )}
               {recent.length > 0 && (
                 <div className="dict-suggest-group">
                   <div className="word-section-label">Recent</div>
@@ -361,32 +409,37 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               <div className="word-section-label" role="status" style={{ padding: "14px 20px 6px" }}>
                 {query ? `${entries.length} results` : `${activeLetter} — ${entries.length} entries`}
               </div>
-              {entries.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className={`word-item dict-word-btn${selected?.id === entry.id ? " featured" : ""}`}
-                  onClick={() => selectEntry(entry)}
-                  aria-pressed={selected?.id === entry.id}
-                >
-                  <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
-                    <div className="font-playfair" style={{ fontSize: 17, fontWeight: 700, color: "var(--ds-ink)", lineHeight: 1.2 }}>{entry.english}</div>
-                    {entry.zomi && <div lang="ctd" style={{ fontSize: 14.5, color: "var(--ds-link)", fontStyle: "italic", marginTop: 2 }}>{entry.zomi}</div>}
-                    {entry.definition && entry.definition !== entry.zomi && (
-                      <div style={{ fontSize: 13.5, color: "var(--gray)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>
-                        {entry.definition}
+              {groupByPartOfSpeech(entries).map((group, _index, all) => (
+                <Fragment key={group.heading}>
+                  {all.length > 1 && <h3 className="dict-pos-heading">{group.heading}</h3>}
+                  {group.items.map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      className={`word-item dict-word-btn${selected?.id === entry.id ? " featured" : ""}`}
+                      onClick={() => selectEntry(entry)}
+                      aria-pressed={selected?.id === entry.id}
+                    >
+                      <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+                        <div className="font-playfair" style={{ fontSize: 17, fontWeight: 700, color: "var(--ds-ink)", lineHeight: 1.2 }}>{entry.english}</div>
+                        {entry.zomi && <div lang="ctd" style={{ fontSize: 14.5, color: "var(--ds-link)", fontStyle: "italic", marginTop: 2 }}>{entry.zomi}</div>}
+                        {entry.definition && entry.definition !== entry.zomi && (
+                          <div style={{ fontSize: 13.5, color: "var(--gray)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>
+                            {entry.definition}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3, flexShrink: 0 }}>
-                    {entry.part_of_speech && (
-                      <span className="badge badge-cream">{entry.part_of_speech}</span>
-                    )}
-                    {entry.verified && !entry.flagged && (
-                      <span className="dict-list-verified" aria-label="Verified entry"><IconVerified /></span>
-                    )}
-                  </div>
-                </button>
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 3, flexShrink: 0 }}>
+                        {entry.part_of_speech && (
+                          <span className="badge badge-cream">{entry.part_of_speech}</span>
+                        )}
+                        {entry.verified && !entry.flagged && (
+                          <span className="dict-list-verified" aria-label="Verified entry"><IconVerified /></span>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </Fragment>
               ))}
             </>
           )}
@@ -397,7 +450,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
           {/* Mobile backdrop */}
           <div
             className={`dict-detail-backdrop${detailOpen ? " visible" : ""}`}
-            onClick={() => setDetailOpen(false)}
+            onClick={closeEntry}
           />
           <aside className={`dict-detail${detailOpen ? " mobile-open" : ""}`} aria-label="Dictionary entry and reference guide">
             {selected ? (
@@ -407,7 +460,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
                   type="button"
                   ref={backButton}
                   className="dict-detail-close"
-                  onClick={() => setDetailOpen(false)}
+                  onClick={closeEntry}
                   aria-label="Back to results"
                 >
                   <IconBack /><span className="dict-back-text">Results</span>

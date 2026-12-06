@@ -183,3 +183,15 @@ export function definitionGroups<T extends { source: string; part_of_speech?: st
   }
   return groups;
 }
+
+/** Any list of entries grouped by part of speech, in the order each group first appears. */
+export function groupByPartOfSpeech<T extends { part_of_speech?: string | null }>(items: T[]): DefinitionGroup<T>[] {
+  const groups: DefinitionGroup<T>[] = [];
+  for (const item of items) {
+    const heading = partOfSpeechName(item.part_of_speech);
+    const group = groups.find((g) => g.heading === heading);
+    if (group) group.items.push(item);
+    else groups.push({ heading, items: [item] });
+  }
+  return groups;
+}

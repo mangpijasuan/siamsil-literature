@@ -1,4 +1,4 @@
-import { describeApiError, getDictionaryLetters, searchDictionary, DictionaryEntry } from "@/lib/api";
+import { describeApiError, getDailyWordOrNull, getDictionaryLetters, searchDictionary, DictionaryEntry } from "@/lib/api";
 import DictionaryShell from "@/components/DictionaryShell";
 
 type Props = { searchParams: Promise<{ q?: string; letter?: string; dir?: string }> };
@@ -13,6 +13,8 @@ export default async function DictionaryPage({ searchParams }: Props) {
   let entries: DictionaryEntry[] = [];
   let letters: Array<{ letter: string; count: number }> = [];
   let error: string | null = null;
+  // The word of the day is only for the empty page; a failure just leaves it out.
+  const wordOfDay = !query && activeLetter === "All" ? await getDailyWordOrNull() : null;
 
   try {
     const [letterData, searchData] = await Promise.all([
@@ -40,6 +42,7 @@ export default async function DictionaryPage({ searchParams }: Props) {
       direction={direction}
       letters={letters}
       error={error}
+      wordOfDay={wordOfDay}
     />
   );
 }
