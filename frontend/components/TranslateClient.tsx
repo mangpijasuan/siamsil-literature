@@ -204,7 +204,7 @@ export default function TranslateClient({
             className="tr-input"
             value={text}
             maxLength={MAX_LENGTH}
-            rows={5}
+            rows={1}
             readOnly={pending}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
