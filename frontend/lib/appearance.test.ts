@@ -53,20 +53,20 @@ test("the boot script falls back to light for nothing, junk, or blocked storage"
   assert.equal(boot(null, true, true).theme, "light");
 });
 
-test("Siamsil Translate opens dark for a visitor with no saved choice, and any saved choice wins", () => {
-  assert.equal(defaultAppearanceFor("/zomitranslate"), "dark");
-  assert.equal(defaultAppearanceFor("/zomitranslate/"), "dark");
+test("Siamsil Translate opens light for a visitor with no saved choice, and any saved choice wins", () => {
+  assert.equal(defaultAppearanceFor("/zomitranslate"), "light");
+  assert.equal(defaultAppearanceFor("/zomitranslate/"), "light");
   for (const path of ["/", "/zomidictionary", "/bible", "", null, undefined]) assert.equal(defaultAppearanceFor(path), "light", String(path));
   const empty = { getItem: () => null };
-  assert.equal(readAppearance(empty, "/zomitranslate"), "dark");
+  assert.equal(readAppearance(empty, "/zomitranslate"), "light");
   assert.equal(readAppearance(empty, "/bible"), "light");
   assert.equal(readAppearance({ getItem: (key: string) => (key === APPEARANCE_KEY ? "light" : null) }, "/zomitranslate"), "light");
   assert.equal(readAppearance({ getItem: (key: string) => (key === APPEARANCE_KEY ? "dark" : null) }, "/bible"), "dark");
 });
 
 test("the boot script applies the same route default before paint without saving it as a choice", () => {
-  assert.equal(boot(null, false, false, null, "/zomitranslate").theme, "dark");
-  assert.equal(boot(null, false, true, null, "/zomitranslate").theme, "dark", "blocked storage");
+  assert.equal(boot(null, false, false, null, "/zomitranslate").theme, "light");
+  assert.equal(boot(null, false, true, null, "/zomitranslate").theme, "light", "blocked storage");
   assert.equal(boot("light", false, false, null, "/zomitranslate").theme, "light", "an explicit light choice wins");
   assert.equal(boot(null, false, false, null, "/zomidictionary").theme, "light");
   const values = new Map<string, string>();

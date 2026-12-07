@@ -93,25 +93,19 @@ export default async function Home() {
     <section className="sr-hero" aria-labelledby="sr-title">
       <div className="sr-hero-inner">
         <p className="sr-eyebrow">Siamsil Literature · Zomi language, free for everyone</p>
-        <h1 id="sr-title" className="font-playfair sr-title">Preserve the language.<br/><em>Empower the future.</em></h1>
-        <p className="sr-summary">Look up words, read the Bible, practice everyday phrases,{" "}<br />and find translations Siamsil already holds.</p>
+        <h1 id="sr-title" className="sr-title">Zomi language and literature, <em>for everyone.</em></h1>
+        <p className="sr-summary">Translate everyday phrases, discover words, read Scripture, and explore stories in one place.</p>
+        <div className="sr-ctas"><Link className="sr-cta" href="/zomitranslate">Start translating</Link><Link className="sr-cta sr-cta-quiet" href="/zomidictionary">Explore the dictionary</Link></div>
+        <p className="sr-mission">Preserve the language. Empower the future.</p>
         <form className="sr-search" action="/zomidictionary" method="GET" role="search">
           <IconSearch size={20} />
           <input type="search" name="q" placeholder="Search a word in English or Zomi…" aria-label="Search English or Zomi dictionary" required />
           <button type="submit">Search</button>
         </form>
         <div className="sr-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sr-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
-        <div className="sr-ctas">
-          <Link className="sr-cta" href="#free-tools">Explore free tools</Link>
-          <Link className="sr-cta sr-cta-quiet" href="/publisher">Discover publishing</Link>
-        </div>
       </div>
     </section>
     <div className="sr-content">
-      <div className="sr-reference-grid sr-reference-top">
-        <VersePanel verse={verse} />
-        <WordPanel word={word} />
-      </div>
       <h2 id="free-tools" className="sr-section-title font-playfair">Explore Siamsil Literature</h2>
       <p className="sr-trust-line">Sources identified where available · Unreviewed translations labelled · <Link href="/resources">Explore our sources</Link></p>
       <nav className="sr-features" aria-label="Explore Siamsil">
@@ -122,6 +116,10 @@ export default async function Home() {
           <IconArrow className="sr-feature-arrow" size={17}/>
         </Anchor>; })}
       </nav>
+      <div className="sr-reference-grid sr-reference-top">
+        <VersePanel verse={verse} />
+        <WordPanel word={word} />
+      </div>
       <PublishingPreview />
       {stats.length > 0 && <dl className="sr-metrics">{stats.map(stat => <div className="sr-metric" key={stat.label}><span className="sr-metric-icon"><StatIcon kind={STAT_KINDS[stat.label]} /></span><div><dd><strong>{compact(stat.value)}</strong></dd><dt><span>{stat.label}</span></dt></div></div>)}<div className="sr-metric"><span className="sr-metric-icon"><StatIcon kind="global" /></span><div><dd><strong>Global</strong></dd><dt><span>For the Zomi community worldwide</span></dt></div></div></dl>}
       <section className="sr-reference-resources" aria-labelledby="sr-resources-heading">

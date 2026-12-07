@@ -343,3 +343,10 @@ html:not([data-app-theme="dark"]) .tr-workbench-page .tr-feedback-note.is-error 
 /* The Workspace badge in the navy sidebar was 4.09:1; brighter text on the same badge. */
 html[data-app-theme="dark"]:has(.tr-workbench-page) :is(.desktop-sidebar, .mobile-drawer) .side-panel-badge { color: #fff; background: rgba(255, 255, 255, .18); }
 .tr-workbench-page .tr-output-panel .tr-output-actions { margin-top: 0; }
+
+/* Keep the result visible sooner on small screens. */
+@media (max-width: 767px) {
+  .tr-workbench-page .tr-source-panel { min-height: 0; }
+  .tr-workbench-page .tr-input { min-height: 76px; }
+  .tr-workbench-page .tr-output-panel { min-height: 160px; }
+}
