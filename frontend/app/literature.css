@@ -57,3 +57,25 @@ html body:has(.public-landing) { padding-bottom: 0; }
 .literature-page-links { display: grid; gap: 12px; margin-bottom: 18px; }
 .literature-page-links a { color: var(--ds-link); font-weight: 600; }
 @media(max-width: 767px) { .literature-publishing-grid, .literature-plan-grid, .literature-steps { grid-template-columns: 1fr; } }
+
+/* Compact public navigation and neutral landing surfaces. */
+.public-mobile-toggle, .public-mobile-menu { display: none; }
+@media (max-width: 767px) {
+  .literature-header { flex-wrap: nowrap; }
+  .literature-header .literature-nav, .literature-header .public-actions { display: none; }
+  .public-mobile-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 44px; border: 1px solid #8795aa; border-radius: 8px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+  .public-mobile-menu:not([hidden]) { display: grid; position: absolute; top: 100%; right: 0; left: 0; padding: 12px 16px; background: var(--ds-midnight); border-top: 1px solid #65748b; box-shadow: 0 12px 24px #07142650; }
+  .literature-header .public-mobile-menu a { display: flex; align-items: center; min-height: 44px; padding: 8px; }
+}
+html body .sr-home .sr-hero, html[data-app-theme="dark"] body .sr-home .sr-hero { background: var(--ds-surface) !important; background-image: none !important; color: var(--ds-ink); min-height: 0; }
+html body .sr-home .sr-hero::before, html body .sr-home .sr-hero::after { display: none; }
+html body .sr-home .sr-title { color: var(--ds-ink); font-family: var(--font-inter), sans-serif; font-size: clamp(32px, 5vw, 58px); }
+html body .sr-home .sr-title em { color: var(--ds-link); }
+html body .sr-home .sr-summary, html body .sr-home .sr-mission, html body .sr-home .sr-quick { color: var(--ds-ink-2); }
+html body .sr-home .sr-eyebrow { color: var(--ds-gold-ink); }
+html body .sr-home .sr-chip { color: var(--ds-ink) !important; border-color: var(--ds-line); }
+html body .sr-home .sr-hero .sr-cta:not(.sr-cta-quiet) { background: #183153; color: #fff !important; }
+html body .sr-home .sr-hero .sr-cta-quiet { color: var(--ds-ink) !important; background: var(--ds-surface); border-color: var(--ds-ink-2); }
+html body .sr-home .sr-search { border: 1px solid var(--ds-line); box-shadow: none; }
+.sr-home .sr-mission { margin: 18px 0; font-size: 14px; font-weight: 600; }
+html body .sr-home .sr-feature-title, html body .sr-home .sr-section-title { font-family: var(--font-inter), sans-serif; }

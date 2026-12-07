@@ -17,7 +17,7 @@ export function normalizeAppearance(value: unknown): Appearance {
 }
 
 /** Pages that open in dark for a visitor who has not chosen a mode. An explicit choice always wins. */
-export const DARK_DEFAULT_PATHS: readonly string[] = ["/zomitranslate"];
+export const DARK_DEFAULT_PATHS: readonly string[] = [];
 
 export function defaultAppearanceFor(pathname: string | null | undefined): Appearance {
   const path = (pathname ?? "").replace(/\/+$/, "");
