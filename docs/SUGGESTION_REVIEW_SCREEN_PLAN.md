@@ -1,6 +1,6 @@
 # Plan: the reader-suggestion review screen (Owner Studio)
 
-**Status: SR-1 (storage and the decision rules) is built; everything else is still a plan. The decisions in section 8 are still open, and SR-4 needs D15, D17 and D18.**
+**Status: SR-1 (storage and the decision rules), SR-2 (the owner read API) and SR-3 (the read-only screen) are built; the rest is still a plan. The decisions in section 8 are still open, and SR-4 needs D15, D17 and D18.**
 
 It covers the owner's screen for the queue created by `POST /api/v1/translate/feedback` (`USER_TRANSLATION_FEEDBACK.md`): reader "Good"
 marks and suggested edits on experimental translations. The owner is the sole linguistic authority (`GOVERNANCE.md`), so the screen
@@ -98,7 +98,7 @@ text decoration as well as colour.
 |---|---|---|
 | SR-1 | **Done.** Migration `0011`, decision state machine, history table with append-only guards, idempotency, repository tests | 17 tests on PostgreSQL, five mutations each caught |
 | SR-2 | **Done.** Owner read API: grouping, detail, matches, summary; privacy and log-leak tests | owner-only and no-echo tests pass |
-| SR-3 | Studio routes and the list and detail panes (read-only) | browser checks at 1440 and 390 px, axe clean |
+| SR-3 | **Done (pending merge).** Studio routes and the list and detail panes (read-only) | browser checks at 1440 and 390 px, axe clean |
 | SR-4 | Decision dialogs, reasons, conflicts, shortcuts, Remove | the sense-review verification script extended, all pass |
 | SR-5 | Retention job (D17), documentation, and the independent reviewer's pass on the new routes | reviewer's sign-off recorded |
 | SR-6 | Only if D15 chooses a downstream flow: the flow itself | a separate plan |
@@ -144,3 +144,13 @@ All under `/api/v1/owner/translation-suggestions`, behind `require_owner`, read-
 - `GET /{id}/matches`: what Siamsil already stores for the source text, by the same local lookup the public search uses, narrowed to a fixed set of fields. The reader's text goes to no outside service.
 - An unknown id is a fixed 404 and a malformed id a 422; neither repeats anything sent. The access log records the route template, never the id or any text.
 - Tests: 8 new (owner-only on every route, grouping and crowd flag, detail and history scoping, no-echo, matches fields, summary, headers, nothing written); five mutations each caught.
+
+## 11. What SR-3 built (2026-12-07)
+
+- **Page `/studio/suggestions`** (same sign-in, owner check, privacy headers and per-session limits as the sense review). A "Senses | Reader suggestions (n)" switch is in the header of both pages; the count is the number waiting.
+- **List pane:** suggestions grouped by source text, newest first, with the crowd warning (10 or more waiting for one source text); filters for status (default Pending), kind and model; a by-model panel with the plain "self-selected readers" note.
+- **Detail pane:** source text; what the reader was shown beside the reader's suggestion, with the word-level difference (struck and underlined, not colour alone); the stored matches for the source text; other proposals for the same source (agreement is labelled as no evidence on its own); the decision history. Zomi text carries `lang="ctd"`.
+- **Read-only:** no decision buttons; the screen says so. Decisions come in SR-4 and need D15, D17 and D18.
+- **Reader text is plain text only** (never HTML), so markup in a suggestion is shown as characters and nothing in it runs.
+- **Routes:** `GET /studio/api/suggestions`, `/groups`, `/summary`, `/{id}`, `/{id}/matches`. Filters are a fixed set of checked names, an id must be a lower-case UUID, anything else is refused without being repeated; any other method is 405.
+- **Verification (synthetic data from `backend/scripts/seed_synthetic_suggestions.py`, production build):** browser checks at 1440 (light and dark) and 390 px (axe 0 violations, no horizontal scroll, no console errors under the strict CSP, focus returns to the row after Back, markup shown as text, the difference marked by text decoration); the extended `studio-verify.mjs`; 127 frontend unit tests. In the sandbox there is no language database, so the matches lookup answers 503 and the screen shows a plain error; the rendering of matches was checked with a stubbed response, and the lookup itself is covered by the backend tests.

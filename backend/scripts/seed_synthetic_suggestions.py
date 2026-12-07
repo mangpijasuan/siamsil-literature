@@ -52,7 +52,7 @@ def seed(session: Session) -> None:
     add(session, n, source_text="Text with <b>markup</b> & \"quotes\" <script>alert(1)</script>", output_text="ZOMI_PLACEHOLDER_HTML",
         proposed_text="<img src=x onerror=alert(1)> ZOMI_PLACEHOLDER_HTML")
     repo = SuggestionReviewRepository(session, owner_code="O01")
-    rows = list(session.scalars(select(UserTranslationSuggestion).where(UserTranslationSuggestion.kind == "edit").order_by(UserTranslationSuggestion.created_at)))
+    rows = list(session.scalars(select(UserTranslationSuggestion).where(UserTranslationSuggestion.kind == "edit").order_by(UserTranslationSuggestion.created_at.desc())))
     for row, action, reason in ((rows[0], "reject", "wrong"), (rows[1], "defer", "needs_source"), (rows[2], "accept", None)):
         repo.decide(row.id, action, expected_row_version=row.row_version, reason_code=reason, note=None)
 

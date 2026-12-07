@@ -164,7 +164,6 @@ export default function SuggestionsWorkspace() {
   }
 
   const groups = groupBySource(items);
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return (
     <div className="studio-shell" data-pane={pane}>
       <header className="studio-header">
@@ -208,7 +207,7 @@ export default function SuggestionsWorkspace() {
           </aside>
 
           <section className="studio-pane studio-list" aria-label="Reader suggestions">
-            <p className="studio-count" aria-live="polite">{loading && items.length === 0 ? "Loading…" : `${items.length}${more ? "+" : ""} of ${total || items.length} shown`}</p>
+            <p className="studio-count" aria-live="polite">{loading && items.length === 0 ? "Loading…" : `${items.length}${more ? "+" : ""} ${items.length === 1 ? "suggestion" : "suggestions"}`}</p>
             {listError ? <p role="alert" className="studio-error">{listError.message}</p> : null}
             {groups.map((group) => (
               <section key={group.key} className="studio-group" aria-label="Suggestions for one source text">
