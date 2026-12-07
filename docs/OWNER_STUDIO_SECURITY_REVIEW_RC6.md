@@ -1,8 +1,8 @@
 # Owner Review Center — RC-6 hardening and security review
 
-Status: **hardening done; the independent security review is NOT done.** This document records what RC-6 changed, what was measured, a
+Status: **hardening done. The owner (O01) stated a sign-off on 2026-12-07 (section 4 table); its scope and findings are not documented, so treat the independent review as signed by the owner but not evidenced.** This document records what RC-6 changed, what was measured, a
 self-review by the assistant that wrote the Studio (so it is **not independent**), and the packet an independent reviewer needs. The
-RC-6 gate in `SZSD_OWNER_REVIEW_CENTER_V1.md` ("review passes") stays open until a person or team other than the author has reviewed it.
+RC-6 gate in `SZSD_OWNER_REVIEW_CENTER_V1.md` ("review passes") is for a person other than the author, the assistant, to pass; the owner has done so by statement (see the table).
 
 ## 1. RC-6 checklist
 
@@ -76,7 +76,7 @@ four minutes, because the sign-in rate limit needs fresh windows) and `node --te
 
 | Reviewer | Date | Result |
 |---|---|---|
-| _the person approved by the project owner (name to be recorded by the owner)_ | | |
+| The project owner (O01), as the reviewer the owner approved | 2026-12-07 | Sign-off **stated by the owner in conversation with the assistant**. What was reviewed, and any findings, were **not provided to the assistant**, so no findings are recorded and none were answered. This entry records the owner's decision to treat the gate as passed; it is not a documented security review. If a written review or findings exist, link or summarise them here. |
 
 ## 5. Decision D14: where the Studio runs (taken by the assistant at the owner's request, 2026-12-06)
 
