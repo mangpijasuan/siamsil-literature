@@ -204,7 +204,10 @@ await freshWindow();
   r = await fetch(`${S}/${edit.id}`, { headers: h }); const one = await r.json();
   check("detail returns the item, the other proposals and the history", r.status === 200 && one.item.id === edit.id && Array.isArray(one.others) && Array.isArray(one.history));
   r = await fetch(`${S}/${edit.id}/matches`, { headers: h });
-  check("stored matches work (a list, possibly empty)", r.status === 200 && Array.isArray((await r.json()).matches));
+  // Without a built language database the lookup is unavailable (503 upstream): the BFF must then answer a generic, private 502.
+  const matchBody = await r.json();
+  check("stored matches work (a list, possibly empty), or fail with a generic private error when no language database is built",
+    (r.status === 200 && Array.isArray(matchBody.matches)) || (r.status === 502 && priv(r) && matchBody.error?.code === "unavailable"), `status ${r.status}`);
   const missing = "3f2b8c1e-5a47-4d0e-9a1b-0c6d7e8f9a10";
   for (const [name, path] of [["text in query", "?q=PLANTEDTEXT"], ["unknown param", "?x=1"], ["unknown status", "?review_status=bogus"], ["bad kind", "?kind=maybe"], ["bad time", "?before=PLANTEDTEXT"], ["a source_text param", "?source_text=PLANTEDTEXT"], ["a non-UUID id", "/PLANTEDTEXT"], ["an id with a path", `/${missing}%2F..%2Fsummary`], ["an unknown id", `/${missing}`], ["an unknown id's matches", `/${missing}/matches`]]) {
     r = await fetch(`${S}${path}`, { headers: h }); const text = await r.text();
