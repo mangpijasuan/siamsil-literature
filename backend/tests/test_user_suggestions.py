@@ -26,7 +26,7 @@ from database import get_database_engine  # noqa: E402
 from http_contract import install_http_contract  # noqa: E402
 from identity.dependencies import get_current_user  # noqa: E402
 from identity.schemas import OWNER_ROLE, AuthenticatedUser  # noqa: E402
-from models import UserTranslationSuggestion  # noqa: E402
+from models import UserSuggestionDecision, UserTranslationSuggestion  # noqa: E402
 from owner_review import PRIVACY_HEADERS  # noqa: E402
 from owner_review import suggestions as owner_suggestions  # noqa: E402
 from rate_limit import limiter  # noqa: E402
@@ -256,6 +256,112 @@ class OwnerListTests(DbCase):
         self.assertFalse([p for p in schema["paths"] if "translation-suggestions" in p])
         from identity.dependencies import require_owner
         self.assertIn(require_owner, [d.dependency for d in owner_suggestions.router.dependencies])
+
+
+class OwnerReadTests(DbCase):
+    """SR-2: grouping, detail with history, stored matches, summary. Synthetic text only."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.ctx = owner_settings()
+        self.ctx.__enter__()
+        self.client = TestClient(owner_app(self.session, owner_user()), raise_server_exceptions=False)
+        now = datetime.now(timezone.utc)
+        specs = (("edit", "A", "m1", "pending"), ("edit", "A", "m1", "pending"), ("good", "A", "m2", "pending"), ("edit", "B", "m2", "rejected"), ("edit", "A", "m1", "accepted"))
+        self.rows = []
+        for index, (kind, source, system, status) in enumerate(specs):
+            row = UserTranslationSuggestion(
+                content_hash=f"{index + 50:064d}", kind=kind, direction="en-ctd", source_text=f"src-{source}-{MARKER}", output_text="out",
+                proposed_text=f"prop-{index}-{MARKER}" if kind == "edit" else None, system=system, review_status=status,
+                created_at=now - timedelta(minutes=index), decided_at=None if status == "pending" else now)
+            self.session.add(row)
+            self.rows.append(row)
+        self.session.flush()
+        self.base = "/api/v1/owner/translation-suggestions"
+
+    def tearDown(self) -> None:
+        self.ctx.__exit__(None, None, None)
+        super().tearDown()
+
+    def test_every_new_route_is_owner_only(self) -> None:
+        paths = [f"{self.base}/groups", f"{self.base}/summary", f"{self.base}/{self.rows[0].id}", f"{self.base}/{self.rows[0].id}/matches"]
+        for who in (owner_user(roles=()), owner_user(subject="someone-else")):
+            client = TestClient(owner_app(self.session, who), raise_server_exceptions=False)
+            for path in paths:
+                response = client.get(path)
+                self.assertEqual(response.status_code, 403, path)
+                self.assertNotIn(MARKER, response.text)
+
+    def test_the_list_filters_by_model_and_counts_proposals_for_the_same_source(self) -> None:
+        body = self.client.get(self.base, params={"system": "m1"}).json()
+        self.assertEqual(len(body["items"]), 2)
+        self.assertTrue(all(i["same_source"] == 3 and not i["crowded"] and i["row_version"] == 1 for i in body["items"]))
+        with patch.object(owner_suggestions, "CROWDED_AT", 3):
+            self.assertTrue(all(i["crowded"] for i in self.client.get(self.base, params={"system": "m1"}).json()["items"]))
+
+    def test_groups_put_the_busiest_source_first_and_flag_a_crowd(self) -> None:
+        body = self.client.get(f"{self.base}/groups").json()
+        self.assertEqual([(g["source_text"], g["waiting"], g["edits"], g["goods"]) for g in body["groups"]], [(f"src-A-{MARKER}", 3, 2, 1)])
+        with patch.object(owner_suggestions, "CROWDED_AT", 3):
+            self.assertTrue(self.client.get(f"{self.base}/groups").json()["groups"][0]["crowded"])
+        rejected = self.client.get(f"{self.base}/groups", params={"review_status": "rejected"}).json()
+        self.assertEqual([g["crowded"] for g in rejected["groups"]], [False])
+        self.assertEqual(self.client.get(f"{self.base}/groups", params={"review_status": "bogus"}).status_code, 422)
+
+    def test_detail_shows_the_other_proposals_and_the_decision_history(self) -> None:
+        self.session.add(UserSuggestionDecision(
+            suggestion_id=self.rows[0].id, action="defer", from_status="pending", to_status="deferred", reason_code="later",
+            note="my own words", row_version_before=1, actor_code="O01"))
+        self.session.add(UserSuggestionDecision(
+            suggestion_id=self.rows[1].id, action="defer", from_status="pending", to_status="deferred", reason_code="other",
+            note="another item", row_version_before=1, actor_code="O01"))
+        self.session.flush()
+        body = self.client.get(f"{self.base}/{self.rows[0].id}").json()
+        self.assertEqual(body["item"]["id"], str(self.rows[0].id))
+        self.assertEqual(len(body["others"]), 3)
+        self.assertNotIn(str(self.rows[0].id), [o["id"] for o in body["others"]])
+        self.assertEqual([(h["action"], h["reason_code"], h["note"], h["actor_code"]) for h in body["history"]], [("defer", "later", "my own words", "O01")])
+        self.assertEqual(self.client.get(f"{self.base}/{self.rows[3].id}").json()["others"], [])
+        self.assertEqual(self.client.get(f"{self.base}/{self.rows[2].id}").json()["history"], [])
+
+    def test_unknown_and_malformed_ids_fail_without_echoing_anything(self) -> None:
+        missing = self.client.get(f"{self.base}/{uuid4()}")
+        self.assertEqual(missing.status_code, 404)
+        self.assertIn(owner_suggestions.NOT_FOUND, missing.text)
+        bad = self.client.get(f"{self.base}/{MARKER}")
+        self.assertEqual(bad.status_code, 422)
+        self.assertNotIn(MARKER, bad.text)
+        self.assertEqual(self.client.get(f"{self.base}/{uuid4()}/matches").status_code, 404)
+
+    def test_matches_are_a_local_read_only_lookup_that_returns_only_known_fields(self) -> None:
+        fake = {"results": [{"source": "dictionary", "label": "Verified dictionary", "english": "e", "zomi": "z", "verified": True, "secret": "x"}]}
+        with patch("routers.translate.search_matches", return_value=fake) as lookup:
+            response = self.client.get(f"{self.base}/{self.rows[0].id}/matches")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["matches"], [{"source": "dictionary", "label": "Verified dictionary", "english": "e", "zomi": "z", "reference": None, "verified": True}])
+        self.assertEqual(lookup.call_args.kwargs["q"], f"src-A-{MARKER}")
+        self.assertEqual(lookup.call_args.kwargs["direction"], "en-ctd")
+
+    def test_summary_is_aggregates_only_and_labelled_self_selected(self) -> None:
+        body = self.client.get(f"{self.base}/summary").json()
+        self.assertEqual(body["waiting"], 3)
+        self.assertEqual((body["good_total"], body["edit_total"]), (1, 4))
+        self.assertEqual({(s["system"], s["good"], s["edit"]) for s in body["by_system"]}, {("m1", 0, 3), ("m2", 1, 1)})
+        self.assertIn("self-selected", body["note"].lower())
+        self.assertNotIn(MARKER, self.client.get(f"{self.base}/summary").text)
+
+    def test_the_new_routes_are_private_and_not_in_the_public_description(self) -> None:
+        response = self.client.get(f"{self.base}/summary")
+        for name, value in PRIVACY_HEADERS.items():
+            self.assertEqual(response.headers.get(name), value, name)
+        self.assertFalse([p for p in owner_app(self.session, owner_user()).openapi()["paths"] if "translation-suggestions" in p])
+
+    def test_the_read_routes_write_nothing(self) -> None:
+        before = self.session.scalar(select(func.count()).select_from(UserSuggestionDecision))
+        for path in ("", "/groups", "/summary", f"/{self.rows[0].id}"):
+            self.client.get(self.base + path)
+        self.assertEqual(self.session.scalar(select(func.count()).select_from(UserSuggestionDecision)), before)
+        self.assertEqual([r.review_status for r in self.rows[:3]], ["pending"] * 3)
 
 
 if __name__ == "__main__":

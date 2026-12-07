@@ -97,7 +97,7 @@ text decoration as well as colour.
 | Step | Content | Done when |
 |---|---|---|
 | SR-1 | **Done.** Migration `0011`, decision state machine, history table with append-only guards, idempotency, repository tests | 17 tests on PostgreSQL, five mutations each caught |
-| SR-2 | Owner read API: grouping, detail, matches, summary; privacy and log-leak tests | owner-only and no-echo tests pass |
+| SR-2 | **Done.** Owner read API: grouping, detail, matches, summary; privacy and log-leak tests | owner-only and no-echo tests pass |
 | SR-3 | Studio routes and the list and detail panes (read-only) | browser checks at 1440 and 390 px, axe clean |
 | SR-4 | Decision dialogs, reasons, conflicts, shortcuts, Remove | the sense-review verification script extended, all pass |
 | SR-5 | Retention job (D17), documentation, and the independent reviewer's pass on the new routes | reviewer's sign-off recorded |
@@ -132,3 +132,15 @@ Until D15 to D18 are answered, SR-1 to SR-3 can go ahead (storage, read-only scr
   conflict naming the current version and state only), written to the history and the audit log together. The history, the audit line and every error
   carry identifiers, states and the owner's own words, never the reader's text. Removing deletes the row, and so the text, for good.
 - Nothing is exposed yet: no route, no screen. SR-2 adds the read API and SR-4 the decision route that calls this.
+
+## 10. What SR-2 built (2026-12-07)
+
+All under `/api/v1/owner/translation-suggestions`, behind `require_owner`, read-only (the session is a read-only transaction), no-store, not in OpenAPI.
+
+- `GET ""` gains the `system` (model) filter and, per item, `row_version`, the decision fields, `same_source` (proposals for the same source text still waiting) and `crowded` (10 or more; plan section 5).
+- `GET /groups`: the queue grouped by direction and source text, busiest first, with waiting, edit and Good counts and the crowded flag.
+- `GET /summary`: Good-mark and edit aggregates per model, the waiting count and the oldest waiting time, with a plain "self-selected readers" note (D19). No individual item.
+- `GET /{id}`: the item, the other proposals for the same source text, and the owner's decision history (identifiers, states and the owner's own words only).
+- `GET /{id}/matches`: what Siamsil already stores for the source text, by the same local lookup the public search uses, narrowed to a fixed set of fields. The reader's text goes to no outside service.
+- An unknown id is a fixed 404 and a malformed id a 422; neither repeats anything sent. The access log records the route template, never the id or any text.
+- Tests: 8 new (owner-only on every route, grouping and crowd flag, detail and history scoping, no-echo, matches fields, summary, headers, nothing written); five mutations each caught.
