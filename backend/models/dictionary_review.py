@@ -27,6 +27,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from models.base import Base
 
 ACTIONS = ("approve", "reject", "defer", "edit_sense", "edit_entry")
+SUGGESTION_ACTIONS = ("suggestion_accept", "suggestion_reject", "suggestion_defer", "suggestion_reopen", "suggestion_remove")
 RECORD_KINDS = ("review", "approval", "revision", "declined", "deferral")
 # The two existing decision files, each its own ordered history.
 STREAM_OF_KIND = {"review": "reviews", "approval": "reviews", "deferral": "reviews",
@@ -98,14 +99,16 @@ class OwnerAction(Base):
     __tablename__ = "owner_actions"
     __table_args__ = (
         CheckConstraint("key ~ '^[A-Za-z0-9_-]{8,64}$'", name="ck_owner_actions_key"),
-        CheckConstraint("action IN ('approve', 'reject', 'defer', 'edit_sense', 'edit_entry')", name="ck_owner_actions_action"),
+        CheckConstraint(
+            "action IN ('approve', 'reject', 'defer', 'edit_sense', 'edit_entry', 'suggestion_accept', 'suggestion_reject', "
+            "'suggestion_defer', 'suggestion_reopen', 'suggestion_remove')", name="ck_owner_actions_action"),
         Index("ix_owner_actions_target", "target_id"),
     )
 
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"))
-    action: Mapped[str] = mapped_column(String(16), nullable=False)
-    target_id: Mapped[str] = mapped_column(String(16), nullable=False)
+    action: Mapped[str] = mapped_column(String(24), nullable=False)
+    target_id: Mapped[str] = mapped_column(String(40), nullable=False)
     payload_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     outcome: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

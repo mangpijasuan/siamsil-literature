@@ -10,7 +10,7 @@ from models.dictionary import (
 from models.dictionary_review import DictionaryReviewRecord, DictionaryRevision, OwnerAction
 from models.identity import AuditEvent, Consent, Device, ExternalIdentity, User, UserRole, UserSession
 from models.reviews import CorpusReviewRecord, ReviewImport
-from models.user_suggestions import UserTranslationSuggestion
+from models.user_suggestions import UserSuggestionDecision, UserTranslationSuggestion
 from models.speech import SourcePermission, SourceSpeaker, Speaker, SpeakerConsent, SpeechSource
 
 __all__ = [
@@ -38,5 +38,6 @@ __all__ = [
     "User",
     "UserRole",
     "UserSession",
+    "UserSuggestionDecision",
     "UserTranslationSuggestion",
 ]

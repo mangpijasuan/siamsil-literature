@@ -1,6 +1,6 @@
 # Plan: the reader-suggestion review screen (Owner Studio)
 
-**Status: plan only. Nothing here is built, and nothing changes until the owner answers the decisions in section 8.**
+**Status: SR-1 (storage and the decision rules) is built; everything else is still a plan. The decisions in section 8 are still open, and SR-4 needs D15, D17 and D18.**
 
 It covers the owner's screen for the queue created by `POST /api/v1/translate/feedback` (`USER_TRANSLATION_FEEDBACK.md`): reader "Good"
 marks and suggested edits on experimental translations. The owner is the sole linguistic authority (`GOVERNANCE.md`), so the screen
@@ -96,7 +96,7 @@ text decoration as well as colour.
 
 | Step | Content | Done when |
 |---|---|---|
-| SR-1 | Migration `0011`, decision state machine, history table with append-only guards, idempotency, repository tests | tests pass on PostgreSQL, mutation-checked |
+| SR-1 | **Done.** Migration `0011`, decision state machine, history table with append-only guards, idempotency, repository tests | 17 tests on PostgreSQL, five mutations each caught |
 | SR-2 | Owner read API: grouping, detail, matches, summary; privacy and log-leak tests | owner-only and no-echo tests pass |
 | SR-3 | Studio routes and the list and detail panes (read-only) | browser checks at 1440 and 390 px, axe clean |
 | SR-4 | Decision dialogs, reasons, conflicts, shortcuts, Remove | the sense-review verification script extended, all pass |
@@ -118,3 +118,17 @@ All work uses synthetic text. The real queue is not touched until the private St
 | **D21** | A second reviewer for suggestions | **Not needed** (owner-sole authority, `GOVERNANCE.md`); the independent reviewer checks the software, not the linguistic decisions. |
 
 Until D15 to D18 are answered, SR-1 to SR-3 can go ahead (storage, read-only screen); SR-4 needs D15, D17 and D18.
+
+## 9. What SR-1 built (2026-12-07)
+
+- **Migration `20261207_0011`:** `row_version`, `decided_at`, `decision_reason_code` and `decision_note` on `user_translation_suggestions`, with checks
+  (a pending item has no decision time; reason codes come from a fixed list; the version starts at 1); the append-only table
+  `user_suggestion_decisions` (update, delete and truncate are refused by the database, as for the other history tables); and `owner_actions`
+  widened (`action` to 24 characters, `target_id` to 40, the five `suggestion_*` actions allowed) so the one idempotency table serves both reviews.
+  Downgrading is refused by a constraint if any suggestion action was ever recorded there.
+- **`owner_review/suggestion_machine.py`:** pending to accepted, rejected or deferred; deferred to accepted or rejected; reopen returns a decided item
+  to pending; remove from any state. Reject and defer need a reason from a fixed list; "other" needs a note; a removal takes no note.
+- **`owner_review/suggestion_repository.py`:** one decision is one step under a row lock, checked against the version the owner saw (a stale one is a
+  conflict naming the current version and state only), written to the history and the audit log together. The history, the audit line and every error
+  carry identifiers, states and the owner's own words, never the reader's text. Removing deletes the row, and so the text, for good.
+- Nothing is exposed yet: no route, no screen. SR-2 adds the read API and SR-4 the decision route that calls this.
