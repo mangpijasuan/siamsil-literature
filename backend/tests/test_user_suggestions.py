@@ -224,7 +224,8 @@ class OwnerListTests(DbCase):
         for index, (kind, status) in enumerate((("edit", "pending"), ("good", "pending"), ("edit", "rejected"))):
             self.session.add(UserTranslationSuggestion(
                 content_hash=f"{index:064d}", kind=kind, direction="en-ctd", source_text=f"src {index}", output_text="out",
-                proposed_text="new" if kind == "edit" else None, review_status=status, created_at=now - timedelta(minutes=index)))
+                proposed_text="new" if kind == "edit" else None, review_status=status, created_at=now - timedelta(minutes=index),
+                decided_at=None if status == "pending" else now))
         self.session.flush()
 
     def tearDown(self) -> None:
