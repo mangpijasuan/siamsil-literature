@@ -441,3 +441,56 @@ test("Studio code logs nothing but fixed phrases, and keeps no review data or to
     assert.ok(!/accessToken[^;\n]*(console|JSON\.stringify|Response|NextResponse)/.test(source), `${path} may send the token somewhere`);
   }
 });
+
+import { SUGGESTION_ID, suggestionParams, suggestionQuery } from "./query.ts";
+import { groupBySource, languages, type SuggestionItem } from "../../components/studio/suggestionTypes.ts";
+
+test("reader-suggestion filters are a fixed set of checked names, and text is refused, never echoed", () => {
+  assert.deepEqual(suggestionParams("https://x/s?review_status=pending&kind=edit&system=m1&limit=50&before=2026-12-07T10:00:00.000%2B00:00"),
+    { filters: { review_status: "pending", kind: "edit", system: "m1", before: "2026-12-07T10:00:00.000+00:00" }, limit: 50 });
+  assert.deepEqual(suggestionParams("https://x/s"), { filters: {}, limit: undefined });
+  const bad = ["?q=word", "?text=word", "?review_status=bogus", "?kind=maybe", "?limit=abc", "?limit=1000", "?before=yesterday", "?system=", `?system=${"x".repeat(201)}`, "?source_text=hello", "?cursor=abc"];
+  for (const value of bad) assert.equal(suggestionParams(`https://x/s${value}`), null, value);
+});
+
+test("the owner-API query is rebuilt from checked values only and the limit is clamped", () => {
+  assert.equal(suggestionQuery({ review_status: "pending", kind: "good" }, 500, ["review_status", "kind"]), "?review_status=pending&kind=good&limit=100");
+  assert.equal(suggestionQuery({ kind: "good" }, undefined, ["review_status"]), "", "a name that is not allowed for this call is dropped");
+  for (const filters of [{ review_status: "x" }, { kind: "x" }, { system: "x".repeat(201) }, { before: "not a time" }]) {
+    assert.throws(() => suggestionQuery(filters, 10, ["review_status", "kind", "system", "before"]), RangeError);
+  }
+});
+
+test("only a lower-case UUID can name a suggestion, so no text or path can ride in the id", () => {
+  assert.ok(SUGGESTION_ID.test("3f2b8c1e-5a47-4d0e-9a1b-0c6d7e8f9a10"));
+  for (const bad of ["", "ZS-000001", "../summary", "3F2B8C1E-5A47-4D0E-9A1B-0C6D7E8F9A10", "3f2b8c1e-5a47-4d0e-9a1b-0c6d7e8f9a10/matches", "3f2b8c1e5a474d0e9a1b0c6d7e8f9a10"]) {
+    assert.ok(!SUGGESTION_ID.test(bad), bad);
+  }
+});
+
+test("suggestions are grouped by direction and source text in order of first appearance, and the languages follow the direction", () => {
+  const make = (id: string, source: string, direction: "en-ctd" | "ctd-en" = "en-ctd") => ({ id, source_text: source, direction }) as SuggestionItem;
+  const groups = groupBySource([make("1", "a"), make("2", "b"), make("3", "a"), make("4", "a", "ctd-en")]);
+  assert.deepEqual(groups.map((g) => g.items.map((i) => i.id)), [["1", "3"], ["2"], ["4"]]);
+  assert.deepEqual(languages("en-ctd"), { source: "en", output: "ctd" });
+  assert.deepEqual(languages("ctd-en"), { source: "ctd", output: "en" });
+});
+
+test("the suggestion screen shows the readers' text as plain text only, and every suggestion route goes through the owner guard", () => {
+  const root = join(import.meta.dirname, "..", "..");
+  const screen = readFileSync(join(root, "components", "studio", "SuggestionsWorkspace.tsx"), "utf8");
+  assert.ok(!/dangerouslySetInnerHTML|innerHTML|insertAdjacentHTML|eval\(|new Function/.test(screen));
+  assert.ok(!/method:\s*"(POST|PUT|PATCH|DELETE)"/.test(screen.replace(/\/studio\/logout[\s\S]*?\}\);/, "")), "the screen only reads");
+  const routes = files(join(root, "app", "(studio)", "studio", "api", "suggestions"), "route.ts");
+  assert.equal(routes.length, 5);
+  for (const path of routes) {
+    const source = readFileSync(path, "utf8");
+    assert.match(source, /withOwner\(/, path);
+    assert.ok(!/export (async )?function (POST|PUT|PATCH|DELETE)/.test(source), `${path} has a write method`);
+    assert.match(source, /force-no-store/, path);
+  }
+});
+
+test("suggestion reads count against the read bucket", () => {
+  for (const kind of ["suggestions", "suggestion_groups", "suggestion_summary", "suggestion", "suggestion_matches"]) assert.equal(bucketFor(kind), "read", kind);
+});

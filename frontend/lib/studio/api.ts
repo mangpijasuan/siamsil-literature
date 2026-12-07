@@ -1,6 +1,7 @@
 import "server-only";
 
 import { studioConfig } from "./config";
+import { SUGGESTION_ID, suggestionQuery, type SuggestionFilters } from "./query";
 import { bucketFor } from "./ratelimit";
 import { sessionStore, studioLimiter } from "./store";
 import { safeWriteError, type DecisionRequest, type EntryEditRequest, type SenseEditRequest } from "./writes";
@@ -17,6 +18,10 @@ const MAX_BYTES = 2_000_000;
 const TIMEOUT_MS = 15_000;
 
 export type OwnerCall =
+  | { kind: "suggestions"; filters: SuggestionFilters; limit?: number }
+  | { kind: "suggestion_groups"; filters: SuggestionFilters; limit?: number }
+  | { kind: "suggestion_summary" }
+  | { kind: "suggestion" | "suggestion_matches"; id: string }
   | { kind: "summary" }
   | { kind: "senses"; filters: Record<string, string>; limit?: number; cursor?: string }
   | { kind: "search"; q: string; filters: Record<string, string>; limit?: number; cursor?: string }
@@ -47,7 +52,15 @@ function query(filters: Record<string, string>, limit?: number, cursor?: string)
 
 function target(call: OwnerCall): { method: "GET" | "POST"; path: string; body?: unknown } {
   const base = "/api/v1/owner/dictionary";
+  const suggestions = "/api/v1/owner/translation-suggestions";
   switch (call.kind) {
+    case "suggestions": return { method: "GET", path: `${suggestions}${suggestionQuery(call.filters, call.limit, ["review_status", "kind", "system", "before"])}` };
+    case "suggestion_groups": return { method: "GET", path: `${suggestions}/groups${suggestionQuery(call.filters, call.limit, ["review_status"])}` };
+    case "suggestion_summary": return { method: "GET", path: `${suggestions}/summary` };
+    case "suggestion": case "suggestion_matches": {
+      if (!SUGGESTION_ID.test(call.id)) throw new RangeError("id");
+      return { method: "GET", path: `${suggestions}/${call.id}${call.kind === "suggestion_matches" ? "/matches" : ""}` };
+    }
     case "summary": return { method: "GET", path: `${base}/summary` };
     case "senses": return { method: "GET", path: `${base}/senses${query(call.filters, call.limit, call.cursor)}` };
     case "search": return { method: "POST", path: `${base}/senses/search${query(call.filters, call.limit, call.cursor)}`, body: { q: call.q } };

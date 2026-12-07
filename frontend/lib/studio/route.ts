@@ -6,7 +6,7 @@ import { callOwnerApi, genericError, type OwnerCall, type OwnerResult } from "./
 import { SESSION_COOKIE } from "./config";
 import { currentSession } from "./guard";
 import { applyPrivacyHeaders } from "./headers";
-export { listParams } from "./query";
+export { listParams, suggestionParams } from "./query";
 
 /** A JSON response that is never cached and never indexed, errors included. */
 export function studioJson(body: unknown, status = 200, init: { retryAfter?: string; clearSession?: boolean } = {}): NextResponse {
