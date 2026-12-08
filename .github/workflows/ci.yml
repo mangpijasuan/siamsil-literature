@@ -60,6 +60,9 @@ jobs:
       - name: Run backend and language tests
         run: python -m unittest discover -s backend/tests -p "test_*.py"
 
+      - name: Test private pilot ledger
+        run: PYTHONPATH=backend python -m pytest backend/tests/test_pilot_metering.py backend/tests/test_pilot_orchestrator.py backend/tests/test_pilot_shared_budget.py backend/tests/test_pilot_postgres.py -q
+
       - name: Check committed OpenAPI contract
         run: |
           python backend/scripts/export_openapi.py frontend/openapi.json
