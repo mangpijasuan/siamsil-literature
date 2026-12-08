@@ -3,7 +3,7 @@ import { Fragment, useState, useEffect, useRef, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { DictionaryEntry, TranslateMatch } from "@/lib/api";
-import { getDictionaryEntry, suggestDictionaryWords, suggestZomiWords } from "@/lib/api";
+import { getDictionaryEntry, searchDictionary, suggestDictionaryWords, suggestZomiWords } from "@/lib/api";
 import { pushHistory, useRecentSearches, useSavedWords } from "@/lib/localData";
 import { IconSwap } from "@/components/Icons";
 import { useWordCompletions } from "@/lib/useWordCompletions";
@@ -100,6 +100,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   const [searching, startSearch] = useTransition();
   const [typed, setTyped] = useState(query);
   const [focused, setFocused] = useState(false);
+  const [liveResults, setLiveResults] = useState<{ query: string; direction: string; entries: DictionaryEntry[] } | null>(null);
   const [active, setActive] = useState(-1);
   const [copied, setCopied] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -112,10 +113,24 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
     useWordCompletions(typedPrefix, direction === "ctd-en" ? completeZomi : completeEnglish),
     typedPrefix ?? "",
   );
-  // The suggestion list: your recent searches while the box is empty, completions while you type.
-  const options: Array<{ value: string; recent: boolean }> = typed.trim()
-    ? completions.map((word) => ({ value: completeTrailingWord(typed, word).trimEnd(), recent: false }))
-    : recent.slice(0, 5).map((word) => ({ value: word, recent: true }));
+  // Search in place while keeping the input focused.
+  const liveQuery = typed.trim();
+  useEffect(() => {
+    if (liveQuery.length < 2 || !focused) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      searchDictionary(liveQuery, { direction, limit: 6 })
+        .then(data => { if (current) setLiveResults({ query: liveQuery, direction, entries: data.results }); })
+        .catch(() => { if (current) setLiveResults({ query: liveQuery, direction, entries: [] }); });
+    }, 350);
+    return () => { current = false; clearTimeout(timer); };
+  }, [liveQuery, direction, focused]);
+  const matches = liveResults?.query === liveQuery && liveResults.direction === direction ? liveResults.entries : [];
+  const options: Array<{ value: string; recent: boolean; meaning?: string }> = liveQuery
+    ? matches.length > 0
+      ? matches.map(entry => ({ value: direction === "ctd-en" ? entry.zomi || liveQuery : entry.english, meaning: direction === "ctd-en" ? entry.english : entry.zomi || undefined, recent: false }))
+      : completions.map(word => ({ value: completeTrailingWord(typed, word).trimEnd(), recent: false }))
+    : recent.slice(0, 5).map(word => ({ value: word, recent: true }));
   const listOpen = focused && options.length > 0;
 
   useEffect(() => {
@@ -278,7 +293,6 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
 
         <div className="dict-search-row">
           <form action="/zomidictionary" method="GET" className="dict-search-form" role="search" aria-label="Dictionary lookup" onSubmit={submitSearch}>
-            <span className="dict-search-icon"><IconSearch /></span>
             <input
               name="q"
               id="dictionary-query"
@@ -303,18 +317,16 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
             />
             {direction === "ctd-en" && <input type="hidden" name="dir" value="ctd-en" />}
             {activeLetter !== "All" && <input type="hidden" name="letter" value={activeLetter} />}
-            {query && (
-              <Link href={hrefFor({ q: "", letter: "All" })} className="dict-search-clear" aria-label="Clear search">
-                <IconClose />
-              </Link>
+            {typed && (
+              <button type="button" className="dict-search-clear" aria-label="Clear search" onClick={() => { setTyped(""); setActive(-1); searchInput.current?.focus(); }}><IconClose /></button>
             )}
-            <button type="submit" className="dict-primary-submit" disabled={searching}>{searching ? "Searching\u2026" : "Search"}</button>
+            <button type="submit" className="dict-primary-submit" disabled={searching} aria-label="Search dictionary"><IconSearch /></button>
             <ul id="dict-suggest" className="dict-suggest" role="listbox" aria-label={typed.trim() ? "Suggestions" : "Recent searches"} hidden={!listOpen} onMouseDown={(event) => event.preventDefault()}>
               {options.map((option, index) => (
                 <li key={`${option.recent}-${option.value}`} id={`dict-suggest-${index}`} role="option" aria-selected={index === active} className={`dict-suggest-item${index === active ? " active" : ""}`}
                   lang={direction === "ctd-en" && !option.recent ? "ctd" : undefined} onClick={() => go(hrefFor({ q: option.value, letter: "All" }))}>
                   <span className="dict-suggest-icon">{option.recent ? <IconClock /> : <IconSearch />}</span>
-                  <span className="dict-suggest-text">{option.value}</span>
+                  <span className="dict-suggest-text">{option.value}{option.meaning && <small className="dict-suggest-meaning">{option.meaning}</small>}</span>
                 </li>
               ))}
             </ul>
@@ -357,7 +369,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               <p style={{ fontSize: 13, color: "var(--gray)" }}>Type a word above or tap a letter</p>
               {wordOfDay && (
                 <Link className="dict-wotd" href={hrefFor({ q: wordOfDay.english, letter: "All", dir: "en-ctd" })}>
-                  <span className="dict-wotd-label">Word of the day</span>
+                  <span className="dict-wotd-label">Word of the Day</span>
                   <span className="dict-wotd-word">{wordOfDay.english}</span>
                   {wordOfDay.zomi && <span className="dict-wotd-zomi" lang="ctd">{wordOfDay.zomi}</span>}
                   <span className="dict-wotd-meta">

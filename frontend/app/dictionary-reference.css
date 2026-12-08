@@ -156,3 +156,23 @@ html body .dict-root .dict-primary-submit:disabled { opacity: .75; cursor: progr
 .dict-root .dict-wotd-zomi { font-size: 18px; color: var(--ds-link); overflow-wrap: anywhere; }
 .dict-root .dict-wotd-meta { font-size: 12px; color: var(--ds-ink-2); }
 .dict-root .dict-header > div:not(.dict-search-row) { max-width: 880px; margin-inline: auto; width: 100%; }
+
+/* Compact search and browsing in the Dictionary. */
+html body .dict-root .dict-primary-submit { width: 44px; min-width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--ds-ink); }
+html body .dict-root .dict-primary-submit:hover { background: var(--ds-surface-2); }
+.dict-root .dict-search-clear { background: transparent; border: 0; cursor: pointer; }
+.dict-root .dict-suggest-meaning { display: block; color: var(--ds-ink-2); font-size: 13px; line-height: 1.4; }
+.dict-root .dict-wotd-label, .dict-root .word-section-label, .dict-root .dict-source-panel dt { text-transform: none; letter-spacing: normal; font-weight: 700; }
+@media (max-width: 959px) {
+  html body .dict-root .dict-header .dict-search-form { min-height: 54px; padding: 4px 8px 4px 16px; }
+  html body .dict-root .dict-header .dict-search-form .dict-search-input, html body .dict-root .dict-header .dict-search-form .dict-search-input::placeholder { font-size: 16px; }
+  html body .dict-root .dict-langs { min-height: 48px; border-radius: 14px; }
+  .dict-root .dict-empty { padding: 20px 16px; gap: 5px; }
+  .dict-root .dict-empty-icon svg { width: 28px; height: 28px; }
+  .dict-root .dict-wotd { margin-top: 10px; }
+  .dict-root .dict-alpha-strip-mobile .alpha-chip { min-width: 44px; min-height: 44px; }
+}
+/* Match the public light header without changing the dark theme or other tools. */
+html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar { background: #fff !important; border-bottom: 1px solid #d5dde9; }
+html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn, .literature-lockup) { color: #102746 !important; }
+html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn) { border-color: #8291a6; }
