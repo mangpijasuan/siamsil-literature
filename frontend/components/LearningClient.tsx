@@ -31,25 +31,25 @@ export default function LearningClient({ groups, error }: Props) {
   const xpPct = Math.min((xp / xpMax) * 100, 100);
 
   return (
-    <>
+    <div className="learning-page">
       {/* ── Header ── */}
-      <header className="page-header">
+      <header className="page-header learning-header">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <span className="font-playfair" style={{ color: "var(--white)", fontSize: 20, fontWeight: 700 }}>Learning Hub</span>
+          <span className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 20, fontWeight: 700 }}>Learning Hub</span>
           <span style={{ fontSize: 20 }}>🔥</span>
         </div>
 
         {/* Streak + XP */}
-        <div style={{ background: "rgba(255,255,255,0.1)", borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14 }}>
+        <div style={{ background: "var(--ds-surface-2)", borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ textAlign: "center" }}>
-            <div className="font-playfair" style={{ color: "var(--gold2)", fontSize: 22, fontWeight: 700 }}>{streak}</div>
-            <div style={{ color: "rgba(255,255,255,0.78)", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Day Streak</div>
+            <div className="font-playfair" style={{ color: "var(--ds-gold-ink)", fontSize: 22, fontWeight: 700 }}>{streak}</div>
+            <div style={{ color: "var(--ds-ink-2)", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Day Streak</div>
           </div>
-          <div style={{ width: 1, height: 36, background: "rgba(255,255,255,0.15)" }} />
+          <div style={{ width: 1, height: 36, background: "var(--ds-line)" }} />
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-              <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 12 }}>Daily XP</span>
-              <span style={{ color: "var(--gold2)", fontSize: 12, fontWeight: 700 }}>{xp} / {xpMax}</span>
+              <span style={{ color: "var(--ds-ink-2)", fontSize: 12 }}>Daily XP</span>
+              <span style={{ color: "var(--ds-gold-ink)", fontSize: 12, fontWeight: 700 }}>{xp} / {xpMax}</span>
             </div>
             <div className="progress-bar-bg">
               <div className="progress-bar-fill" style={{ width: `${xpPct}%` }} />
@@ -59,13 +59,13 @@ export default function LearningClient({ groups, error }: Props) {
       </header>
 
       {/* ── Continue card ── */}
-      <div style={{ margin: "-18px 16px 12px", background: "var(--ds-french)", borderRadius: 16, padding: 16, boxShadow: "0 4px 20px rgba(27,42,74,0.2)" }}>
+      <div style={{ margin: "-18px 16px 12px", background: "var(--ds-surface)", borderRadius: 16, padding: 16, border: "1px solid var(--ds-line)" }}>
         <div className="gold-label" style={{ marginBottom: 8 }}>Continue Learning</div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 32 }}>📝</span>
           <div style={{ flex: 1 }}>
-            <div className="font-playfair" style={{ color: "var(--white)", fontSize: 16, fontWeight: 700, marginBottom: 3 }}>Reviewed phrases</div>
-            <div style={{ color: "rgba(255,255,255,0.78)", fontSize: 12 }}>Only teacher-checked daily-use items are published</div>
+            <div className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 16, fontWeight: 700, marginBottom: 3 }}>Reviewed phrases</div>
+            <div style={{ color: "var(--ds-ink-2)", fontSize: 12 }}>Only teacher-checked daily-use items are published</div>
           </div>
         </div>
       </div>
@@ -143,19 +143,19 @@ export default function LearningClient({ groups, error }: Props) {
             ))}
 
             {/* Coming soon */}
-            <div style={{ gridColumn: "span 2", background: "var(--navy)", borderRadius: 14, padding: 14, display: "flex", alignItems: "center", gap: 14 }}>
+            <div style={{ gridColumn: "span 2", background: "var(--ds-surface)", borderRadius: 14, padding: 14, display: "flex", alignItems: "center", gap: 14 }}>
               <span style={{ fontSize: 28 }}>📜</span>
               <div>
-                <div className="font-playfair" style={{ fontSize: 15, fontWeight: 700, color: "white", marginBottom: 3 }}>Zomi History & Culture</div>
-                <div style={{ fontSize: 12, color: "rgba(255,255,255,0.78)" }}>Stories, proverbs, and heritage</div>
+                <div className="font-playfair" style={{ fontSize: 15, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 3 }}>Zomi History & Culture</div>
+                <div style={{ fontSize: 12, color: "var(--ds-ink-2)" }}>Stories, proverbs, and heritage</div>
               </div>
-              <div style={{ marginLeft: "auto", background: "rgba(255,255,255,0.1)", padding: "6px 12px", borderRadius: 20, fontSize: 12, color: "var(--gold2)", fontWeight: 600 }}>Planned</div>
+              <div style={{ marginLeft: "auto", background: "var(--ds-surface-2)", padding: "6px 12px", borderRadius: 20, fontSize: 12, color: "var(--ds-gold-ink)", fontWeight: 600 }}>Planned</div>
             </div>
           </div>
         </>
       )}
 
       <div className="screen-pad" />
-    </>
+    </div>
   );
 }
