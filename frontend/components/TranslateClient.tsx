@@ -12,6 +12,7 @@ import { modelLabel, useMtSettings } from "@/lib/mtSettings";
 import { IconSwap } from "@/components/Icons";
 import ExperimentalTranslation from "@/components/ExperimentalTranslation";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
+import { currentLiveDraft } from "@/lib/liveTranslate";
 import {
   type Direction,
   isCurrentLookup,
@@ -96,6 +97,9 @@ export default function TranslateClient({
   const mt = useMtSettings();
   const saved = useSavedTranslations();
   const [pending, startTransition] = useTransition();
+  const [autoWhileTyping, setAutoWhileTyping] = useState(true);
+  const [composing, setComposing] = useState(false);
+  const [autoDraft, setAutoDraft] = useState<{ text: string; direction: Direction } | null>(null);
   const recent = useRecentSearches("translate");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   // The input grows with what is typed or pasted (up to the CSS maximum, then it scrolls), so a paragraph is not cut to three lines.
@@ -110,6 +114,14 @@ export default function TranslateClient({
   const completions = usefulCompletions(useWordCompletions(typedPrefix, completeZomi), typedPrefix ?? "");
 
   useEffect(() => {
+    if (!autoWhileTyping || composing || pending || !text.trim() || text.length > MAX_LENGTH) return;
+    const value = text.trim();
+    const nextDirection = detect ? detectDirection(value, selected).direction : selected;
+    const timer = window.setTimeout(() => setAutoDraft({ text: value, direction: nextDirection }), 800);
+    return () => window.clearTimeout(timer);
+  }, [autoWhileTyping, composing, pending, text, selected, detect]);
+
+  useEffect(() => {
     if (query) pushHistory("translate", query);
     // An older link that carried long text in the address: drop it from the visible URL.
     if (query && isLongText(query)) window.history.replaceState(null, "", translateHref("", direction));
@@ -118,6 +130,8 @@ export default function TranslateClient({
   const currentLookup = isCurrentLookup(text, selected, query, direction);
   const showLookup = currentLookup && !pending;
   const longLookup = !!localLong && text.trim() === localLong.text && selected === localLong.direction;
+  const activeDraft = currentLiveDraft(autoDraft, text, detect ? detectDirection(text.trim(), selected).direction : selected, autoWhileTyping, composing);
+  const showAuto = !!activeDraft && !!mt.status?.available && !showLookup && !longLookup && !pending;
   const primary = showLookup ? initialResults[0] ?? null : null;
   const shown = languages(direction);
   const chosen = languages(selected);
@@ -248,6 +262,8 @@ export default function TranslateClient({
             rows={1}
             readOnly={pending}
             onChange={(event) => setText(event.target.value)}
+            onCompositionStart={() => setComposing(true)}
+            onCompositionEnd={() => setComposing(false)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
@@ -285,6 +301,8 @@ export default function TranslateClient({
           )}
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
+            <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} /> Translate as you type</label>
+            {autoWhileTyping && <span className="tr-auto-note">Text is sent to Siamsil after you pause. Hosted models require separate opt-in.</span>}
             {mt.systems.length > 0 && (
               <label className="tr-model-pick">
                 <span className="tr-model-label">Translation model</span>
@@ -306,8 +324,8 @@ export default function TranslateClient({
           </div>
           {text.length > MAX_LENGTH && <p className="tr-workbench-warning" role="status">Shorten the text to {MAX_LENGTH} characters before looking it up.</p>}
           </section>
-          <section className="tr-output-panel" aria-label={`${chosen.target.name} translation output`} aria-live="polite" aria-busy={pending}>
-            <div className="tr-panel-label">{chosen.target.name} · Translation</div>
+          <section className="tr-output-panel" aria-label={`${showAuto && activeDraft ? languages(activeDraft.direction).target.name : chosen.target.name} translation output`} aria-live="polite" aria-busy={pending}>
+            <div className="tr-panel-label">{showAuto && activeDraft ? languages(activeDraft.direction).target.name : chosen.target.name} · Translation</div>
             {pending ? <p className="tr-output-placeholder" role="status">Looking up {chosen.source.name} → {chosen.target.name}…</p> :
               showLookup && error ? <div className="tr-error" role="alert">{error}{" "}<button type="button" className="tr-retry" onClick={() => startTransition(() => router.refresh())}>Try again</button></div> :
               longLookup && mtUnavailable ? <p className="tr-output-placeholder">Longer text is not stored or put in the page address, and the experimental machine translation is not available right now.</p> :
@@ -318,7 +336,8 @@ export default function TranslateClient({
                 <div className="tr-output-actions"><button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name}`} title={copied ? "Copied" : "Copy"} onClick={() => copy(primarySides.target)}><IconCopy /></button></div>
               </> : showLookup && !mtUnavailable ? null :
               showLookup ? <p className="tr-output-placeholder">No stored translation for this text. Try a single word, check the spelling, or look in the dictionary.</p> :
-              <p className="tr-output-placeholder">{text.trim() ? "Select Translate to look up this text." : "Your translation will appear here."}</p>}
+              showAuto ? null : <p className="tr-output-placeholder">{text.trim() ? (autoWhileTyping && !mtUnavailable ? "Waiting for typing to stop…" : "Select Translate to look up this text.") : "Your translation will appear here."}</p>}
+            {showAuto && activeDraft && <ExperimentalTranslation key={`${activeDraft.direction}:${activeDraft.text}`} query={activeDraft.text} direction={activeDraft.direction} />}
             {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} />}
           </section>
         </div>

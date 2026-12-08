@@ -71,7 +71,8 @@ async function fetchWithPolicy(request: Request): Promise<Response> {
     controller.abort(new DOMException("Siamsil API request timed out", "TimeoutError"));
   }, API_TIMEOUT_MS);
   const forwardAbort = () => controller.abort(request.signal.reason);
-  request.signal.addEventListener("abort", forwardAbort, { once: true });
+  if (request.signal.aborted) forwardAbort();
+  else request.signal.addEventListener("abort", forwardAbort, { once: true });
 
   try {
     if (typeof window === "undefined" && request.method === "GET") {
@@ -243,10 +244,12 @@ export function translateExperimental(
   text: string,
   direction: "en-ctd" | "ctd-en",
   system?: string,
+  signal?: AbortSignal,
 ): Promise<ExperimentalTranslation> {
   return expectData(
     apiClient().POST("/api/v1/translate/experimental", {
       body: system ? { text, direction, system } : { text, direction },
+      signal,
     }),
     "/api/v1/translate/experimental",
   );

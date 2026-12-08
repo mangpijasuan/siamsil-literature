@@ -58,6 +58,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const nextRequest = useRef(0);
+  const activeRequest = useRef<AbortController | null>(null);
   const [copied, setCopied] = useState(false);
   const { isSaved, toggle } = useSavedTranslations();
   const shown = languages(direction);
@@ -65,6 +66,8 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   const current = answer?.key === key ? answer : null;
   const loading = pendingKey === key;
   const hosted = status?.system === "OpenAI";
+
+  useEffect(() => () => { nextRequest.current += 1; activeRequest.current?.abort(); activeRequest.current = null; }, [key]);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function"));
@@ -76,8 +79,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   const auto = status?.available ? (autoChoice ?? !hosted) : false;
   useEffect(() => {
     if (!auto || !status?.available || !query.trim() || !system || autoStarted.current === key) return;
-    autoStarted.current = key;
-    const timer = setTimeout(() => void generate(), 0);
+    const timer = setTimeout(() => { autoStarted.current = key; void generate(); }, 0);
     return () => clearTimeout(timer);
     // generate reads the latest props through key; only the request key should retrigger it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,6 +97,9 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   }
 
   async function generate() {
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     const request = ++nextRequest.current;
     const parts = splitSentences(query);
     const done: Result[] = [];
@@ -107,7 +112,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
       const worker = async () => {
         while (next < parts.length) {
           const index = next++;
-          results[index] = await translateExperimental(parts[index], direction, system ?? undefined);
+          results[index] = await translateExperimental(parts[index], direction, system ?? undefined, controller.signal);
           if (request !== nextRequest.current) return;
           done.push(results[index]);
           setProgress(parts.length > 1 ? { done: done.length, total: parts.length } : null);
@@ -117,6 +122,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
       if (request !== nextRequest.current) return;
       setAnswer({ key, result: { ...results[0], translation: results.map((item) => item.translation).join(" ") } });
     } catch (reason: unknown) {
+      controller.abort();
       if (request !== nextRequest.current) return;
       const timedOut = reason instanceof ApiError && reason.code === "request_timeout";
       const base = timedOut
@@ -128,6 +134,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
       setAnswer({ key, error: base + partial });
     } finally {
       if (request === nextRequest.current) {
+        activeRequest.current = null;
         setPendingKey(null);
         setProgress(null);
       }
