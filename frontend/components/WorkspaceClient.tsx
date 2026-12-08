@@ -91,40 +91,10 @@ export default function WorkspaceClient() {
   return (
     <div className="ws">
       <header className="ws-header">
-        <p className="ws-eyebrow">My Workspace</p>
-        <h1 className="font-playfair">Your personal workspace</h1>
-        <p className="ws-lede">
-          Saved words, searches, Bible bookmarks and learning progress. Everything here is kept <strong>in this browser only</strong>:
-          Siamsil has no copy, and accounts with sync are not available yet.
-        </p>
+        <h1>My Workspace</h1>
+        <p className="ws-lede">Your saved words, translations, Bible bookmarks, and learning progress.</p>
+        <p className="ws-storage-note">Saved in this browser only. Sync is not available yet. Clearing browser data removes these items.</p>
       </header>
-
-      <section className="ws-panel ws-appearance" aria-labelledby="ws-appearance">
-        <div>
-          <h2 id="ws-appearance">Appearance</h2>
-          <p className="ws-empty">Choose your theme. Your preference is saved on this browser.</p>
-        </div>
-        <AppearanceSelect />
-      </section>
-
-      <dl className="ws-stats" aria-label="Workspace summary">
-        {stats.map((stat) => (
-          <div className="ws-stat" key={stat.label}><dd>{ready ? stat.value.toLocaleString() : "–"}</dd><dt>{stat.label}</dt></div>
-        ))}
-      </dl>
-
-      {ready && isEmpty(workspace) && (
-        <div className="ws-start">
-          <h2 className="font-playfair">Start your workspace</h2>
-          <p>Nothing is saved yet. Save a word in the dictionary, search or translate, bookmark a verse, or practice a lesson, and it appears here.</p>
-          <div className="ws-start-links">
-            <Link href="/zomidictionary"><IconBook size={17} /> Dictionary</Link>
-            <Link href="/zomitranslate"><IconTranslate size={17} /> Translate</Link>
-            <Link href="/bible"><IconCross size={17} /> Bible</Link>
-            <Link href="/learning"><IconArrow size={17} /> Learn</Link>
-          </div>
-        </div>
-      )}
 
       <div className="ws-grid">
         <Section id="ws-words" title="Saved words" action={<Link href="/zomidictionary">Dictionary →</Link>}>
@@ -161,25 +131,7 @@ export default function WorkspaceClient() {
             </ul>
           )}
         </Section>
-        <Section id="ws-searches" title="Recent searches"
-          action={searches.length > 0 && <button type="button" className="ws-link-button" onClick={() => { clearSearches(window.localStorage); refresh(); }}>Clear</button>}>
-          {searches.length === 0 ? <Empty>Your dictionary and translation searches will be listed here.</Empty> : (
-            <ul className="ws-list">
-              {searches.map((search) => (
-                <li key={`${search.kind}:${search.query}`}>
-                  <Link className="ws-item ws-item-row"
-                    href={search.kind === "dictionary" ? `/zomidictionary?q=${encodeURIComponent(search.query)}` : `/zomitranslate?q=${encodeURIComponent(search.query)}`}>
-                    {search.kind === "dictionary" ? <IconSearch size={15} /> : <IconTranslate size={15} />}
-                    <span className="ws-query">{search.query}</span>
-                    <small>{search.kind === "dictionary" ? "Dictionary" : "Translate"}{when(search.at) && ` · ${when(search.at)}`}</small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section id="ws-bible" title="Reading" action={<Link href="/bible">Open Bible →</Link>}>
+        <Section id="ws-bible" title="Bible bookmarks and reading" action={<Link href="/bible">Open Bible →</Link>}>
           {recentChapters.length === 0 && bookmarks.length === 0 && notes.length === 0
             ? <Empty>Chapters you read, verses you bookmark and notes you write in the Bible reader appear here.</Empty> : (
               <>
@@ -223,7 +175,7 @@ export default function WorkspaceClient() {
             )}
         </Section>
 
-        <Section id="ws-learning" title="Learning" action={<Link href="/learning">Practice →</Link>}>
+        <Section id="ws-learning" title="Learning progress" action={<Link href="/learning">Practice →</Link>}>
           {learning.xp === 0 && learning.streak === 0 ? <Empty>Practice reviewed phrases in Learn to build your streak.</Empty> : (
             <div className="ws-learning">
               <div><strong className="font-playfair">{learning.streak}</strong><span>day streak</span></div>
@@ -231,7 +183,52 @@ export default function WorkspaceClient() {
             </div>
           )}
         </Section>
+        <Section id="ws-searches" title="Recent searches"
+          action={searches.length > 0 && <button type="button" className="ws-link-button" onClick={() => { clearSearches(window.localStorage); refresh(); }}>Clear</button>}>
+          {searches.length === 0 ? <Empty>Your dictionary and translation searches will be listed here.</Empty> : (
+            <ul className="ws-list">
+              {searches.map((search) => (
+                <li key={`${search.kind}:${search.query}`}>
+                  <Link className="ws-item ws-item-row"
+                    href={search.kind === "dictionary" ? `/zomidictionary?q=${encodeURIComponent(search.query)}` : `/zomitranslate?q=${encodeURIComponent(search.query)}`}>
+                    {search.kind === "dictionary" ? <IconSearch size={15} /> : <IconTranslate size={15} />}
+                    <span className="ws-query">{search.query}</span>
+                    <small>{search.kind === "dictionary" ? "Dictionary" : "Translate"}{when(search.at) && ` · ${when(search.at)}`}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Section>
+
       </div>
+
+      <section className="ws-panel ws-appearance" aria-labelledby="ws-appearance">
+        <div>
+          <h2 id="ws-appearance">Appearance</h2>
+          <p className="ws-empty">Choose your theme. Your preference is saved on this browser.</p>
+        </div>
+        <AppearanceSelect />
+      </section>
+
+      <dl className="ws-stats" aria-label="Workspace summary">
+        {stats.map((stat) => (
+          <div className="ws-stat" key={stat.label}><dd>{ready ? stat.value.toLocaleString() : "–"}</dd><dt>{stat.label}</dt></div>
+        ))}
+      </dl>
+
+      {ready && isEmpty(workspace) && (
+        <div className="ws-start">
+          <h2 className="font-playfair">Start your workspace</h2>
+          <p>Nothing is saved yet. Save a word in the dictionary, search or translate, bookmark a verse, or practice a lesson, and it appears here.</p>
+          <div className="ws-start-links">
+            <Link href="/zomidictionary"><IconBook size={17} /> Dictionary</Link>
+            <Link href="/zomitranslate"><IconTranslate size={17} /> Translate</Link>
+            <Link href="/bible"><IconCross size={17} /> Bible</Link>
+            <Link href="/learning"><IconArrow size={17} /> Learn</Link>
+          </div>
+        </div>
+      )}
 
       <h2 className="ws-section-heading">Library, publishing & account</h2>
       <div className="ws-grid ws-account-grid">

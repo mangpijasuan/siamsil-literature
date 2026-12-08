@@ -12,7 +12,7 @@ const TABS = [
 ];
 
 // Full-screen tools: no floating bar over their controls. The menu button in the top bar reaches every page.
-const TOOL_PAGES = ["/zomitranslate", "/zomidictionary", "/bible"];
+const TOOL_PAGES = ["/zomitranslate", "/zomidictionary", "/bible", "/workspace"];
 
 const MORE_PAGES = ["/church-manager", "/library", "/songs", "/learning", "/chat", "/workspace", "/profile"];
 

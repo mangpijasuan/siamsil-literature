@@ -82,7 +82,7 @@ function MenuIcon() {
 // transparent background, for the navy bars. logo-lockup-light.png is the version for light backgrounds; logo-og.png is the
 // lockup on navy for link previews. All are built by scripts/build-brand.py (design/brand/README.md).
 /** Full-screen tools are titled by name in the top bar, with no emblem. */
-const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Laisiangtho", "/bible/search": "Laisiangtho" };
+const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Laisiangtho", "/bible/search": "Laisiangtho", "/workspace": "My Workspace" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -255,7 +255,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
               bibleSearchButton.current?.focus();
             }
           }}>{bibleSearchOpen && <input id="bible-header-search-input" ref={bibleSearchInput} type="search" name="q" aria-label="Search Bible words or phrases" placeholder="Search Bible" minLength={2} maxLength={100} required />}<button ref={bibleSearchButton} type={bibleSearchOpen ? "submit" : "button"} aria-label="Search Bible" aria-expanded={bibleSearchOpen} aria-controls={bibleSearchOpen ? "bible-header-search-input" : undefined} onClick={() => { if (!bibleSearchOpen) setBibleSearchOpen(true); }}><IconSearch size={18} /></button></form>}
-          {pathname === "/chat" || pathname === "/zomidictionary" || pathname.startsWith("/bible") ? null : <>
+          {pathname === "/chat" || pathname === "/zomidictionary" || pathname === "/workspace" || pathname.startsWith("/bible") ? null : <>
             <form action="/zomidictionary" method="GET" className="shell-topbar-search" role="search">
               <IconSearch size={17} />
               <input name="q" type="search" placeholder="Search the dictionary…" aria-label="Search the dictionary" className="shell-topbar-search-input" />
