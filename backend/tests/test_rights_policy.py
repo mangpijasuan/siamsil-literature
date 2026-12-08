@@ -430,15 +430,19 @@ class RegisterTests(unittest.TestCase):
             self.assertEqual(rp.authorize(self.sources, name, use).path,
                              "open_license" if name == "haokip_lind_2011" else "owner_original", f"{name} {use}")
         # 18 legacy clearances + 4 from 2026-11-19 + 16 SZSD 75K v4 + 9 parallel_corpus live-app clearances (2026-12-04)
-        # + 8 from 2026-12-05 (above). Any other change to this count needs its own owner decision recorded.
-        self.assertEqual(len(allowed), 55)
-        self.assertEqual(len(allowed - decided_2026_12_05), 47)
+        # + 8 from 2026-12-05 and 6 owner-original uses for Essential 3000 and curated modern senses on 2026-12-08.
+        self.assertEqual(len(allowed), 61)
+        self.assertEqual(len(allowed - decided_2026_12_05), 53)
         self.assertEqual(rp.authorize(self.sources, "essential_3000", "train").path, "owner_original")
         self.assertNotIn("verified_by", self.sources["essential_3000"]["uses"]["train"])
         self.assertEqual(rp.authorize(self.sources, "bible_web", "retrieval").path, "open_license")
-        # display, retrieval and local_embeddings were cleared on 2026-12-05 (above); the high-risk uses stay denied.
+        # O01 extended the pinned owner-original Essential 3000 to these uses on 2026-12-08.
         for use in ("commercial_inference", "redistribute", "external_llm"):
-            self.assertFalse(rp.authorize(self.sources, "essential_3000", use).allowed, use)
+            self.assertTrue(rp.authorize(self.sources, "essential_3000", use).allowed, use)
+            self.assertEqual(self.sources["essential_3000"]["uses"][use]["decided_on"], "2026-12-08")
+        for use in ("commercial_inference", "redistribute", "external_llm"):
+            self.assertTrue(rp.authorize(self.sources, "szsd_curated_modern", use).allowed, use)
+            self.assertEqual(self.sources["szsd_curated_modern"]["uses"][use]["decided_on"], "2026-12-08")
         for name in ("owner_zomi_headwords", "haokip_lind_2011"):
             for use in ("commercial_inference", "redistribute", "external_llm"):
                 self.assertFalse(rp.authorize(self.sources, name, use).allowed, f"{name} {use}")
