@@ -257,6 +257,7 @@ export default function TranslateClient({
             placeholder="Enter text"
             aria-label={`${chosen.source.name} text to look up`}
             lang={chosen.source.code}
+            spellCheck={!detect && !zomiInput}
           />
           {!pending && completions.length > 0 && (
             <div className="tr-completions" role="group" aria-label="Complete the Zomi word">
