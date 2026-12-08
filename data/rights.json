@@ -555,9 +555,9 @@
       "description": "The Essential 3000 English–Zomi Learner's Dictionary, beta (3,000 headwords, 5,342 senses); 0 senses human-reviewed",
       "display": "cleared",
       "train": "cleared",
-      "redistribute": "needs_review",
-      "commercial": "needs_review",
-      "evidence": "Project owner reported authoring it on 2026-10-25, and on 2026-10-26 that no AI tool drafted any of its text, and signed off its use for model training. Training stays needs_review until a second person confirms (docs/DATA_RIGHTS.md, Closing an item). Display, redistribution and commercial use are not yet granted.",
+      "redistribute": "cleared",
+      "commercial": "cleared",
+      "evidence": "Owner reported sole authorship without AI drafting or third-party content; provenance and the pinned file record the original attestation. O01 confirmed all listed uses on 2026-12-08; see per-use decisions and docs/RIGHTS_RECONCILIATION_2026-12-08.md. Linguistic review remains separate.",
       "origin": "owner_original",
       "provenance": {
         "author": "project owner",
@@ -613,6 +613,27 @@
           "use": "local_embeddings",
           "note": "local_embeddings: cleared on path owner_original by O01",
           "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-08",
+          "status": "cleared",
+          "use": "external_llm",
+          "note": "external_llm: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-08",
+          "status": "cleared",
+          "use": "commercial_inference",
+          "note": "commercial_inference: cleared on path owner_original by O01",
+          "previous": "needs_review"
+        },
+        {
+          "date": "2026-12-08",
+          "status": "cleared",
+          "use": "redistribute",
+          "note": "redistribute: cleared on path owner_original by O01",
+          "previous": "needs_review"
         }
       ],
       "uses": {
@@ -646,6 +667,30 @@
           "evidence": "Owner Path A: Essential 3000 is the owner's original work (wrote it 2026-10-25; no AI drafting 2026-10-26; no third-party content and train cleared 2026-11-19). Extending clearance to display, retrieval and local_embeddings. File pinned by provenance.sha256. docs/DATA_RIGHTS.md.",
           "evidence_type": "owner_authorship",
           "decided_on": "2026-12-05",
+          "decided_by": "O01"
+        },
+        "external_llm": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner confirmed all listed uses on 2026-12-08; original authorship, no third-party content and pinned file are documented in provenance and docs/DATA_RIGHTS.md. Owner report recorded in private siamsil-data PR #28.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-08",
+          "decided_by": "O01"
+        },
+        "commercial_inference": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner confirmed all listed uses on 2026-12-08; original authorship, no third-party content and pinned file are documented in provenance and docs/DATA_RIGHTS.md. Owner report recorded in private siamsil-data PR #28.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-08",
+          "decided_by": "O01"
+        },
+        "redistribute": {
+          "status": "cleared",
+          "path": "owner_original",
+          "evidence": "Owner confirmed all listed uses on 2026-12-08; original authorship, no third-party content and pinned file are documented in provenance and docs/DATA_RIGHTS.md. Owner report recorded in private siamsil-data PR #28.",
+          "evidence_type": "owner_authorship",
+          "decided_on": "2026-12-08",
           "decided_by": "O01"
         }
       }
