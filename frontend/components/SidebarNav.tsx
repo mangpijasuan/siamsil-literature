@@ -235,7 +235,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
               <IconSearch size={17} />
               <input name="q" type="search" placeholder="Search the dictionary…" aria-label="Search the dictionary" className="shell-topbar-search-input" />
             </form>
-            <Link href="/zomidictionary" className="shell-topbar-search-btn" aria-label="Search the dictionary"><IconSearch size={18} /></Link>
+            {pathname !== "/zomitranslate" && <Link href="/zomidictionary" className="shell-topbar-search-btn" aria-label="Search the dictionary"><IconSearch size={18} /></Link>}
           </>}
           <div className="shell-account-actions">
             <Link href="/signin">Sign in</Link>
