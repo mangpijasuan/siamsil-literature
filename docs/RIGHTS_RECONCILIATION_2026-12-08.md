@@ -2,7 +2,7 @@
 
 O01 reported permission for every source and every listed use, including third-party content and personal information. The full report is in private siamsil-data PR #28 (pending merge at preparation). This inventory compares that report with existing machine-readable records; it does not assert that third-party grant documents or provider terms were independently inspected.
 
-The Essential 3000 has a pinned, documented owner-original provenance and is updated for external LLM, commercial inference and redistribution in this change. Linguistic status remains unreviewed. Other records are unchanged pending source-specific evidence and reconciliation. In particular, owner-authored entries with third-party source dependencies and mixed source layers are not automatically treated as independently owned.
+The Essential 3000 and 48 curated modern senses have pinned, documented owner-original provenance and are updated for external LLM, commercial inference and redistribution in this change. The curated-senses authorization does not cover the mixed-source workbook. Linguistic status remains unreviewed. Other records are unchanged pending source-specific evidence and reconciliation. In particular, owner-authored entries with third-party source dependencies and mixed source layers are not automatically treated as independently owned.
 
 | Source key | Origin in register | Use decisions in this draft | Follow-up |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ The Essential 3000 has a pinned, documented owner-original provenance and is upd
 | `paumkim_zomi_sheets` | third_party | Legacy fields only | Reconcile source terms, attribution and claimed uses |
 | `zomi_bethel_church_web` | third_party | Legacy fields only | Reconcile source terms, attribution and claimed uses |
 | `owner_zomi_headwords` | owner_original | display: cleared, retrieval: cleared, local_embeddings: cleared, train: cleared | Reconcile source terms, attribution and claimed uses |
-| `szsd_curated_modern` | owner_original | display: cleared, retrieval: cleared, local_embeddings: cleared, train: cleared | Reconcile source terms, attribution and claimed uses |
+| `szsd_curated_modern` | owner_original | display, retrieval, local embeddings, train, external LLM, commercial inference, redistribution: cleared | Only the 48 owner-original senses, not the complete workbook |
 | `szsd_ai_drafts` | third_party | display: cleared, retrieval: cleared, local_embeddings: cleared | Reconcile source terms, attribution and claimed uses |
 | `szsd_75k_v4` | third_party | Legacy fields only | Reconcile source terms, attribution and claimed uses |
 | `lam_thang_2002_heart_idioms` | third_party | Legacy fields only | Reconcile source terms, attribution and claimed uses |
