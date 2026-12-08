@@ -126,3 +126,7 @@ The independent security review (RC-6, see `OWNER_STUDIO_SECURITY_REVIEW_RC6.md`
 - **Log-leak and storage test:** a static test fails if Studio code adds a `console` call (other than the one sign-in failure log), touches `sessionStorage`, `indexedDB` or `document.cookie`, or sends the access token anywhere.
 - **150K benchmark** and a **self-review with an independent-reviewer packet:** `OWNER_STUDIO_SECURITY_REVIEW_RC6.md`. The independent review itself is **not done**.
 - `studio-verify.mjs` now takes about four minutes (it waits for fresh sign-in windows) and has 4 more checks for the limits; all pass.
+
+## Reader suggestions (SR-3)
+
+A second, read-only area at `/studio/suggestions` shows the queue of reader feedback on experimental translations (see `SUGGESTION_REVIEW_SCREEN_PLAN.md`, section 11). It uses the same BFF, session, limits and headers; its routes are `/studio/api/suggestions/**` (GET only). Local verification seeds it with `backend/scripts/seed_synthetic_suggestions.py` (run after the sense seed, same `siamsil_studio` guard).

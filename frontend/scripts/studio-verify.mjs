@@ -182,6 +182,49 @@ await freshWindow();
   await fetch(`${BASE}/studio/logout`, { method: "POST", headers: { ...h, "x-studio-request": "1", origin: BASE } });
 }
 
+// 13 reader suggestions (SR-3): read-only routes behind the same session, with checked parameters and no echo
+{
+  const S = `${BASE}/studio/api/suggestions`;
+  for (const path of ["", "/groups", "/summary", "/3f2b8c1e-5a47-4d0e-9a1b-0c6d7e8f9a10", "/3f2b8c1e-5a47-4d0e-9a1b-0c6d7e8f9a10/matches"]) {
+    r = await fetch(`${S}${path}`);
+    check(`unauthenticated suggestions${path ? " " + path.slice(0, 9) : ""} is 401 JSON, private headers`, r.status === 401 && priv(r));
+  }
+  await freshWindow();
+  const { jar } = await signIn(); const h = { cookie: cookieHeader(jar) };
+  r = await fetch(`${S}?review_status=pending&limit=50`, { headers: h }); const list = await r.json();
+  check("the owner's pending suggestions list works, private, with counts and no token", r.status === 200 && priv(r) && list.items.length > 0 && list.counts.pending > 0 && !JSON.stringify(list).includes("eyJ"));
+  check("every item is user_submitted and excluded from training", list.items.every((i) => i.origin === "user_submitted" && i.excluded_from_training === true));
+  const crowded = list.items.find((i) => i.crowded);
+  check("a source text with many proposals is flagged as crowded", !!crowded && crowded.same_source >= 10);
+  r = await fetch(`${S}/groups`, { headers: h }); const groups = await r.json();
+  check("groups put the busiest source first", r.status === 200 && groups.groups[0].waiting >= 10 && groups.groups[0].crowded === true);
+  r = await fetch(`${S}/summary`, { headers: h }); const sum = await r.json();
+  check("the summary is aggregates only and says self-selected", r.status === 200 && /self-selected/i.test(sum.note) && sum.by_system.length > 0 && !("items" in sum));
+  const edit = list.items.find((i) => i.kind === "edit");
+  r = await fetch(`${S}/${edit.id}`, { headers: h }); const one = await r.json();
+  check("detail returns the item, the other proposals and the history", r.status === 200 && one.item.id === edit.id && Array.isArray(one.others) && Array.isArray(one.history));
+  r = await fetch(`${S}/${edit.id}/matches`, { headers: h });
+  // Without a built language database the lookup is unavailable (503 upstream): the BFF must then answer a generic, private 502.
+  const matchBody = await r.json();
+  check("stored matches work (a list, possibly empty), or fail with a generic private error when no language database is built",
+    (r.status === 200 && Array.isArray(matchBody.matches)) || (r.status === 502 && priv(r) && matchBody.error?.code === "unavailable"), `status ${r.status}`);
+  const missing = "3f2b8c1e-5a47-4d0e-9a1b-0c6d7e8f9a10";
+  for (const [name, path] of [["text in query", "?q=PLANTEDTEXT"], ["unknown param", "?x=1"], ["unknown status", "?review_status=bogus"], ["bad kind", "?kind=maybe"], ["bad time", "?before=PLANTEDTEXT"], ["a source_text param", "?source_text=PLANTEDTEXT"], ["a non-UUID id", "/PLANTEDTEXT"], ["an id with a path", `/${missing}%2F..%2Fsummary`], ["an unknown id", `/${missing}`], ["an unknown id's matches", `/${missing}/matches`]]) {
+    r = await fetch(`${S}${path}`, { headers: h }); const text = await r.text();
+    check(`suggestions: ${name} refused without echo`, [404, 422].includes(r.status) && !text.includes("PLANTEDTEXT") && priv(r), `status ${r.status}`);
+  }
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+    r = await fetch(`${S}/${edit.id}`, { method, headers: { ...h, "content-type": "application/json", "x-studio-request": "1", origin: BASE }, body: method === "DELETE" ? undefined : "{}" });
+    check(`suggestions: ${method} is not allowed (read-only)`, r.status === 405);
+  }
+  r = await fetch(`${BASE}/studio/suggestions`, { headers: h, redirect: "manual" });
+  const html = await r.text();
+  check("the suggestions page renders for the owner, private and indexed nowhere", r.status === 200 && priv(r) && !html.includes("eyJ"));
+  await fetch(`${BASE}/studio/logout`, { method: "POST", headers: { ...h, "x-studio-request": "1", origin: BASE } });
+  r = await fetch(`${S}`, { headers: h });
+  check("after logout the suggestion routes are 401", r.status === 401);
+}
+
 console.log(out.join("\n"));
 const failed = out.some((l) => l.startsWith("FAIL"));
 console.log(failed ? "SOME FAILED" : "ALL PASSED");

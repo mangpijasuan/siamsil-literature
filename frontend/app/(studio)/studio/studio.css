@@ -153,3 +153,18 @@ kbd { padding: 2px 8px; border: 1px solid var(--ds-line); border-radius: 6px; ba
 .studio-header .studio-title { min-width: 0; }
 @media (max-width: 520px) { .studio-header .studio-title { flex-basis: 100%; order: 3; } .studio-header .studio-button { padding-inline: 10px; } }
 .studio-shortcut-table .studio-key-input { width: 4em; }
+
+/* ── Reader suggestions (SR-3): read-only ────────────────────────────────────────────────────────────────────────── */
+.studio-areas { display: flex; gap: 8px; flex-wrap: wrap; }
+.studio-areas .studio-button { min-height: 40px; }
+.studio-areas .studio-button[aria-current="page"] { background: rgba(255, 255, 255, .16); border-color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.studio-group { margin-bottom: 14px; }
+.studio-group-head { margin: 0 0 6px; }
+.studio-crowded { color: #8a3b00; }
+html[data-app-theme="dark"] .studio-crowded { color: #ffb27a; }
+.studio-suggestion-row { grid-template-areas: "head badge" "id id"; }
+.studio-clip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.studio-text { margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; background: var(--ds-surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.studio-compare { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+@container studio (min-width: 1000px) { .studio-compare { grid-template-columns: 1fr 1fr; } }
+.studio-matches, .studio-others { padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }

@@ -58,6 +58,7 @@ export default function StudioWorkspace() {
   const [loading, setLoading] = useState(false);
   const [listError, setListError] = useState<Failure>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [waiting, setWaiting] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<SenseDetail | null>(null);
   const [history, setHistory] = useState<HistoryItem[] | null>(null);
@@ -86,7 +87,7 @@ export default function StudioWorkspace() {
   const endSession = useCallback(() => {
     // Nothing from the owner's data stays in this page once the session is over.
     listRequest.current += 1; detailRequest.current += 1; // answers still on their way are ignored
-    setItems([]); setNext(null); setDetail(null); setHistory(null); setSummary(null); setSelected(null); setEnded(true);
+    setItems([]); setNext(null); setDetail(null); setHistory(null); setSummary(null); setWaiting(null); setSelected(null); setEnded(true);
   }, []);
 
   // Unsaved edits are never dropped silently: leaving the sense (another sense, the list, sign-out) asks first.
@@ -145,6 +146,15 @@ export default function StudioWorkspace() {
     });
     return () => { live = false; };
   }, [endSession]);
+
+  useEffect(() => {
+    // The number of reader suggestions waiting, for the second tab. A failure just leaves the count out.
+    let live = true;
+    void call<{ waiting: number }>("/studio/api/suggestions/summary").then((result) => {
+      if (live && result.ok && typeof result.data.waiting === "number") setWaiting(result.data.waiting);
+    });
+    return () => { live = false; };
+  }, []);
 
   const keyboard = useRef<(action: ShortcutId) => void>(() => {});
   useEffect(() => {
@@ -356,6 +366,10 @@ export default function StudioWorkspace() {
       <header className="studio-header">
         <BrandWordmark />
         <span className="studio-title">Owner review<span className="studio-private"> (private)</span></span>
+        <nav className="studio-areas" aria-label="Studio areas">
+          <a className="studio-button" href="/studio" aria-current="page">Senses</a>
+          <a className="studio-button" href="/studio/suggestions">Reader suggestions{waiting === null ? "" : ` (${waiting})`}</a>
+        </nav>
         <button type="button" ref={shortcutButton} className="studio-button studio-shortcut-button" aria-haspopup="dialog" onClick={() => setShortcutsOpen(true)}>Shortcuts</button>
         <button type="button" className="studio-button studio-signout" onClick={signOut}>Sign out</button>
       </header>
