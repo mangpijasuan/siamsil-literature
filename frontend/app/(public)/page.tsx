@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconInfo, IconLibrary, IconMusic, IconResources, IconSearch, IconTranslate } from "@/components/Icons";
+import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconInfo, IconLibrary, IconMusic, IconResources, IconTranslate } from "@/components/Icons";
 import HomeFooter from "@/components/HomeFooter";
+import HomeDictionarySearch from "@/components/HomeDictionarySearch";
 import PublishingPreview from "@/components/PublishingPreview";
 import LiteraturePlans from "@/components/LiteraturePlans";
 import { getDailyVerse, getHealth, getWordOfDay } from "@/lib/api";
@@ -97,11 +98,7 @@ export default async function Home() {
         <p className="sr-summary">Translate everyday phrases, discover words, read Scripture, and explore stories in one place.</p>
         <div className="sr-ctas"><Link className="sr-cta" href="/zomitranslate">Start translating</Link><Link className="sr-cta sr-cta-quiet" href="/zomidictionary">Explore the dictionary</Link></div>
         <p className="sr-mission">Preserve the language. Empower the future.</p>
-        <form className="sr-search" action="/zomidictionary" method="GET" role="search">
-          <IconSearch size={20} />
-          <input type="search" name="q" placeholder="Search a word in English or Zomi…" aria-label="Search English or Zomi dictionary" required />
-          <button type="submit">Search</button>
-        </form>
+        <HomeDictionarySearch />
         <div className="sr-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sr-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
       </div>
     </section>
