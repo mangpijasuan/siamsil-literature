@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import BrandWordmark from "@/components/BrandWordmark";
 import PublicHeader from "@/components/PublicHeader";
@@ -137,6 +137,7 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
 export default function SidebarNav({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const isPublicRoute = isWebsiteRoute(pathname);
   // Reaching a public page (for example with the browser's back button) closes the drawer, so the page scrolls and
   // the drawer is not still open when the application layout returns. Adjusting state while rendering, not in an effect.
@@ -177,6 +178,15 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
     };
   }, [mobileOpen, isPublicRoute]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setMobileOpen(false); menuButton.current?.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
   function toggleMenu() {
     if (window.matchMedia(DESKTOP_QUERY).matches) {
       setCollapsed((value) => {
@@ -206,6 +216,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
         <div className="shell-topbar-inner">
           <button
             type="button"
+            ref={menuButton}
             className="shell-menu-btn"
             onClick={toggleMenu}
             aria-label={menuExpanded ? "Hide navigation" : "Show navigation"}
@@ -219,9 +230,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
             {TOOL_TITLES[pathname] ? <BrandWordmark label={TOOL_TITLES[pathname]} emblem={false} /> : <BrandWordmark literatureLogo />}
           </Link>
 
-          {pathname === "/chat" ? null : pathname === "/zomidictionary" ? (
-            <button type="button" className="shell-topbar-search-btn" aria-label="Focus dictionary search" onClick={() => document.getElementById("dictionary-query")?.focus()}><IconSearch size={18} /></button>
-          ) : <>
+          {pathname === "/chat" || pathname === "/zomidictionary" ? null : <>
             <form action="/zomidictionary" method="GET" className="shell-topbar-search" role="search">
               <IconSearch size={17} />
               <input name="q" type="search" placeholder="Search the dictionary…" aria-label="Search the dictionary" className="shell-topbar-search-input" />
@@ -240,8 +249,8 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
           <Navigation pathname={pathname} />
         </aside>
 
-        <div className={`mobile-drawer-backdrop${mobileOpen ? " visible" : ""}`} onClick={() => setMobileOpen(false)} aria-hidden="true" />
-        <aside id="mobile-drawer" className={`mobile-drawer${mobileOpen ? " open" : ""}`} aria-label="Mobile navigation" aria-hidden={!mobileOpen}>
+        <div className={`mobile-drawer-backdrop${mobileOpen ? " visible" : ""}`} onClick={() => { setMobileOpen(false); menuButton.current?.focus(); }} aria-hidden="true" />
+        <aside id="mobile-drawer" className={`mobile-drawer${mobileOpen ? " open" : ""}`} aria-label="Mobile navigation" aria-hidden={!mobileOpen} inert={!mobileOpen}>
           <Navigation pathname={pathname} onNavigate={() => setMobileOpen(false)} />
           <div className="side-panel-foot">Literature in Zomi</div>
         </aside>

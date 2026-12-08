@@ -286,12 +286,13 @@ export default function TranslateClient({
           <div className="tr-input-bar">
             {mt.systems.length > 0 && (
               <label className="tr-model-pick">
-                <span className="tr-sr-only">Experimental model</span>
+                <span className="tr-model-label">Translation model</span>
                 <select value={mt.system ?? ""} onChange={(event) => mt.setSystem(event.target.value)} disabled={mt.systems.length < 2}>
                   {mt.systems.map((item) => <option key={item.name} value={item.name}>{modelLabel(item.name)}</option>)}
                 </select>
               </label>
             )}
+            <span className="tr-model-note">Experimental translations may contain mistakes.</span>
             <span className="tr-count" aria-live="polite">{text.length}/{MAX_LENGTH}</span>
             {text && (
               <button type="button" className="tr-clear" onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" disabled={pending}>
