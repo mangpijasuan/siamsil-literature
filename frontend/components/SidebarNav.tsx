@@ -139,6 +139,13 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const [bibleSearchOpen, setBibleSearchOpen] = useState(false);
+  const bibleSearchInput = useRef<HTMLInputElement>(null);
+  const bibleSearchButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (bibleSearchOpen) bibleSearchInput.current?.focus();
+  }, [bibleSearchOpen]);
   const isPublicRoute = isWebsiteRoute(pathname);
   // Reaching a public page (for example with the browser's back button) closes the drawer, so the page scrolls and
   // the drawer is not still open when the application layout returns. Adjusting state while rendering, not in an effect.
@@ -231,7 +238,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
             {TOOL_TITLES[pathname] ? <BrandWordmark label={TOOL_TITLES[pathname]} emblem={false} /> : <BrandWordmark literatureLogo />}
           </Link>
 
-          {pathname.startsWith("/bible") && <form className="bible-header-search" role="search" aria-label="Search the Bible" action="/bible/search" method="get" onSubmit={(event) => {
+          {pathname.startsWith("/bible") && <form className={`bible-header-search${bibleSearchOpen ? " is-open" : ""}`} role="search" aria-label="Search the Bible" action="/bible/search" method="get" onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             const query = String(data.get("q") ?? "").trim();
@@ -239,8 +246,15 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
             const current = new URLSearchParams(window.location.search);
             const next = new URLSearchParams({ q: query });
             for (const key of ["v", "compare"]) { const value = current.get(key); if (value) next.set(key, value); }
+            setBibleSearchOpen(false);
             router.push(`/bible/search?${next.toString()}`);
-          }}><input type="search" name="q" aria-label="Search Bible words or phrases" placeholder="Search Bible" minLength={2} maxLength={100} required /><button type="submit" aria-label="Search Bible"><IconSearch size={18} /></button></form>}
+          }} onKeyDown={(event) => {
+            if (event.key === "Escape" && bibleSearchOpen) {
+              event.preventDefault();
+              setBibleSearchOpen(false);
+              bibleSearchButton.current?.focus();
+            }
+          }}>{bibleSearchOpen && <input id="bible-header-search-input" ref={bibleSearchInput} type="search" name="q" aria-label="Search Bible words or phrases" placeholder="Search Bible" minLength={2} maxLength={100} required />}<button ref={bibleSearchButton} type={bibleSearchOpen ? "submit" : "button"} aria-label="Search Bible" aria-expanded={bibleSearchOpen} aria-controls={bibleSearchOpen ? "bible-header-search-input" : undefined} onClick={() => { if (!bibleSearchOpen) setBibleSearchOpen(true); }}><IconSearch size={18} /></button></form>}
           {pathname === "/chat" || pathname === "/zomidictionary" || pathname.startsWith("/bible") ? null : <>
             <form action="/zomidictionary" method="GET" className="shell-topbar-search" role="search">
               <IconSearch size={17} />
