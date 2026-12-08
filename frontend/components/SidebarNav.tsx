@@ -5,7 +5,7 @@ import Link from "next/link";
 import BrandWordmark from "@/components/BrandWordmark";
 import PublicHeader from "@/components/PublicHeader";
 import { isWebsiteRoute } from "@/lib/literature";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   IconAI,
   IconAcademic,
@@ -82,7 +82,7 @@ function MenuIcon() {
 // transparent background, for the navy bars. logo-lockup-light.png is the version for light backgrounds; logo-og.png is the
 // lockup on navy for link previews. All are built by scripts/build-brand.py (design/brand/README.md).
 /** Full-screen tools are titled by name in the top bar, with no emblem. */
-const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Siamsil Laisiangtho" };
+const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Laisiangtho", "/bible/search": "Laisiangtho" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -135,7 +135,7 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
 }
 
 export default function SidebarNav({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname();\n  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const isPublicRoute = isWebsiteRoute(pathname);
@@ -230,7 +230,17 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
             {TOOL_TITLES[pathname] ? <BrandWordmark label={TOOL_TITLES[pathname]} emblem={false} /> : <BrandWordmark literatureLogo />}
           </Link>
 
-          {pathname === "/chat" || pathname === "/zomidictionary" ? null : <>
+          {pathname.startsWith("/bible") && <form className="bible-header-search" role="search" aria-label="Search the Bible" action="/bible/search" method="get" onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            const query = String(data.get("q") ?? "").trim();
+            if (query.length < 2) return;
+            const current = new URLSearchParams(window.location.search);
+            const next = new URLSearchParams({ q: query });
+            for (const key of ["v", "compare"]) { const value = current.get(key); if (value) next.set(key, value); }
+            router.push(`/bible/search?${next.toString()}`);
+          }}><input type="search" name="q" aria-label="Search Bible words or phrases" placeholder="Search Bible" minLength={2} maxLength={100} required /><button type="submit" aria-label="Search Bible"><IconSearch size={18} /></button></form>}
+          {pathname === "/chat" || pathname === "/zomidictionary" || pathname.startsWith("/bible") ? null : <>
             <form action="/zomidictionary" method="GET" className="shell-topbar-search" role="search">
               <IconSearch size={17} />
               <input name="q" type="search" placeholder="Search the dictionary…" aria-label="Search the dictionary" className="shell-topbar-search-input" />
