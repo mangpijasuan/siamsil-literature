@@ -85,7 +85,7 @@ export default function BibleToolbar({ versions, version, compare, books, book, 
           {previous
             ? <Link href={link(previous)} className="sb-icon-btn sb-desktop" aria-label="Previous chapter" rel="prev"><ChevronLeft /></Link>
             : <span className="sb-icon-btn sb-desktop is-disabled" aria-hidden="true"><ChevronLeft /></span>}
-          <button type="button" className="sb-pill sb-pill-book" onClick={() => setPanel("books")} aria-haspopup="dialog" aria-expanded={panel === "books"}>
+          <button type="button" className="sb-pill sb-pill-book" aria-label={`Book and chapter: ${reference}`} onClick={() => setPanel("books")} aria-haspopup="dialog" aria-expanded={panel === "books"}>
             <span className="sb-pill-text">{reference}</span> <ChevronDown />
           </button>
           <button type="button" className="sb-pill sb-pill-version" onClick={() => setPanel("versions")} aria-haspopup="dialog" aria-expanded={panel === "versions"}

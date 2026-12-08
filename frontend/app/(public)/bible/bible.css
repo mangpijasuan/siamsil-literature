@@ -676,3 +676,14 @@ html[data-bible-theme="sepia"] .sb-root { --sb-page-bg: #f8f0de; }
   .sb-root .sb-vnum { min-width: 24px; }
   .sb-root .sb-float { box-shadow: none; }
 }
+
+/* Compact book/chapter and version controls, with the full reference kept readable. */
+@media (max-width: 767px) {
+  .sb-root .sb-toolbar { flex-wrap: wrap; gap: 6px; }
+  .sb-root .sb-toolbar-group:first-child { flex: 1 1 auto; min-width: 0; gap: 2px; }
+  .sb-root .sb-pill-book { flex: 1 1 auto; max-width: none; min-width: 0; border-radius: 12px 4px 4px 12px; }
+  .sb-root .sb-pill-version { flex: 0 0 auto; max-width: 40%; border-radius: 4px 12px 12px 4px; }
+  .sb-root .sb-pill-text { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-overflow: clip; }
+  .sb-root .sb-toolbar-group:last-child { margin-left: auto; }
+  .sb-root .sb-page { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
+}

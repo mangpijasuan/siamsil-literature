@@ -50,7 +50,7 @@ const NAV_GROUPS: Array<{ title: string; tabs: NavTab[] }> = [
   {
     title: "Scripture & Worship",
     tabs: [
-      { href: "/bible", Icon: IconCross, glyph: "bible", label: "Bible / Laisiangtho", short: "Bible", hint: "Laisiangtho" },
+      { href: "/bible", Icon: IconCross, glyph: "bible", label: "Bible", short: "Bible", hint: "Laisiangtho" },
       { href: "/church-manager/index.html", Icon: IconHome, glyph: "church", label: "Church Hub", short: "Church", hint: "People, giving & learning", plain: true },
       { href: "/songs", Icon: IconMusic, label: "Songs", short: "Songs", hint: "Songs & Hymns · Zomi worship song reader" },
     ],
