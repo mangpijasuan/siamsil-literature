@@ -34,6 +34,7 @@ html[data-app-theme="dark"] .tr-workbench-page .tr-language-pill[aria-pressed="t
 .tr-workbench-page .tr-input-bar { margin-top: 14px; border-color: var(--ds-line); flex-wrap: wrap; }
 .tr-workbench-page .tr-auto-input { display:flex; align-items:center; gap:6px; color:var(--ds-ink-2); font-size:12px; }
 .tr-workbench-page .tr-auto-input input { width:16px; height:16px; }
+.tr-workbench-page .tr-auto-note { color:var(--ds-ink-2); font-size:11px; }
 .tr-workbench-page .tr-completions { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; }
 .tr-workbench-page .tr-completion { flex:none; }
 .tr-workbench-page .tr-count { color: var(--ds-ink-2); font-size: 12px; }
