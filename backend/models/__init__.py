@@ -1,4 +1,5 @@
 from models.base import Base
+from models import pilot_budget  # noqa: F401 -- register migration-managed ledger tables
 from models.dictionary import (
     DictionaryEntry,
     DictionaryEquivalent,
