@@ -69,8 +69,8 @@ html body:has(.public-landing) { padding-bottom: 0; }
 }
 html body .sr-home .sr-hero, html[data-app-theme="dark"] body .sr-home .sr-hero { background: var(--ds-surface) !important; background-image: none !important; color: var(--ds-ink); min-height: 0; }
 html body .sr-home .sr-hero::before, html body .sr-home .sr-hero::after { display: none; }
-html body .sr-home .sr-title { color: var(--ds-ink); font-family: var(--font-inter), sans-serif; font-size: clamp(32px, 5vw, 58px); }
-html body .sr-home .sr-title em { color: var(--ds-link); }
+html body .sr-home .sr-title { color: var(--ds-ink); font-family: var(--font-inter), Inter, system-ui, sans-serif; font-size: clamp(30px, 4.5vw, 52px); font-weight: 600; line-height: 1.16; letter-spacing: -.025em; text-wrap: balance; }
+html body .sr-home .sr-title em { color: var(--ds-ink); }
 html body .sr-home .sr-summary, html body .sr-home .sr-mission, html body .sr-home .sr-quick { color: var(--ds-ink-2); }
 html body .sr-home .sr-eyebrow { color: var(--ds-gold-ink); }
 html body .sr-home .sr-chip { color: var(--ds-ink) !important; border-color: var(--ds-line); }
@@ -79,3 +79,10 @@ html body .sr-home .sr-hero .sr-cta-quiet { color: var(--ds-ink) !important; bac
 html body .sr-home .sr-search { border: 1px solid var(--ds-line); box-shadow: none; }
 .sr-home .sr-mission { margin: 18px 0; font-size: 14px; font-weight: 600; }
 html body .sr-home .sr-feature-title, html body .sr-home .sr-section-title { font-family: var(--font-inter), sans-serif; }
+
+/* Literature branding and readable title-case section labels. */
+.literature-lockup .literature-wordmark { font-family: var(--font-inter), Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.literature-lockup .literature-books-logo { width: 46px; height: 36px; object-fit: contain; border-radius: 4px; background: #fff; filter: none; }
+html[data-app-theme="dark"] .literature-lockup-auto .literature-books-logo, .literature-lockup-white .literature-books-logo { filter: none; }
+html body .sr-home .sr-eyebrow, html body .sr-home .sr-reference-kicker, html body .sr-home .literature-kicker, html body .sr-home .sr-daily-meta dt { text-transform: none; letter-spacing: normal; font-weight: 700; }
+@media (max-width: 767px) { .literature-lockup .literature-books-logo { width: 38px; height: 32px; } }
