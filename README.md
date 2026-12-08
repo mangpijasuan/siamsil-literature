@@ -1,8 +1,5 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/siamsil-lockup-white.svg">
-    <img src="frontend/public/siamsil-lockup-navy.svg" alt="Siamsil" width="340">
-  </picture>
+  <img src="frontend/public/literature-books-quill-transparent.png" alt="Siamsil Literature books and quill logo" width="120">
 
   <h1>Siamsil Literature</h1>
   <p><strong>Preserve the language. Empower the future.</strong></p>
