@@ -350,3 +350,6 @@ html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-pan
 .bible-header-search button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .bible-header-search:focus-within { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
 @media (max-width: 767px) { .bible-header-search { width: clamp(110px, 36vw, 190px); padding-left: 9px; } .bible-header-search input { font-size: 16px; } .bible-header-search button { width: 34px; } }
+
+.shell-topbar-inner:has(.bible-header-search) .shell-brand-mobile { position: static; transform: none; flex: 0 1 auto; min-width: 0; }
+.shell-topbar-inner:has(.bible-header-search) .shell-brand-mobile .literature-wordmark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
