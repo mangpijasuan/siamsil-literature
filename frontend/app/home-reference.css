@@ -14,7 +14,7 @@ html body .sr-home .sr-daily-body .sr-word-meaning { font-size: 16px; line-heigh
 .sr-home .sr-daily-meta { display: grid; justify-items: start; gap: 10px; padding: 12px 14px; background: var(--ds-surface-2); border: 1px solid var(--ds-line); border-radius: 8px; }
 .sr-home .sr-daily-meta .sr-status { background: var(--ds-surface); }
 .sr-home .sr-daily-meta dl { margin: 0; font-size: 13px; line-height: 1.5; min-width: 0; }
-.sr-home .sr-daily-meta dt { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .045em; color: var(--ds-ink-3); }
+.sr-home .sr-daily-meta dt { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .045em; color: var(--ds-ink-2); } /* ink-2, not ink-3: ink-3 on the raised dark surface is under 4.5:1 */
 .sr-home .sr-daily-meta dd { margin: 2px 0 0; color: var(--ds-ink); overflow-wrap: anywhere; }
 .sr-home .sr-daily-link { display: flex; align-items: center; justify-content: space-between; min-height: 40px; border-top: 1px solid var(--ds-line); padding-top: 10px; color: var(--ds-link); font-size: 14px; font-weight: 650; }
 .sr-home .sr-daily-link:hover { text-decoration: underline; text-underline-offset: 3px; }

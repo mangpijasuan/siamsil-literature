@@ -21,7 +21,7 @@ export default function HomeFooter() {
           </div>
           {GROUPS.map(({ title, links }) => <nav key={title} aria-label={`Footer ${title}`}><h2>{title}</h2><ul>{links.map(([label, href]) => <li key={href}>{href.endsWith(".html") ? <a href={href}>{label}</a> : <Link href={href}>{label}</Link>}</li>)}</ul>{title === "Account" && <p className="sr-footer-account-note">Public accounts and paid subscriptions are not yet available. Workspace preferences are browser-local.</p>}</nav>)}
         </div>
-        <div className="sr-footer-bottom"><p>© {new Date().getUTCFullYear()} Siamsil Technologies.</p><p>Source materials retain their respective rights and attribution.</p></div>
+        <div className="sr-footer-bottom"><p>© {new Date().getUTCFullYear()} Siamsil Technologies.</p><p>Source materials retain their respective rights and attribution. Siamsil&apos;s code is open source under the MIT license: <a href="https://github.com/mangpijasuan/siamsil-literature">GitHub</a>.</p></div>
       </div>
     </footer>
   );
