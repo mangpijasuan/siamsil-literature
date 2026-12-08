@@ -369,3 +369,27 @@ html body .bible-header-search button { color: inherit; }
 /* Citizenship reader: neutral header follows the selected appearance. */
 html body:has(.citizenship-page) .shell-topbar { background: var(--ds-bg) !important; border-bottom: 1px solid var(--ds-line); }
 html body:has(.citizenship-page) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: var(--ds-ink) !important; }
+
+/* Learning pages follow the same neutral light and dark surfaces as the language tools. */
+html body:has(:is(.learning-page,.courses-page,.citizenship-page)) .shell-topbar { background: var(--ds-bg) !important; border-bottom: 1px solid var(--ds-line); }
+html body:has(:is(.learning-page,.courses-page,.citizenship-page)) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: var(--ds-ink) !important; }
+.learning-page { background: var(--ds-bg); color: var(--ds-ink); min-height: calc(100vh - 70px); }
+html body .learning-page .learning-header { background: var(--ds-surface) !important; color: var(--ds-ink); border: 1px solid var(--ds-line); box-shadow: none; }
+.learning-page .font-playfair, .citizenship-page .font-playfair { font-family: var(--font-inter), system-ui, sans-serif; }
+.learning-page :is(.section-title,.gold-label) { color: var(--ds-ink); text-transform: none; letter-spacing: normal; font-weight: 700; }
+html body .learning-page .citizenship-learning-card { background: var(--ds-surface) !important; border: 1px solid var(--ds-line); }
+html body .learning-page .citizenship-learning-card :is(.citizenship-learning-copy span,.citizenship-learning-title,.gold-label) { color: var(--ds-ink); }
+.learning-page .citizenship-learning-action { color: var(--ds-link); }
+html body .citizenship-page { background: var(--ds-bg); color: var(--ds-ink); }
+html body .citizenship-page .citizenship-hero { background: var(--ds-surface) !important; color: var(--ds-ink); box-shadow: none; border: 1px solid var(--ds-line); }
+.citizenship-page :is(.citizenship-back,.citizenship-hero-copy > p,.citizenship-notice p,.citizenship-language-tabs > span,.citizenship-language-tabs > p,.citizenship-official-links p,.citizenship-test-facts span) { color: var(--ds-ink-2); }
+.citizenship-page :is(.citizenship-kicker,.citizenship-test-facts strong,.citizenship-notice a,.citizenship-official-links > a) { color: var(--ds-gold-ink); }
+.citizenship-page :is(.citizenship-test-facts,.citizenship-mode-tabs,.citizenship-language-tabs,.citizenship-card,.citizenship-result,.citizenship-official-links) { background: var(--ds-surface); border-color: var(--ds-line); box-shadow: none; }
+.citizenship-page :is(.citizenship-mode-tabs button,.citizenship-language-tabs button,.citizenship-official-links h3) { color: var(--ds-ink); }
+.citizenship-page .citizenship-mode-tabs button.active { color: #102746; }
+.citizenship-page .citizenship-language-tabs button { background: var(--ds-surface-2); border-color: var(--ds-line); min-height: 44px; }
+.citizenship-page .citizenship-language-tabs button.active { color: var(--ds-gold-ink); border-color: var(--ds-gold-ink); }
+.citizenship-page .citizenship-choices button:not(.correct):not(.incorrect) { background: var(--ds-surface-2); color: var(--ds-ink); }
+.citizenship-page .citizenship-card-actions button:not(.primary) { background: var(--ds-surface); color: var(--ds-ink); }
+.citizenship-page :is(.citizenship-test-facts > div + div,.citizenship-mode-tabs,.citizenship-language-tabs) { border-color: var(--ds-line); }
+.citizenship-page :is(.citizenship-test-facts,.citizenship-notice) { background: var(--ds-surface-2); }
