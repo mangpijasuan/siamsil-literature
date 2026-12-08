@@ -1,0 +1,7 @@
+# Siamsil Learning and Olbos LMS
+
+The first Siamsil Learning catalog presents existing Siamsil learning groups as study collections and links to the existing citizenship preview. It does not connect to Olbos LMS or create enrollments, progress records, certificates, or accounts. The existing Learning experience remains available.
+
+Olbos LMS separates its Next.js web app from a Fastify API and uses tenant-scoped Prisma clients, server-side sessions, permission checks, and audited training records. Siamsil uses a different API and currently stores personal learning progress in the browser. Olbos's course, course version, module, lesson, enrollment, and lesson-progress models are candidates for a later integration, but cannot safely be transplanted as isolated UI components.
+
+Before connecting the systems: decide the deployment and account identity architecture; map organizations, roles and permissions without trusting client-supplied tenant identifiers; define course publication and rights; design a consented migration for browser-local progress; and verify tenant isolation, authorization, privacy, backups, and accessibility. Preserve Olbos's versioned records and authorization boundaries. Olbos's roadmap lists missing SSO, course completion HTTP endpoints, file uploads and email; do not present those as available. Review dependency licenses and course-content rights before reuse. No production data or credentials are copied by this catalog.

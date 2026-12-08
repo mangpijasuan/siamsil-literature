@@ -1,0 +1,14 @@
+.courses-page { min-height: calc(100vh - 70px); padding: 24px clamp(16px, 4vw, 40px) 80px; max-width: 1000px; margin: auto; color: var(--ds-ink); }
+.courses-page h1 { font-size: clamp(28px, 4vw, 38px); margin: 16px 0 8px; }
+.courses-page h2 { font-size: 22px; margin: 24px 0 8px; }
+.courses-page p { color: var(--ds-ink-2); line-height: 1.55; }
+.courses-back { color: var(--ds-link); font-weight: 600; }
+.courses-button-link { border: 0; padding: 12px 0; background: transparent; font: inherit; cursor: pointer; }
+.courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin-top: 18px; }
+.courses-card { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 20px; min-height: 120px; background: var(--ds-surface); color: var(--ds-ink); border: 1px solid var(--ds-line); border-radius: 12px; font: inherit; text-decoration: none; cursor: pointer; }
+.courses-card span, .courses-meta { color: var(--ds-ink-2); font-size: 14px; }
+.courses-card span:last-child { color: var(--ds-link); font-weight: 600; margin-top: auto; }
+.courses-lessons { padding: 0; list-style: none; display: grid; gap: 12px; }
+.courses-lessons li { background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: 12px; padding: 16px; overflow-wrap: anywhere; }
+.courses-lessons p { margin: 8px 0; }
+.courses-page :is(a, button):focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }

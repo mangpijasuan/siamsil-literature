@@ -74,6 +74,16 @@ export default function LearningClient({ groups, error }: Props) {
         <div style={{ margin: "0 16px 12px", padding: "12px 16px", borderRadius: 12, background: "#FEE2E2", color: "#B91C1C", fontSize: 14 }}>{error}</div>
       )}
 
+      <div style={{ padding: "0 16px 12px" }}>
+        <Link href="/learning/courses" className="citizenship-learning-card">
+          <span className="citizenship-learning-copy">
+            <strong className="citizenship-learning-title">Courses and learning collections</strong>
+            <span className="citizenship-learning-desc">Explore Zomi learning and citizenship practice.</span>
+          </span>
+          <span className="citizenship-learning-action">Browse →</span>
+        </Link>
+      </div>
+
       {/* ── Category view ── */}
       {activeCategory ? (
         <>
