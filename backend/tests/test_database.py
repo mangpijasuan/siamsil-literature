@@ -125,6 +125,8 @@ class DatabaseTests(unittest.TestCase):
                 "dictionary_equivalents",
                 "dictionary_examples",
                 "dictionary_issues",
+                "si_pilot_budget",
+                "si_pilot_reservations",
             },
             set(Base.metadata.tables),
         )
