@@ -365,3 +365,7 @@ html body .bible-header-search:focus-within { outline: 2px solid #60748e; outlin
 html[data-bible-theme="dark"] body .bible-header-search:focus-within { outline-color: #c3cad3; }
 html body .bible-header-search input[type="search"]:focus-visible { outline: none !important; box-shadow: none !important; }
 html body .bible-header-search button { color: inherit; }
+
+/* Citizenship reader: neutral header follows the selected appearance. */
+html body:has(.citizenship-page) .shell-topbar { background: var(--ds-bg) !important; border-bottom: 1px solid var(--ds-line); }
+html body:has(.citizenship-page) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: var(--ds-ink) !important; }
