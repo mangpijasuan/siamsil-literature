@@ -12,6 +12,7 @@ import { modelLabel, useMtSettings } from "@/lib/mtSettings";
 import { IconSwap } from "@/components/Icons";
 import ExperimentalTranslation from "@/components/ExperimentalTranslation";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
+import { currentLiveDraft } from "@/lib/liveTranslate";
 import {
   type Direction,
   isCurrentLookup,
@@ -129,7 +130,7 @@ export default function TranslateClient({
   const currentLookup = isCurrentLookup(text, selected, query, direction);
   const showLookup = currentLookup && !pending;
   const longLookup = !!localLong && text.trim() === localLong.text && selected === localLong.direction;
-  const activeDraft = autoWhileTyping && !composing && autoDraft?.text === text.trim() && autoDraft.direction === (detect ? detectDirection(text.trim(), selected).direction : selected) ? autoDraft : null;
+  const activeDraft = currentLiveDraft(autoDraft, text, detect ? detectDirection(text.trim(), selected).direction : selected, autoWhileTyping, composing);
   const showAuto = !!activeDraft && !!mt.status?.available && !showLookup && !longLookup && !pending;
   const primary = showLookup ? initialResults[0] ?? null : null;
   const shown = languages(direction);
@@ -301,6 +302,7 @@ export default function TranslateClient({
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
             <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} /> Translate as you type</label>
+            {autoWhileTyping && <span className="tr-auto-note">Text is sent to Siamsil after you pause. Hosted models require separate opt-in.</span>}
             {mt.systems.length > 0 && (
               <label className="tr-model-pick">
                 <span className="tr-model-label">Translation model</span>
