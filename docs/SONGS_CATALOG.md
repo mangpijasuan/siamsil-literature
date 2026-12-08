@@ -69,3 +69,7 @@ The merged reader reads `SIAMSIL_SONGS_API_URL` (HTTPS only) and optional `SIAMS
 | `/songs` reader (merged #108) with a synthetic catalog | Verified locally |
 | Approved song catalog | Not built (no song approved) |
 | Catalog service in production | Not built |
+
+## Owner-requested unreviewed preview
+
+The owner requested seeing the songs before completing textual review and confirmed display permission for all songs. The optional `SIAMSIL_SONGS_PREVIEW_FILE` points to the private structured JSONL outside the checkout and outside the web root. Each preview is labelled unreviewed; it must never be represented as textually approved. The browser receives a metadata-only list and fetches one song at a time. Search covers titles, numbers and authors, not lyrics. This reduces bulk exposure but does not prevent scraping or guarantee compliance with the grant's terms; confirm those terms and apply appropriate access controls and rate limits before public deployment. Approved and unreviewed catalogs must not be mixed without reliable review status. Do not store lyrics in git, logs, public artifacts, or static assets. Leaving the preview path unset preserves the existing catalog source. Deploying requires a securely mounted file, confirmed rights terms, proxy configuration, production access and operational verification.
