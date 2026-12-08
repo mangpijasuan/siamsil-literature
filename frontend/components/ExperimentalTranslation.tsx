@@ -38,19 +38,7 @@ function shortVersion(version: string): string {
 }
 
 /** Opt-in machine translation, shown apart from Siamsil's stored translations and always labelled experimental. */
-const AUTO_KEY = "siamsil.mt.auto";
-
-function readAuto(): boolean | null {
-  try {
-    const value = window.localStorage.getItem(AUTO_KEY);
-    return value === null ? null : value === "1";
-  } catch {
-    return null;
-  }
-}
-
-export default function ExperimentalTranslation({ query, direction }: { query: string; direction: Direction }) {
-  const [autoChoice, setAutoChoice] = useState<boolean | null>(() => (typeof window === "undefined" ? null : readAuto()));
+export default function ExperimentalTranslation({ query, direction, automatic }: { query: string; direction: Direction; automatic: boolean }) {
   const autoStarted = useRef<string | null>(null);
   const { status, system, systems } = useMtSettings();
   const [canShare, setCanShare] = useState(false);
@@ -76,7 +64,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
 
   // Local models generate automatically by default. A hosted provider receives the text, so it
   // generates automatically only after the person turns that on (kept on this device only).
-  const auto = status?.available ? (autoChoice ?? !hosted) : false;
+  const auto = !!status?.available && automatic;
   useEffect(() => {
     if (!auto || !status?.available || !query.trim() || !system || autoStarted.current === key) return;
     const timer = setTimeout(() => { autoStarted.current = key; void generate(); }, 0);
@@ -86,15 +74,6 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   }, [auto, status?.available, key]);
 
   if (!status?.available) return null;
-
-  function setAuto(value: boolean) {
-    setAutoChoice(value);
-    try {
-      window.localStorage.setItem(AUTO_KEY, value ? "1" : "0");
-    } catch {
-      /* storage may be blocked */
-    }
-  }
 
   async function generate() {
     activeRequest.current?.abort();
@@ -236,10 +215,6 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
       {hosted && !auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
       <details className="tr-exp-options">
         <summary>Options</summary>
-        <label className="tr-exp-auto">
-          <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
-          <span>Generate automatically when I translate{hosted ? " (sends the text to the hosted provider)" : ""}</span>
-        </label>
         {hosted && auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
         {systems.length > 1 && <p className="tr-exp-note">Model: {system ? modelLabel(system) : "default"}. Change it in the box above the translation.</p>}
         {current?.result && (
