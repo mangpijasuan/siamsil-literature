@@ -135,7 +135,8 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
 }
 
 export default function SidebarNav({ children }: { children: ReactNode }) {
-  const pathname = usePathname();\n  const router = useRouter();
+  const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const isPublicRoute = isWebsiteRoute(pathname);
