@@ -5,7 +5,12 @@ export default function BrandWordmark({ variant = "white", label = "Siamsil Lite
   return (
     <span className={`brand-lockup literature-lockup literature-lockup-${variant}`}>
       {emblem ? <Image className={literatureLogo ? "literature-emblem literature-books-logo" : "literature-emblem"} src={literatureLogo ? "/literature-books-quill-transparent.png" : "/siamsil-s-emblem.svg"} alt="" width={literatureLogo ? 46 : 24} height={literatureLogo ? 36 : 24} priority unoptimized /> : null}
-      <span className="literature-wordmark">{label}</span>
+      {literatureLogo && label === "Siamsil Literature" ? (
+        <span className="literature-stacked-wordmark" role="img" aria-label={label}>
+          <span className="literature-siamsil-mark" aria-hidden="true" />
+          <span className="literature-stacked-subtitle" aria-hidden="true">Literature</span>
+        </span>
+      ) : <span className="literature-wordmark">{label}</span>}
     </span>
   );
 }
