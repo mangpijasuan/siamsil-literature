@@ -99,3 +99,13 @@ html body .sr-home .home-dictionary-search .sr-search button { width: 44px; min-
 .home-search-results li span { color: var(--ds-ink-2); overflow-wrap: anywhere; }
 .home-search-results small, .home-search-results p { color: var(--ds-ink-2); }
 .home-search-results p { margin: 0; padding: 12px; font-size: 14px; }
+
+/* Light appearance: a white public header with navy navigation. */
+html:not([data-app-theme="dark"]) .literature-header { background: #fff; color: #102746; border-bottom: 1px solid #d5dde9; }
+html:not([data-app-theme="dark"]) .literature-header :is(a, .public-dropdown > button, .public-mobile-toggle, .literature-lockup-white) { color: #102746; }
+html:not([data-app-theme="dark"]) .literature-header .public-mobile-toggle { border-color: #71829a; }
+html:not([data-app-theme="dark"]) .literature-header .public-dropdown-list,
+html:not([data-app-theme="dark"]) .literature-header .public-mobile-menu:not([hidden]) { background: #fff; border-color: #d5dde9; }
+html:not([data-app-theme="dark"]) .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: #eef2f8; }
+html:not([data-app-theme="dark"]) .literature-header :is(a[aria-current="page"], .public-dropdown > button[aria-expanded="true"]) { color: #1b4d8f; }
+html:not([data-app-theme="dark"]) .literature-header :is(a, button):focus-visible { outline: 3px solid #1b4d8f; outline-offset: 2px; }
