@@ -16,7 +16,7 @@ export default async function LearningPage() {
     const data = await getLearningGroups();
     groups = data.groups;
   } catch {
-    error = "Could not reach the API. Start the backend on port 8001.";
+    error = "Learning materials are temporarily unavailable. Please try again later.";
   }
 
   return <LearningClient groups={groups} error={error} />;
