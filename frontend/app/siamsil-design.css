@@ -343,3 +343,10 @@ html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .si
 html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item:hover { background: #eef2f8; color: #102746; }
 html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: #283341 !important; border-left: 3px solid #d4af37; color: #f3f4f6; }
 html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon,.side-panel-label) { color: #f3f4f6 !important; }
+
+/* Bible-specific search stays in the header at phone and desktop widths. */
+.bible-header-search { display: flex; align-items: center; gap: 2px; margin-left: auto; min-width: 0; width: min(300px, 32vw); height: 44px; padding: 0 4px 0 12px; border: 1px solid #9ba9bc; border-radius: 999px; background: var(--ds-surface); color: var(--ds-ink); }
+.bible-header-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; }
+.bible-header-search button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.bible-header-search:focus-within { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+@media (max-width: 767px) { .bible-header-search { width: clamp(110px, 36vw, 190px); padding-left: 9px; } .bible-header-search input { font-size: 16px; } .bible-header-search button { width: 34px; } }
