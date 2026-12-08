@@ -697,3 +697,12 @@ html[data-bible-theme="sepia"] .sb-root { --sb-page-bg: #f8f0de; }
   .sb-root .sb-pill-text { overflow-wrap: normal; word-break: normal; }
   .sb-root .sb-toolbar-group:last-child { flex: 0 0 auto; }
 }
+
+/* Mobile reader actions in a compact, keyboard-accessible popover. */
+.sb-mobile-more { display: none; position: relative; }
+@media (max-width: 767px) {
+  .sb-root .sb-mobile-more { display: block; flex: 0 0 auto; }
+  .sb-mobile-more-options { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: min(240px, calc(100vw - 24px)); padding: 6px; border: 1px solid var(--sb-border); border-radius: 14px; background: var(--sb-surface); color: var(--sb-text); box-shadow: 0 12px 28px #0003; }
+  .sb-mobile-more-options button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+  .sb-mobile-more-options button:hover { background: var(--sb-chip); }
+}

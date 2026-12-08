@@ -32,6 +32,22 @@ type Panel = "books" | "versions" | "settings" | "saved" | null;
 export default function BibleToolbar({ versions, version, compare, books, book, chapter, previous, next }: Props) {
   const [panel, setPanel] = useState<Panel>(null);
   const [focusMode, setFocusMode] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRoot = useRef<HTMLDivElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const outside = (event: PointerEvent) => { if (!moreRoot.current?.contains(event.target as Node)) setMoreOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") { setMoreOpen(false); moreButton.current?.focus(); } };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [moreOpen]);
+  const openFromMore = (target: "settings" | "saved") => {
+    moreButton.current?.focus();
+    setMoreOpen(false);
+    setPanel(target);
+  };
   const { prefs, update } = useReadingPreferences();
   const close = useCallback(() => setPanel(null), []);
   // Links keep the compared version, or "none" when bilingual reading was turned off.
@@ -104,9 +120,16 @@ export default function BibleToolbar({ versions, version, compare, books, book, 
             disabled={prefs.fontSize <= 14} aria-label={`Smaller text (now ${prefs.fontSize} pixels)`}>A−</button>
           <button type="button" className="sb-icon-btn sb-desktop sb-text-btn sb-text-btn-lg" onClick={() => update({ fontSize: stepFontSize(prefs.fontSize, 1) })}
             disabled={prefs.fontSize >= 24} aria-label={`Larger text (now ${prefs.fontSize} pixels)`}>A+</button>
-          <button type="button" className="sb-icon-btn" onClick={() => setPanel("settings")} aria-haspopup="dialog" aria-label="Reading settings"><SettingsIcon /></button>
+          <button type="button" className="sb-icon-btn sb-desktop" onClick={() => setPanel("settings")} aria-haspopup="dialog" aria-label="Reading settings"><SettingsIcon /></button>
           <Link href={`/bible/search?v=${encodeURIComponent(version.id)}&compare=${encodeURIComponent(compareParam)}`} className="sb-icon-btn sb-mobile-extra" aria-label="Search the Bible"><SearchIcon /></Link>
-          <button type="button" className="sb-icon-btn sb-mobile-extra" onClick={() => setPanel("saved")} aria-haspopup="dialog" aria-label="Bookmarks and notes"><BookmarkIcon /></button>
+          <button type="button" className="sb-icon-btn sb-mobile-extra sb-desktop" onClick={() => setPanel("saved")} aria-haspopup="dialog" aria-label="Bookmarks and notes"><BookmarkIcon /></button>
+          <div className="sb-mobile-more" ref={moreRoot}>
+            <button ref={moreButton} type="button" className="sb-icon-btn" aria-label="More Bible options" aria-expanded={moreOpen} aria-controls="sb-mobile-more-options" onClick={() => setMoreOpen(!moreOpen)}><span aria-hidden="true">•••</span></button>
+            {moreOpen && <div id="sb-mobile-more-options" className="sb-mobile-more-options">
+              <button type="button" onClick={() => openFromMore("settings")}><SettingsIcon /> <span>Reading Settings</span></button>
+              <button type="button" onClick={() => openFromMore("saved")}><BookmarkIcon /> <span>Bookmarks &amp; Notes</span></button>
+            </div>}
+          </div>
           <button type="button" className="sb-icon-btn sb-focus-btn" onClick={toggleFocus} aria-pressed={focusMode}
             aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}>
             <span className="sb-focus-word">{focusMode ? "Exit focus" : "Focus"}</span><span className="sb-focus-symbol" aria-hidden="true">{focusMode ? "×" : "✧"}</span>
