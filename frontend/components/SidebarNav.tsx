@@ -50,7 +50,7 @@ const NAV_GROUPS: Array<{ title: string; tabs: NavTab[] }> = [
   {
     title: "Scripture & Worship",
     tabs: [
-      { href: "/bible", Icon: IconCross, glyph: "bible", label: "Bible", short: "Bible", hint: "Laisiangtho" },
+      { href: "/bible", Icon: IconCross, glyph: "bible", label: "Bible / Laisiangtho", short: "Bible", hint: "Laisiangtho" },
       { href: "/church-manager/index.html", Icon: IconHome, glyph: "church", label: "Church Hub", short: "Church", hint: "People, giving & learning", plain: true },
       { href: "/songs", Icon: IconMusic, label: "Songs", short: "Songs", hint: "Songs & Hymns · Zomi worship song reader" },
     ],
@@ -82,7 +82,7 @@ function MenuIcon() {
 // transparent background, for the navy bars. logo-lockup-light.png is the version for light backgrounds; logo-og.png is the
 // lockup on navy for link previews. All are built by scripts/build-brand.py (design/brand/README.md).
 /** Full-screen tools are titled by name in the top bar, with no emblem. */
-const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary" };
+const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Siamsil Laisiangtho" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -235,7 +235,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
               <IconSearch size={17} />
               <input name="q" type="search" placeholder="Search the dictionary…" aria-label="Search the dictionary" className="shell-topbar-search-input" />
             </form>
-            {pathname !== "/zomitranslate" && <Link href="/zomidictionary" className="shell-topbar-search-btn" aria-label="Search the dictionary"><IconSearch size={18} /></Link>}
+            {pathname !== "/zomitranslate" && pathname !== "/bible" && <Link href="/zomidictionary" className="shell-topbar-search-btn" aria-label="Search the dictionary"><IconSearch size={18} /></Link>}
           </>}
           <div className="shell-account-actions">
             <Link href="/signin">Sign in</Link>
