@@ -13,7 +13,7 @@
 .dict-root .dict-suggestion { display: inline-flex; align-items: center; min-height: 36px; color: var(--ds-ink); border-color: var(--ds-ink-3); background: var(--ds-surface); font-weight: 500; }
 .dict-root .dict-suggestion:hover, .dict-root .dict-suggestion:focus-visible { border-color: #D4AF37; background: var(--ds-surface-2); }
 .dict-root .dict-suggestion:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
-.dict-root .dict-alpha-strip-mobile .alpha-chip { min-height: 38px; min-width: 38px; }
+.dict-root .dict-alpha-strip-mobile .alpha-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; min-width: 38px; }
 .dict-root .dict-alpha-strip-mobile .alpha-chip:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -3px; }
 .dict-root .dict-alpha-strip-mobile .dict-letter-unavailable { opacity: .7; cursor: default; }
 
