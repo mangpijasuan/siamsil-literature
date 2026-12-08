@@ -67,7 +67,7 @@ async function loadHome() {
 }
 function WordPanel({ word }: { word: DictionaryEntry | null }) {
   return <section className="sr-panel sr-daily-card" aria-labelledby="sr-word-heading">
-    <div className="sr-daily-heading"><span className="sr-daily-icon" aria-hidden="true"><IconBook size={22} /></span><div><span className="sr-eyebrow sr-eyebrow-dark" lang="ctd">Tuni ading Kammal</span><h2 id="sr-word-heading">Word of the Day</h2></div></div>
+    <div className="sr-daily-heading"><span className="sr-daily-icon" aria-hidden="true"><IconBook size={22} /></span><div><span className="sr-eyebrow sr-eyebrow-dark" lang="ctd">Tuni Ading Kammal</span><h2 id="sr-word-heading">Word of the Day</h2></div></div>
     {word ? <>
       <div className="sr-daily-body"><p className="sr-daily-label">English headword{word.part_of_speech ? ` · ${word.part_of_speech}` : ""}</p><div className="sr-word">{word.english}</div><p className="sr-word-meaning">{word.zomi || word.definition || "Definition not available"}</p></div>
       <div className="sr-daily-meta"><span className="sr-status">{word.verified ? "Verified entry" : "Unreviewed entry"}</span><dl><div><dt>Source</dt><dd>{word.source || "Not provided"}{word.source_reference ? ` · ${word.source_reference}` : ""}</dd></div></dl></div>
@@ -78,7 +78,7 @@ function WordPanel({ word }: { word: DictionaryEntry | null }) {
 
 function VersePanel({ verse }: { verse: BibleVerse | null }) {
   return <section className="sr-panel sr-daily-card" aria-labelledby="sr-verse-heading">
-    <div className="sr-daily-heading"><span className="sr-daily-icon" aria-hidden="true"><IconCross size={22} /></span><div><span className="sr-eyebrow sr-eyebrow-dark">NISIM THALAKNA</span><h2 id="sr-verse-heading">Daily Verse</h2></div></div>
+    <div className="sr-daily-heading"><span className="sr-daily-icon" aria-hidden="true"><IconCross size={22} /></span><div><span className="sr-eyebrow sr-eyebrow-dark">Nisim Thalakna</span><h2 id="sr-verse-heading">Daily Verse</h2></div></div>
     {verse ? <>
       <div className="sr-daily-body"><p className="sr-daily-label">Scripture · Zomi</p><blockquote lang="ctd" className="sr-daily-quote">{verse.zomi_iso}</blockquote></div>
       <div className="sr-daily-meta"><span className="sr-status">Scripture reference</span><dl><div><dt>Reference</dt><dd>{verse.reference}</dd></div></dl></div>
@@ -92,7 +92,7 @@ export default async function Home() {
     {SITE_URL && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd(SITE_URL) }} />}
     <section className="sr-hero" aria-labelledby="sr-title">
       <div className="sr-hero-inner">
-        <p className="sr-eyebrow">Siamsil Literature · Zomi language, free for everyone</p>
+        <p className="sr-eyebrow">Siamsil Literature · Zomi Language, Free for Everyone</p>
         <h1 id="sr-title" className="sr-title">Zomi language and literature, <em>for everyone.</em></h1>
         <p className="sr-summary">Translate everyday phrases, discover words, read Scripture, and explore stories in one place.</p>
         <div className="sr-ctas"><Link className="sr-cta" href="/zomitranslate">Start translating</Link><Link className="sr-cta sr-cta-quiet" href="/zomidictionary">Explore the dictionary</Link></div>
@@ -123,13 +123,13 @@ export default async function Home() {
       <PublishingPreview />
       {stats.length > 0 && <dl className="sr-metrics">{stats.map(stat => <div className="sr-metric" key={stat.label}><span className="sr-metric-icon"><StatIcon kind={STAT_KINDS[stat.label]} /></span><div><dd><strong>{compact(stat.value)}</strong></dd><dt><span>{stat.label}</span></dt></div></div>)}<div className="sr-metric"><span className="sr-metric-icon"><StatIcon kind="global" /></span><div><dd><strong>Global</strong></dd><dt><span>For the Zomi community worldwide</span></dt></div></div></dl>}
       <section className="sr-reference-resources" aria-labelledby="sr-resources-heading">
-        <div className="sr-reference-section-heading"><div><p className="sr-reference-kicker">REFERENCE COLLECTION</p><h2 id="sr-resources-heading">Featured Resources</h2></div><Link href="/resources">Explore sources <IconArrow size={16} /></Link></div>
+        <div className="sr-reference-section-heading"><div><p className="sr-reference-kicker">Reference Collection</p><h2 id="sr-resources-heading">Featured Resources</h2></div><Link href="/resources">Explore sources <IconArrow size={16} /></Link></div>
         <ul className="sr-resource-rail">{RESOURCES.map(({href,title,note,Icon}) => <li key={href}><Link href={href}><span className="sr-rail-icon" aria-hidden="true"><Icon size={22} /></span><span className="sr-rail-copy"><strong>{title}</strong><small>{note}</small></span><IconArrow className="sr-rail-arrow" size={16} /></Link></li>)}</ul>
       </section>
       <LiteraturePlans />
       <div className="sr-about">
         <section className="sr-panel sr-free" aria-labelledby="sr-free-heading">
-          <span className="sr-eyebrow sr-eyebrow-dark">FREE TO USE</span>
+          <span className="sr-eyebrow sr-eyebrow-dark">Free to Use</span>
           <h2 id="sr-free-heading">Zomi belongs to everyone</h2>
           <p className="sr-about-lede">The public language tools listed below are free to explore without creating an account.</p>
           <ul className="sr-free-list">{FREE_TOOLS.map(item => <li key={item}>{item}</li>)}</ul>
@@ -137,7 +137,7 @@ export default async function Home() {
           <Link className="sr-cta sr-cta-dark" href="/workspace">Open my workspace</Link>
         </section>
         <section className="sr-panel" aria-labelledby="sr-data-heading">
-          <div className="sr-panel-head"><div><span className="sr-eyebrow sr-eyebrow-dark">TRUST</span><h2 id="sr-data-heading">How Siamsil treats language data</h2></div><Link href="/resources">Our sources →</Link></div>
+          <div className="sr-panel-head"><div><span className="sr-eyebrow sr-eyebrow-dark">Trust</span><h2 id="sr-data-heading">How Siamsil treats language data</h2></div><Link href="/resources">Our sources →</Link></div>
           <ul className="sr-trust-cards">{DATA_PRINCIPLES.map(({ title, text }, index) => <li key={title}><span className="sr-trust-index" aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{text}</p></li>)}</ul>
           <Link className="sr-more" href="/about">About Siamsil →</Link>
         </section>
