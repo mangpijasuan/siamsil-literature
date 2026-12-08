@@ -18,6 +18,10 @@ One row per source Siamsil holds or plans to use. Nothing here is legal advice; 
 
 Rights are decided per source, per use and per verified subset: see [RIGHTS_POLICY.md](RIGHTS_POLICY.md) (display, retrieval, local embeddings, external LLM, commercial inference, training, redistribution). The columns below are the legacy four; uses are checked separately: **display** (show in the app), **train** (model training), **redistribute** (publish datasets or weights), **commercial** (paid API or product).
 
+## 2026-12-08 owner report for previously restricted sources
+
+O01 confirmed permission for all sources and listed uses. The report is recorded in the private siamsil-data repository (PR #28). The machine-readable entries for worship songs, Haokip–Lind 2011, Bible Society versions TDB, TB77, FCL, HCL06 and BJB, TongDot, and the Zomi Bethel Church capture now carry this report alongside their earlier decisions. The report does not itself assert that grantor identity, written terms, attribution or personal-data consent were independently examined; effective statuses remain as recorded below until source-specific reconciliation. Linguistic review is separate from rights.
+
 ## Register
 
 | Source | Content | Display | Train | Redistribute | Commercial | Status |

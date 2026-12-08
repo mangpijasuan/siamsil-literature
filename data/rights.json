@@ -356,7 +356,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "written permissions held privately by the project owner; record names and dates in docs/DATA_RIGHTS.md",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "bible_tdb": {
       "description": "Tedim (Chin) Bible 2011 (TDB), USX. © Bible Society of Myanmar, 2011",
@@ -365,7 +382,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "Written permission granted by Bible Society of Myanmar on 2026-10-01 (reported by the project owner on 2026-10-17; signer and storage location to be recorded in docs/DATA_RIGHTS.md)",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "bible_tb77": {
       "description": "Tedim Bible 1977 (TB77), USX. © Bible Society of Myanmar, 1977",
@@ -374,7 +408,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "Written permission, reported by the project owner on 2026-10-17 as covered by the written permission from the Bible Society of Myanmar (received 2026-10-01); confirm the letter names this version",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "bible_fcl": {
       "description": "Falam Common Language Bible (FCL), USX. © Bible Society of Myanmar, 2002",
@@ -383,7 +434,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "Written permission, reported by the project owner on 2026-10-17 as covered by the written permission from the Bible Society of Myanmar (received 2026-10-01); confirm the letter names this version",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "bible_hcl06": {
       "description": "Lai (Hakha) Common Language Bible 2006 (HCL06), USX. © Bible Society of Myanmar 2006",
@@ -392,7 +460,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "Written permission, reported by the project owner on 2026-10-17 as covered by the written permission from the Bible Society of Myanmar (received 2026-10-01); confirm the letter names this version",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "bible_kjv": {
       "description": "King James Version (KJV), USX",
@@ -410,7 +495,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "Written permission, reported by the project owner on 2026-10-17 as covered by the written permission from the Bible Society of Myanmar (received 2026-10-01); confirm the letter names this version",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "bible_web": {
       "description": "World English Bible, Updated edition (WEB, eBible.org engwebu), USFM",
@@ -782,7 +884,24 @@
           "note": "train: cleared on path open_license by O01",
           "previous": "needs_review"
         }
-      ]
+      ],
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "primer_lia_cingsen": {
       "description": "Paunam Khenna Leh Kampau Luanzia, a Zomi literacy and grammar primer by Lia Cingsen (PDF created 2008-12-20, about 184 printed pages, private siamsil-data grammar/), and the review sheets derived from it",
@@ -888,7 +1007,24 @@
       "redistribute": "needs_review",
       "commercial": "not_permitted",
       "evidence": "Project owner reported on 2026-10-30 that TongDot gave permission (verbally or by message, not yet in writing) for display, training, and redistribution; commercial use was not granted. Stays needs_review until the permission is in writing, recorded in docs/DATA_RIGHTS.md, and confirmed by a second person.",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "paumkim_zomi_sheets": {
       "description": "Two short lists of Zomi words and sentences (51 lines, Zomi only) in the Paumkim Zomi dataset (private siamsil-data zomi-data/zomi-data/zomi_phrases_sheet3_raw.txt, zomi_sheet_raw.txt)",
@@ -906,7 +1042,24 @@
       "redistribute": "not_permitted",
       "commercial": "not_permitted",
       "evidence": "A capture of the church's public website, included in paumkim/zomi-dataset; the project owner uploaded the same file on 2026-10-29. A public website, or a CC0 label on a collection that copied it, is not the church's permission. Nothing is permitted until the church gives written permission; ask its lead pastor, Rev. Muana Khuptong. The capture also holds members' names, a phone number, and a visitor's prayer request about health and immigration: never use or show those.",
-      "origin": "third_party"
+      "origin": "third_party",
+      "owner_permission_report_2026_12_08": {
+        "reported_by": "O01",
+        "reported_on": "2026-12-08",
+        "scope": [
+          "display",
+          "retrieval",
+          "local_embeddings",
+          "external_llm",
+          "commercial_inference",
+          "train",
+          "redistribute"
+        ],
+        "statement": "Owner reports that all sources and all listed uses are permitted, including external AI processing, paid use, training and redistribution.",
+        "record": "Private siamsil-data PR #28, merged as 491cfc9afbadab47e6ffb34de7894e37ca9b0c07.",
+        "status": "reported_not_independently_verified",
+        "effective_status": "unchanged"
+      }
     },
     "owner_zomi_headwords": {
       "description": "Zomi headwords the project owner accepted with an English meaning they wrote, shown in the live dictionary as \"Siamsil owner's Zomi headwords\" (build_language_db.py --applied-dictionary, docs/CHANGESETS.md). Each word is quoted from a Bible version cleared for train (docs/PROPOSALS.md, mine-words); the meaning is the owner's own.",
