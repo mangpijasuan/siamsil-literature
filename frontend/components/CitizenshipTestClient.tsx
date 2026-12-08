@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { isCorrectChoice } from "@/lib/citizenship-practice";
 
 type Question = {
   question: string;
   answers: string[];
   choices: string[];
+  practiceAnswers?: string[];
   category: string;
   zomi: { question: string; answers: string[] };
   burmese: { question: string; answers: string[] };
@@ -80,7 +82,8 @@ const QUESTIONS: Question[] = [
   {
     question: "What are two rights in the Declaration of Independence?",
     answers: ["Life", "Liberty", "Pursuit of happiness"],
-    choices: ["Life", "Speech", "Vote", "Education"],
+    choices: ["Life and liberty", "Life and education", "Speech and voting", "Education and voting"],
+    practiceAnswers: ["Life and liberty"],
     category: "Rights and Responsibilities",
     zomi: { question: "Suahtakna Thutangkopi in hong phal hamphatna thunihte bang a hia?", answers: ["Nuntak khuasakna", "Kiphalna", "Nopsak banga zontheihna"] },
     burmese: { question: "လွတ်လပ်ရေးကြေညာစာတမ်းတွင်ပါသော အခွင့်အရေးနှစ်ခုသည် ဘာလဲ?", answers: ["အသက်ရှင်ရပ်တည်ခွင့်", "လွတ်လပ်ခွင့်", "ပျော်ရွှင်မှုရှာဖွေပိုင်ခွင့်"] },
@@ -107,7 +110,7 @@ export default function CitizenshipTestClient() {
   const question = QUESTIONS[current];
   const displayedQuestion = language === "english" ? question.question : question[language].question;
   const displayedAnswers = language === "english" ? question.answers : question[language].answers;
-  const correct = selected ? question.answers.some((answer) => answer.toLowerCase() === selected.toLowerCase()) : false;
+  const correct = selected ? isCorrectChoice(selected, question.answers, question.practiceAnswers) : false;
 
   function restart(nextMode = mode) {
     setMode(nextMode);
@@ -131,7 +134,7 @@ export default function CitizenshipTestClient() {
   function chooseAnswer(choice: string) {
     if (selected) return;
     setSelected(choice);
-    if (question.answers.some((answer) => answer.toLowerCase() === choice.toLowerCase())) {
+    if (isCorrectChoice(choice, question.answers, question.practiceAnswers)) {
       setScore((value) => value + 1);
     }
   }
@@ -159,28 +162,35 @@ export default function CitizenshipTestClient() {
           <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener noreferrer">Check USCIS updates ↗</a>
         </div>
 
-        <div className="citizenship-mode-tabs" role="tablist" aria-label="Citizenship learning mode">
-          <button type="button" className={mode === "study" ? "active" : ""} onClick={() => restart("study")}>Study cards</button>
-          <button type="button" className={mode === "practice" ? "active" : ""} onClick={() => restart("practice")}>Practice test</button>
+        <div className="citizenship-mode-tabs" role="group" aria-label="Citizenship learning mode">
+          <button type="button" className={mode === "study" ? "active" : ""} aria-pressed={mode === "study"} onClick={() => restart("study")}>Study cards</button>
+          <button type="button" className={mode === "practice" ? "active" : ""} aria-pressed={mode === "practice"} onClick={() => restart("practice")}>Practice test</button>
         </div>
 
         <div className="citizenship-language-tabs" role="group" aria-label="Study language">
           <span>Study language</span>
           <div>
-            <button type="button" className={language === "english" ? "active" : ""} onClick={() => setLanguage("english")}>English</button>
-            <button type="button" className={language === "zomi" ? "active" : ""} onClick={() => setLanguage("zomi")}>Zomi</button>
-            <button type="button" className={language === "burmese" ? "active" : ""} onClick={() => setLanguage("burmese")}>မြန်မာ</button>
+            <button type="button" className={language === "english" ? "active" : ""} aria-pressed={language === "english"} onClick={() => setLanguage("english")}>English</button>
+            <button type="button" className={language === "zomi" ? "active" : ""} aria-pressed={language === "zomi"} onClick={() => setLanguage("zomi")}>Zomi</button>
+            <button type="button" className={language === "burmese" ? "active" : ""} aria-pressed={language === "burmese"} onClick={() => setLanguage("burmese")}>မြန်မာ</button>
           </div>
           {mode === "practice" && language !== "english" && <p>Questions and answer review use {language === "zomi" ? "Zomi" : "Burmese"}; practice choices remain in English for oral-test preparation.</p>}
         </div>
 
         {finished ? (
           <section className="citizenship-result">
-            <span className="citizenship-result-icon">{score >= 6 ? "🎉" : "📚"}</span>
-            <span className="gold-label">Practice complete</span>
-            <h2 className="font-playfair">{score} out of {QUESTIONS.length} correct</h2>
-            <p>{score >= 6 ? "Good work. Keep reviewing until every answer feels natural when spoken aloud." : "Keep studying, then try again."} This preview score is not an official pass result; the real civics test is oral.</p>
-            <button type="button" onClick={() => restart("practice")}>Try again</button>
+            <span className="citizenship-result-icon" aria-hidden="true">{mode === "study" || score >= 6 ? "🎉" : "📚"}</span>
+            {mode === "study" ? <>
+              <span className="gold-label">Study complete</span>
+              <h2 className="font-playfair">You reviewed all {QUESTIONS.length} cards</h2>
+              <p>Keep practicing your answers aloud, or try the practice questions.</p>
+              <button type="button" onClick={() => restart("practice")}>Start practice</button>
+            </> : <>
+              <span className="gold-label">Practice complete</span>
+              <h2 className="font-playfair">{score} out of {QUESTIONS.length} correct</h2>
+              <p>{score >= 6 ? "Good work. Keep reviewing until every answer feels natural when spoken aloud." : "Keep studying, then try again."} This preview score is not an official pass result; the real civics test is oral.</p>
+              <button type="button" onClick={() => restart("practice")}>Try again</button>
+            </>}
           </section>
         ) : (
           <section className="citizenship-card">
@@ -202,18 +212,18 @@ export default function CitizenshipTestClient() {
                     <span className="gold-label">Accepted answers include</span>
                     <ul>{displayedAnswers.map((answer) => <li key={answer}>{answer}</li>)}</ul>
                     {language !== "english" && <p className="citizenship-answer-english">English: {question.answers.join(" / ")}</p>}
-                    <p>Practice saying one accepted answer aloud.</p>
+                    <p>Practice saying the requested number of accepted answers aloud.</p>
                   </div>
                 )}
               </>
             ) : (
               <div className="citizenship-choices">
                 {question.choices.map((choice) => {
-                  const isCorrectChoice = question.answers.some((answer) => answer.toLowerCase() === choice.toLowerCase());
-                  const state = selected ? (isCorrectChoice ? "correct" : selected === choice ? "incorrect" : "") : "";
+                  const choiceIsCorrect = isCorrectChoice(choice, question.answers, question.practiceAnswers);
+                  const state = selected ? (choiceIsCorrect ? "correct" : selected === choice ? "incorrect" : "") : "";
                   return <button key={choice} type="button" className={state} onClick={() => chooseAnswer(choice)}>{choice}</button>;
                 })}
-                {selected && <p className={correct ? "feedback-correct" : "feedback-incorrect"}>{correct ? "Correct" : `Review: ${displayedAnswers[0]}`}</p>}
+                {selected && <p className={correct ? "feedback-correct" : "feedback-incorrect"}>{correct ? "Correct" : `Review: ${question.practiceAnswers ? question.practiceAnswers[0] : displayedAnswers[0]}`}</p>}
               </div>
             )}
 
