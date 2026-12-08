@@ -82,7 +82,7 @@ function MenuIcon() {
 // transparent background, for the navy bars. logo-lockup-light.png is the version for light backgrounds; logo-og.png is the
 // lockup on navy for link previews. All are built by scripts/build-brand.py (design/brand/README.md).
 /** Full-screen tools are titled by name in the top bar, with no emblem. */
-const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Laisiangtho", "/bible/search": "Laisiangtho", "/workspace": "My Workspace", "/learning/citizenship": "Citizenship", "/learning": "Learning", "/learning/courses": "Learning" };
+const TOOL_TITLES: Record<string, string> = { "/zomitranslate": "Siamsil Translate", "/zomidictionary": "Siamsil Dictionary", "/bible": "Laisiangtho", "/bible/search": "Laisiangtho", "/workspace": "My Workspace", "/learning/citizenship": "Citizenship", "/learning": "Learning", "/learning/courses": "Learning", "/chat": "Siamsil Intelligence" };
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);

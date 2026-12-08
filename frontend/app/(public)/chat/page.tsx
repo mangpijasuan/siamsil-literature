@@ -92,19 +92,19 @@ export default function ChatPage() {
     <aside id="si-history-panel" className={`si-history${historyOpen ? " si-history-open" : ""}`} aria-label="Chat history">
       <div className="si-history-brand"><SiMark small /><div><strong>SI</strong><small>Siamsil Intelligence</small></div></div>
       <button className="si-new-chat" type="button" onClick={newChat} disabled={pending}><span aria-hidden="true">＋</span> New chat</button>
-      <p className="si-history-label">THIS SESSION</p>
+      <p className="si-history-label">This session</p>
       <div className="si-history-list">{conversations.map(chat => <button type="button" key={chat.id} className="si-history-item" aria-current={chat.id === activeId ? "true" : undefined} disabled={pending} onClick={() => openChat(chat.id)} title={chat.title}><IconChat size={16} /><span>{chat.title}</span></button>)}</div>
       <p className="si-history-note">Chats are kept only while this page is open. Account history is not available yet.</p>
       <Link className="si-about-link" href="/resources">Sources & provenance <IconArrow size={14} /></Link>
     </aside>
     <section className="si-main" aria-label="SI conversation">
       <header className="si-toolbar">
-        <div className="si-toolbar-title"><SiMark small /><div><h1>SI</h1><span>Language intelligence</span></div></div>
+        <div className="si-toolbar-title"><SiMark small /><div><h1>Chat</h1><span>Siamsil Intelligence</span></div></div>
         <div className="si-toolbar-actions"><span className="si-mode"><span aria-hidden="true" /> Retrieval</span><button id="si-history-toggle" type="button" className="si-mobile-history" aria-expanded={historyOpen} aria-controls="si-history-panel" onClick={() => setHistoryOpen(open => !open)}>History</button><button type="button" className="si-mobile-new" onClick={newChat} disabled={pending}>＋ New</button></div>
       </header>
       <div className={`si-transcript${messages.length === 0 ? " si-transcript-empty" : ""}`}>
         <div className="si-chat-column">
-          {messages.length === 0 && <div className="si-welcome"><SiMark /><p className="si-kicker">SIAMSIL INTELLIGENCE</p><h2>What can I help you explore?</h2><p>Explore Zomi words, translations and scripture with answers grounded in Siamsil&apos;s available sources.</p><div className="si-starters">{PROMPTS.map(({ title, prompt, Icon }) => <button type="button" key={prompt} onClick={() => { setInput(prompt); composer.current?.focus(); }}><span className="si-starter-icon"><Icon size={21} /></span><strong>{title}</strong><span>{prompt}</span><IconArrow className="si-starter-arrow" size={16} /></button>)}</div></div>}
+          {messages.length === 0 && <div className="si-welcome"><SiMark /><p className="si-kicker">Siamsil Intelligence</p><h2>What can I help you explore?</h2><p>Explore Zomi words, translations and scripture with answers grounded in Siamsil&apos;s available sources.</p><div className="si-starters">{PROMPTS.map(({ title, prompt, Icon }) => <button type="button" key={prompt} onClick={() => { setInput(prompt); composer.current?.focus(); }}><span className="si-starter-icon"><Icon size={21} /></span><strong>{title}</strong><span>{prompt}</span><IconArrow className="si-starter-arrow" size={16} /></button>)}</div></div>}
           <div className="si-messages" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions text">
             {messages.map(message => message.role === "user" ? <article key={message.id} className="si-user-message"><span className="si-message-label">You</span><p>{message.text}</p></article> : <article key={message.id} className="si-assistant-message"><SiMark small /><div className="si-answer"><div className="si-answer-head"><strong>SI</strong><span className="si-response-badge">Retrieval · {message.response.confidence}</span></div><p className="si-answer-text">{message.text}</p>
               {message.response.sources.length > 0 && <div className="si-sources"><h3>Sources <span>({message.response.sources.length})</span></h3><ul>{message.response.sources.map((source, index) => <li key={index}><span className="si-source-index">{index + 1}</span><div className="si-source-body"><p className="si-source-label">{sourceLabel(source)}</p>{source.zomi && <p lang="ctd" className="si-source-zomi">{source.zomi}</p>}{source.english && <p lang="en" className="si-source-english">{source.english}</p>}</div></li>)}</ul></div>}
@@ -121,11 +121,11 @@ export default function ChatPage() {
       <div className="si-composer-area"><div className="si-chat-column">
         <form className="si-composer" onSubmit={submit}>
           <label htmlFor="si-prompt" className="sr-only">Ask SI</label>
-          <textarea id="si-prompt" ref={composer} value={input} onChange={event => setInput(event.target.value)} placeholder="Ask SI about a word, translation or verse…" aria-describedby="si-composer-disclaimer" rows={2} maxLength={SI_PROMPT_LIMIT} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(input); } }} />
+          <textarea id="si-prompt" ref={composer} value={input} onChange={event => setInput(event.target.value)} placeholder="Ask about a word, translation or verse…" aria-describedby="si-composer-disclaimer" rows={2} maxLength={SI_PROMPT_LIMIT} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(input); } }} />
           <SpellingSuggestions value={input} onChange={setInput} enabled={!pending} />
-          <div className="si-composer-controls"><span className="si-composer-hint">English & Zomi · Source lookup</span><span className="si-count">{input.length}/{SI_PROMPT_LIMIT}</span><button type="submit" className="si-send" disabled={!cleanPrompt(input) || pending} aria-label="Send question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
+          <div className="si-composer-controls"><span className="si-composer-hint">English & Zomi</span><span className="si-count">{input.length}/{SI_PROMPT_LIMIT}</span><button type="submit" className="si-send" disabled={!cleanPrompt(input) || pending} aria-label="Send question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
         </form>
-        <p id="si-composer-disclaimer" className="si-composer-disclaimer">SI retrieves stored sources rather than generating new Zomi. Each prompt is a separate lookup. Enter to send · Shift+Enter for a new line.</p>
+        <p id="si-composer-disclaimer" className="si-composer-disclaimer">SI searches available sources. Each question is a separate lookup.</p>
       </div></div>
     </section>
   </div>;
