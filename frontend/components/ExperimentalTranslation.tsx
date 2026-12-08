@@ -66,6 +66,8 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   const loading = pendingKey === key;
   const hosted = status?.system === "OpenAI";
 
+  useEffect(() => () => { nextRequest.current += 1; }, [key]);
+
   useEffect(() => {
     const frame = requestAnimationFrame(() => setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function"));
     return () => cancelAnimationFrame(frame);
@@ -76,8 +78,7 @@ export default function ExperimentalTranslation({ query, direction }: { query: s
   const auto = status?.available ? (autoChoice ?? !hosted) : false;
   useEffect(() => {
     if (!auto || !status?.available || !query.trim() || !system || autoStarted.current === key) return;
-    autoStarted.current = key;
-    const timer = setTimeout(() => void generate(), 0);
+    const timer = setTimeout(() => { autoStarted.current = key; void generate(); }, 0);
     return () => clearTimeout(timer);
     // generate reads the latest props through key; only the request key should retrigger it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
