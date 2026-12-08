@@ -27,4 +27,11 @@ def upgrade():
 
 
 def downgrade():
-    raise RuntimeError("Pilot budget records must not be dropped or reset by downgrade")
+    connection = op.get_bind()
+    connection.execute(sa.text("LOCK TABLE si_pilot_budget, si_pilot_reservations IN ACCESS EXCLUSIVE MODE"))
+    reservation_count = connection.execute(sa.text("SELECT COUNT(*) FROM si_pilot_reservations")).scalar_one()
+    committed = connection.execute(sa.text("SELECT committed FROM si_pilot_budget WHERE id = 1")).scalar_one_or_none()
+    if reservation_count != 0 or committed != 0:
+        raise RuntimeError("Pilot budget records must not be dropped or reset by downgrade")
+    op.drop_table("si_pilot_reservations")
+    op.drop_table("si_pilot_budget")
