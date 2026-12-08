@@ -31,6 +31,12 @@ import {
 } from "@/lib/translate";
 
 const MAX_LENGTH = 500;
+const AUTO_KEY = "siamsil.mt.auto";
+const HOSTED_AUTO_KEY = "siamsil.mt.auto.hosted";
+function readAutoChoice(key: string): boolean | null {
+  try { const value = window.localStorage.getItem(key); return value === null ? null : value === "1"; }
+  catch { return null; }
+}
 // "Detect language" stays as the reader left it while they move around the site (each lookup is a new page render).
 let rememberedDetect = true;
 const VISIBLE_ALTERNATES = 5;
@@ -97,7 +103,15 @@ export default function TranslateClient({
   const mt = useMtSettings();
   const saved = useSavedTranslations();
   const [pending, startTransition] = useTransition();
-  const [autoWhileTyping, setAutoWhileTyping] = useState(true);
+  const [autoChoice, setAutoChoice] = useState<boolean | null>(() => typeof window === "undefined" ? null : readAutoChoice(AUTO_KEY));
+  const [hostedChoice, setHostedChoice] = useState<boolean | null>(() => typeof window === "undefined" ? null : readAutoChoice(HOSTED_AUTO_KEY));
+  const hosted = mt.status?.system === "OpenAI";
+  const autoWhileTyping = hosted ? hostedChoice === true : autoChoice ?? true;
+  const automaticAvailable = autoWhileTyping && !!mt.status?.available && !!mt.system;
+  function setAutoWhileTyping(value: boolean) {
+    if (hosted) setHostedChoice(value); else setAutoChoice(value);
+    try { window.localStorage.setItem(hosted ? HOSTED_AUTO_KEY : AUTO_KEY, value ? "1" : "0"); } catch { /* setting lasts for this visit */ }
+  }
   const [composing, setComposing] = useState(false);
   const [autoDraft, setAutoDraft] = useState<{ text: string; direction: Direction } | null>(null);
   const recent = useRecentSearches("translate");
@@ -114,12 +128,12 @@ export default function TranslateClient({
   const completions = usefulCompletions(useWordCompletions(typedPrefix, completeZomi), typedPrefix ?? "");
 
   useEffect(() => {
-    if (!autoWhileTyping || composing || pending || !text.trim() || text.length > MAX_LENGTH) return;
+    if (!automaticAvailable || composing || pending || !text.trim() || text.length > MAX_LENGTH) return;
     const value = text.trim();
     const nextDirection = detect ? detectDirection(value, selected).direction : selected;
     const timer = window.setTimeout(() => setAutoDraft({ text: value, direction: nextDirection }), 800);
     return () => window.clearTimeout(timer);
-  }, [autoWhileTyping, composing, pending, text, selected, detect]);
+  }, [automaticAvailable, composing, pending, text, selected, detect]);
 
   useEffect(() => {
     if (query) pushHistory("translate", query);
@@ -130,7 +144,7 @@ export default function TranslateClient({
   const currentLookup = isCurrentLookup(text, selected, query, direction);
   const showLookup = currentLookup && !pending;
   const longLookup = !!localLong && text.trim() === localLong.text && selected === localLong.direction;
-  const activeDraft = currentLiveDraft(autoDraft, text, detect ? detectDirection(text.trim(), selected).direction : selected, autoWhileTyping, composing);
+  const activeDraft = currentLiveDraft(autoDraft, text, detect ? detectDirection(text.trim(), selected).direction : selected, automaticAvailable, composing);
   const showAuto = !!activeDraft && !!mt.status?.available && !showLookup && !longLookup && !pending;
   const primary = showLookup ? initialResults[0] ?? null : null;
   const shown = languages(direction);
@@ -301,8 +315,8 @@ export default function TranslateClient({
           )}
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
-            <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} /> Translate as you type</label>
-            {autoWhileTyping && <span className="tr-auto-note">Text is sent to Siamsil after you pause. Hosted models require separate opt-in.</span>}
+            <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} aria-describedby="tr-auto-notice" /> Translate as you type</label>
+            <span className="tr-auto-note" id="tr-auto-notice">{hosted ? "When enabled, text is sent to Siamsil and the hosted provider after you pause." : "When enabled, text is sent to Siamsil after you pause."}</span>
             {mt.systems.length > 0 && (
               <label className="tr-model-pick">
                 <span className="tr-model-label">Translation model</span>
@@ -318,9 +332,9 @@ export default function TranslateClient({
                 <IconClose /> <span>Clear</span>
               </button>
             )}
-            <button type="submit" className="tr-submit" disabled={!text.trim() || text.length > MAX_LENGTH || pending}>
+            {!automaticAvailable && <button type="submit" className="tr-submit" disabled={!text.trim() || text.length > MAX_LENGTH || pending}>
               {pending ? "Looking up…" : "Translate"}
-            </button>
+            </button>}
           </div>
           {text.length > MAX_LENGTH && <p className="tr-workbench-warning" role="status">Shorten the text to {MAX_LENGTH} characters before looking it up.</p>}
           </section>
@@ -336,9 +350,9 @@ export default function TranslateClient({
                 <div className="tr-output-actions"><button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name}`} title={copied ? "Copied" : "Copy"} onClick={() => copy(primarySides.target)}><IconCopy /></button></div>
               </> : showLookup && !mtUnavailable ? null :
               showLookup ? <p className="tr-output-placeholder">No stored translation for this text. Try a single word, check the spelling, or look in the dictionary.</p> :
-              showAuto ? null : <p className="tr-output-placeholder">{text.trim() ? (autoWhileTyping && !mtUnavailable ? "Waiting for typing to stop…" : "Select Translate to look up this text.") : "Your translation will appear here."}</p>}
-            {showAuto && activeDraft && <ExperimentalTranslation key={`${activeDraft.direction}:${activeDraft.text}`} query={activeDraft.text} direction={activeDraft.direction} />}
-            {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} />}
+              showAuto ? null : <p className="tr-output-placeholder">{text.trim() ? (automaticAvailable ? "Waiting for typing to stop…" : "Select Translate to look up this text.") : "Your translation will appear here."}</p>}
+            {showAuto && activeDraft && <ExperimentalTranslation key={`${activeDraft.direction}:${activeDraft.text}`} query={activeDraft.text} direction={activeDraft.direction} automatic={automaticAvailable} />}
+            {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} automatic={automaticAvailable} />}
           </section>
         </div>
         </form>
