@@ -2,11 +2,15 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { askSiamsil, type AskResponse } from "@/lib/api";
+import { askSiamsil, suggestZomiWords, type AskResponse } from "@/lib/api";
 import { IconArrow, IconBook, IconChat, IconCross, IconTranslate } from "@/components/Icons";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
 import { cleanPrompt, conversationTitle, SI_PROMPT_LIMIT, sourceLabel } from "@/lib/si-chat";
+import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
+import { useWordCompletions } from "@/lib/useWordCompletions";
 import "./si-chat.css";
+
+const completeZomi = (prefix: string) => suggestZomiWords(prefix).then(data => data.words.map(item => item.word));
 
 type Message = { id: number; role: "user"; text: string } | { id: number; role: "assistant"; text: string; response: AskResponse };
 type Conversation = { id: number; title: string; messages: Message[]; error: boolean };
@@ -29,6 +33,9 @@ export default function ChatPage() {
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [zomiCompletion, setZomiCompletion] = useState(false);
+  const [caretAtEnd, setCaretAtEnd] = useState(true);
+  const [composing, setComposing] = useState(false);
   const sequence = useRef(1);
   const inFlight = useRef(false);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -36,6 +43,8 @@ export default function ChatPage() {
   const current = conversations.find(chat => chat.id === activeId)!;
   const messages = current.messages;
   const last = messages.at(-1);
+  const prefix = zomiCompletion && caretAtEnd && !pending && !composing ? completionPrefix(input) : null;
+  const completions = usefulCompletions(useWordCompletions(prefix, completeZomi), prefix ?? "");
 
   useEffect(() => {
     if (messages.length) bottom.current?.scrollIntoView({ block: "end" });
@@ -121,7 +130,10 @@ export default function ChatPage() {
       <div className="si-composer-area"><div className="si-chat-column">
         <form className="si-composer" onSubmit={submit}>
           <label htmlFor="si-prompt" className="sr-only">Ask SI</label>
-          <textarea id="si-prompt" ref={composer} value={input} onChange={event => setInput(event.target.value)} placeholder="Ask about a word, translation or verse…" aria-describedby="si-composer-disclaimer" rows={2} maxLength={SI_PROMPT_LIMIT} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(input); } }} />
+          <textarea id="si-prompt" ref={composer} value={input} onChange={event => { setInput(event.target.value); setCaretAtEnd(event.target.selectionStart === event.target.value.length && event.target.selectionEnd === event.target.value.length); }} onSelect={event => setCaretAtEnd(event.currentTarget.selectionStart === event.currentTarget.value.length && event.currentTarget.selectionEnd === event.currentTarget.value.length)} onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)} placeholder="Ask about a word, translation or verse…" aria-describedby="si-composer-disclaimer" rows={2} maxLength={SI_PROMPT_LIMIT} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(input); } }} />
+          <label className="si-completion-toggle"><input type="checkbox" checked={zomiCompletion} onChange={event => setZomiCompletion(event.target.checked)} /> Zomi word suggestions</label>
+          {zomiCompletion && <p className="si-completion-note">Word prefixes are sent to Siamsil to find suggestions.</p>}
+          {completions.length > 0 && <div className="si-completions" role="group" aria-label="Zomi word suggestions">{completions.map(word => <button key={word} type="button" lang="ctd" onClick={() => { const field = composer.current; if (!field || field.selectionStart !== input.length || field.selectionEnd !== input.length) return; const next = completeTrailingWord(input, word); if (next.length > SI_PROMPT_LIMIT) return; setInput(next); field.focus(); requestAnimationFrame(() => field.setSelectionRange(next.length, next.length)); }}>{word}</button>)}</div>}
           <SpellingSuggestions value={input} onChange={setInput} enabled={!pending} />
           <div className="si-composer-controls"><span className="si-composer-hint">English & Zomi</span><span className="si-count">{input.length}/{SI_PROMPT_LIMIT}</span><button type="submit" className="si-send" disabled={!cleanPrompt(input) || pending} aria-label="Send question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
         </form>
