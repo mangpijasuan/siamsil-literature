@@ -6,27 +6,27 @@ html:not(:has(.studio-root)) {
   --ds-bg: #ffffff; --ds-surface: #ffffff; --ds-surface-2: #f5f5f5;
   --ds-ink: #0a0a0a; --ds-ink-2: #404040; --ds-ink-3: #595959;
   --ds-line: #dedede; --ds-line-strong: #0a0a0a;
-  --ds-link: #0a0a0a; --ds-focus: #0a0a0a; --ds-gold: #0a0a0a; --ds-gold-soft: #404040; --ds-gold-ink: #0a0a0a;
-  --ds-midnight: #0a0a0a; --ds-french: #0a0a0a; --ds-french-2: #404040; --ds-red: #0a0a0a;
+  --ds-link: #0a0a0a; --ds-focus: #0a0a0a; --ds-gold: #d4af37; --ds-gold-soft: #f4ce65; --ds-gold-ink: #7a5600;
+  --ds-midnight: #0a0a0a; --ds-french: #183153; --ds-french-2: #404040; --ds-red: #dc2626; --ds-red-text: #b91c1c;
   --ds-badge-bg: #f5f5f5; --ds-badge-ink: #0a0a0a;
   --st-gold-0: #0a0a0a; --st-gold-1: #0a0a0a; --st-gold-2: #0a0a0a;
   --st-navy-0: #0a0a0a; --st-navy-1: #0a0a0a; --st-navy-2: #404040; --st-blue: #404040; --st-accent: #404040;
   --st-line: var(--ds-line);
   --sl-display: var(--font-playfair), Georgia, "Times New Roman", serif;
   --sl-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --active-ink: #ffffff; /* text on the (ink-coloured) active item and primary button */
+  --active-ink: #111214; /* dark text on gold */
   color-scheme: light;
 }
 html[data-app-theme="dark"]:not(:has(.studio-root)) {
   --ds-bg: #0a0a0a; --ds-surface: #141414; --ds-surface-2: #1f1f1f;
   --ds-ink: #fafafa; --ds-ink-2: #b8b8b8; --ds-ink-3: #9a9a9a;
   --ds-line: rgba(255, 255, 255, .16); --ds-line-strong: #fafafa;
-  --ds-link: #fafafa; --ds-focus: #fafafa; --ds-gold: #fafafa; --ds-gold-soft: #b8b8b8; --ds-gold-ink: #fafafa;
-  --ds-midnight: #141414; --ds-french: #262626; --ds-french-2: #b8b8b8; --ds-red: #fafafa;
+  --ds-link: #d4af37; --ds-focus: #d4af37; --ds-gold: #d4af37; --ds-gold-soft: #f4ce65; --ds-gold-ink: #d4af37;
+  --ds-midnight: #141414; --ds-french: #183153; --ds-french-2: #b8b8b8; --ds-red: #f87171; --ds-red-text: #f87171;
   --ds-badge-bg: #1f1f1f; --ds-badge-ink: #fafafa;
   --st-gold-0: #fafafa; --st-gold-1: #fafafa; --st-gold-2: #fafafa;
   --st-navy-0: #fafafa; --st-navy-1: #fafafa; --st-navy-2: #b8b8b8; --st-blue: #b8b8b8; --st-accent: #b8b8b8;
-  --active-ink: #0a0a0a;
+  --active-ink: #111214;
   color-scheme: dark;
 }
 
@@ -35,8 +35,8 @@ html:not(:has(.studio-root)) :is(.literature-emblem, .brand-lockup img, .public-
 html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.literature-emblem, .brand-lockup img, .public-brand img, .shell-brand img) { filter: grayscale(1) invert(1) brightness(1.05); }
 html[data-app-theme="dark"]:not(:has(.studio-root)) footer img { filter: grayscale(1) invert(1) brightness(1.05); }
 
-/* Buttons that are ink-coloured (black in Light, white in Dark) take the page colour for their text. */
-html:not(:has(.studio-root)) :is(.public-header .public-start, .side-panel-account-actions .side-panel-signup, .ws-button:not(.ws-button-quiet)) { color: var(--ds-bg) !important; }
+/* Gold buttons take dark ink for their text (11:1 on #d4af37). */
+html:not(:has(.studio-root)) :is(.public-header .public-start, .side-panel-account-actions .side-panel-signup, .ws-button:not(.ws-button-quiet), .shell-account-actions .shell-signup, .tr-submit) { color: #111214 !important; }
 /* Dark header panels (workspace, page headers) keep light text in both modes. */
 html:not(:has(.studio-root)) .ws-header :is(.ws-lede, .ws-lede strong) { color: #e6e6e6; }
 html:not(:has(.studio-root)) .testament-tab:not(.active) { color: rgba(255, 255, 255, .78); }
@@ -44,3 +44,67 @@ html:not(:has(.studio-root)) .section-link { color: var(--ds-ink-2); }
 html[data-bible-theme="dark"]:not(:has(.studio-root)) .sb-group-title, html[data-app-theme="dark"]:not(:has(.studio-root)) .sb-group-title { color: #b3b3b3; }
 /* Footnote reference links on the language page were smaller than WCAG 2.2's 24 px target. */
 html:not(:has(.studio-root)) a[href^="#source-"] { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
+
+/* ── Brand accents on the neutral base: French Navy bands, gold actions, a touch of red ───────────────────────────────
+   Navy: hero bands, the active menu item and the call-to-action block. Gold: buttons, rules and small labels (as fills and on
+   dark surfaces; gold text on white would fail contrast, so on white it is the darker #7a5600). Red: the "Experimental" marks and
+   one status dot. Inside a band the tokens are flipped (white ink, translucent surfaces), so every component in it reads
+   correctly in both themes. White on #183153 is 12:1; dark ink on gold is 11:1; the greys used in bands are 7:1 or better. */
+html:not(:has(.studio-root)) :is(.sl-hero, .library-hero, .literature-page-hero, .svc-hero, .sl-involved) {
+  --ds-bg: #183153; --ds-surface: rgba(255, 255, 255, .09); --ds-surface-2: rgba(255, 255, 255, .15);
+  --ds-ink: #ffffff; --ds-ink-2: #e0e4ea; --ds-ink-3: #c9d0da; --ds-line: rgba(255, 255, 255, .3); --ds-line-strong: #ffffff;
+  --ds-link: #ffffff; --ds-focus: #f4ce65;
+  background: #183153 !important; background-image: none !important; color: #ffffff; border-color: rgba(255, 255, 255, .3);
+}
+html:not(:has(.studio-root)) .sl-hero { border-bottom: 3px solid #d4af37; }
+html:not(:has(.studio-root)) .sl-hero .sl-title em { text-decoration-color: #d4af37; }
+html:not(:has(.studio-root)) .sl-hero .sl-badge { border-color: #d4af37; }
+html:not(:has(.studio-root)) .sl-hero .sl-badge code { color: #f4ce65; }
+html:not(:has(.studio-root)) .sl-hero .sl-badge-dot { background: #ef4444; }
+html:not(:has(.studio-root)) .sl-hero .sl-ledger { border-top-color: #d4af37; }
+html:not(:has(.studio-root)) .sl-hero .sl-ledger-title { color: #f4ce65; }
+html:not(:has(.studio-root)) :is(.sl-hero, .sl-involved) .sl-btn-primary { background: #d4af37; color: #111214 !important; border-color: #d4af37; }
+html:not(:has(.studio-root)) .sl-hero .sl-tabs button[aria-selected="true"] { background: #d4af37; color: #111214; }
+html body .sr-home .sl-hero .sl-try .sr-search button { background: #d4af37; color: #111214 !important; }
+html:not(:has(.studio-root)) .sl-involved .sl-involved-card { border-color: rgba(255, 255, 255, .35); border-top: 3px solid #d4af37; }
+html:not(:has(.studio-root)) .sl-involved :is(h2, h3) { color: #ffffff; }
+html:not(:has(.studio-root)) .sl-involved .sl-involved-card p { color: #e0e4ea; }
+html:not(:has(.studio-root)) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active,
+html:not([data-app-theme="dark"]):not(:has(.studio-root)) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: #183153 !important; border-left: 3px solid #d4af37; color: #ffffff; }
+html:not(:has(.studio-root)) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon, .side-panel-label) { color: #ffffff !important; }
+/* Red, small: only the experimental marks. */
+html:not(:has(.studio-root)) :is(.sl-pillars li:nth-child(2) .sl-pillar-tag, .tr-chip-experimental) { color: var(--ds-red-text); border-color: var(--ds-red-text); }
+/* Page and workspace headers are navy (via --ds-french) but can wrap other content, so only their headline is set to white. */
+html:not(:has(.studio-root)) :is(.ws-header, .page-header) h1 { color: #ffffff; }
+
+/* ── Header: French Navy in both themes, white text, a gold rule underneath. Covers the public header and the app top bar. ──
+   White on #183153 is 12:1. The gold Sign-up button keeps its dark ink (set above, !important). */
+html:not(:has(.studio-root)) .public-header,
+html:not(:has(.studio-root)) body .shell-topbar { background: #183153 !important; background-image: none !important; color: #ffffff; border-bottom: 2px solid #d4af37 !important; }
+html:not(:has(.studio-root)) body .shell-topbar::after { display: none; }
+html:not(:has(.studio-root)) body .literature-header :is(a, .public-dropdown > button, .public-mobile-toggle, .literature-nav, .literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
+html:not(:has(.studio-root)) body .literature-header .literature-siamsil-mark { background: #ffffff; }
+html:not(:has(.studio-root)) body .literature-header :is(a[aria-current="page"], .public-dropdown > button[aria-expanded="true"]) { color: #ffffff; text-decoration: underline; text-decoration-color: #d4af37; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+html:not(:has(.studio-root)) body .literature-header .public-signin, html:not(:has(.studio-root)) body .literature-header .public-mobile-toggle { border-color: rgba(255, 255, 255, .7); background: transparent; }
+html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list, .public-mobile-menu:not([hidden])) { background: #183153; border-color: rgba(255, 255, 255, .35); }
+html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: rgba(255, 255, 255, .14); }
+html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body .shell-topbar :is(a, button):focus-visible { outline: 3px solid #f4ce65; outline-offset: 2px; }
+html:not(:has(.studio-root)) :is(.literature-header, .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
+html:not(:has(.studio-root)) body .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
+html:not(:has(.studio-root)) body .shell-topbar .literature-siamsil-mark { background: #ffffff; }
+
+/* ── Pricing plans: colour in the cards. Free is the available plan (gold), Starter is navy-edged, Pro is the highlighted navy card. ── */
+html:not(:has(.studio-root)) .literature-plan { border-top: 4px solid #183153; }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .literature-plan { border-top-color: rgba(255, 255, 255, .4); }
+html:not(:has(.studio-root)) .literature-plan:first-child { border-top-color: #d4af37; }
+html:not(:has(.studio-root)) .literature-plan:first-child .literature-status { background: #d4af37; color: #111214; border-color: #d4af37; }
+html:not(:has(.studio-root)) .literature-price strong { color: #183153; }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .literature-price strong { color: #f4ce65; }
+html:not(:has(.studio-root)) .literature-plan-pro {
+  --ds-surface: rgba(255, 255, 255, .09); --ds-surface-2: rgba(255, 255, 255, .15);
+  --ds-ink: #ffffff; --ds-ink-2: #e0e4ea; --ds-ink-3: #c9d0da; --ds-line: rgba(255, 255, 255, .3);
+  background: #183153; color: #ffffff; border-color: rgba(255, 255, 255, .3); border-top: 4px solid #d4af37;
+}
+html:not(:has(.studio-root)) .literature-plan-pro .literature-price strong { color: #f4ce65; }
+html:not(:has(.studio-root)) .literature-plan-pro .literature-status { background: #d4af37; color: #111214; border-color: #d4af37; }
+html:not(:has(.studio-root)) .literature-plan li:before { color: #d4af37; }

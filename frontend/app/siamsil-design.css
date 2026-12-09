@@ -63,7 +63,7 @@ body .desktop-sidebar, body .mobile-drawer { border-right: 1px solid rgba(255, 2
 body .bottom-nav { border-top: 1px solid rgba(255, 255, 255, .1); }
 body .shell-topbar-search { box-shadow: none; background: #fff; }
 body .desktop-sidebar .side-panel-nav, body .mobile-drawer .side-panel-nav { background: transparent !important; }
-body .desktop-sidebar .side-panel-item.active, body .mobile-drawer .side-panel-item.active { background: var(--ds-gold); color: var(--ds-bg); box-shadow: none; }
+body .desktop-sidebar .side-panel-item.active, body .mobile-drawer .side-panel-item.active { background: var(--ds-gold); color: #111214; box-shadow: none; }
 html[data-app-theme="dark"] body :is(.desktop-sidebar,.mobile-drawer) .side-panel-item:is(.active,:hover) { background: var(--ds-surface-2); color: var(--ds-ink); }
 .app-theme-select { min-height: 44px; border: 1px solid var(--ds-line); border-radius: 10px; color: var(--ds-ink); background: var(--ds-surface); font: inherit; font-size: 14px; padding: 0 12px; }
 .app-theme-select:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
@@ -79,7 +79,7 @@ body .dict-header, body .tr-header, body .hx-hero {
 .public-header nav, .public-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .public-header a { color: #fff; text-decoration: none; }
 .public-header a:focus-visible { outline: 3px solid var(--ds-gold-soft); outline-offset: 4px; }
-.public-header .public-start { background: var(--ds-gold); color: var(--ds-bg); padding: 10px 16px; border-radius: 9px; font-weight: 600; }
+.public-header .public-start { background: var(--ds-gold); color: #111214; padding: 10px 16px; border-radius: 9px; font-weight: 600; }
 .public-landing .sr-hero { padding: 56px var(--st-gutter); }
 .public-landing .sr-hero {
   background: linear-gradient(125deg, #161616, #313131) !important;
@@ -110,7 +110,7 @@ html body .sr-home .sr-eyebrow.sr-eyebrow-dark, .sr-home .sr-panel-head a { colo
 html body .sr-home .sr-verse-box { padding: 14px 16px; }
 html body .sr-home .sr-verse-box::after { display: none; }
 html body .sr-home .sr-resources-grid .sr-resource-icon { background: var(--ds-surface-2); color: var(--ds-link); }
-html body .sr-home .sr-search button, .sr-home .sr-cta:not(.sr-cta-quiet):not(.sr-cta-dark) { background: var(--ds-gold); color: var(--ds-bg) !important; box-shadow: none; }
+html body .sr-home .sr-search button, .sr-home .sr-cta:not(.sr-cta-quiet):not(.sr-cta-dark) { background: var(--ds-gold); color: #111214 !important; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .sr-home .sr-feature, .sr-home .sr-chip { transition: none; } }
 
 /* ── Reading pages (About, Help, Resources) ── */
@@ -140,8 +140,8 @@ html body .sr-home .sr-section-title { color: var(--ds-ink); }
 .library-card-disabled .soon { color: var(--ds-gold-ink); }
 .library-card-disabled .library-card-action { color: var(--ds-link); }
 .library-card-disabled .library-card-meta span, .library-card-disabled p { color: var(--ds-ink-3); }
-.library-cover-category { color: #fff !important; opacity: 1; }
-.tr-submit { background: var(--ds-gold); color: var(--ds-bg); }
+.library-cover:not(.gold) .library-cover-category { color: #fff !important; opacity: 1; }
+.tr-submit { background: var(--ds-gold); color: #111214; }
 
 .gold-label, .ws-eyebrow, .learn-gold, header.page-header span, header.page-header div { }
 html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-form ::placeholder { color: #646464; }
@@ -152,17 +152,17 @@ html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-
 .library-summary { background: var(--ds-surface); }
 html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .cat-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #d2d2d2; }
 html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .dict-detail-zomi { color: var(--ds-link); }
-.library-cover.gold, .library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }
-.library-cover.gold { background: #6b6b6b; } .library-cover.sage { background: #626262; }
+.library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }
+
 .page-header, .ws-header { background: var(--ds-midnight); }
 .page-header :is(div, span), .ws-eyebrow { color: #fff; }
 .page-header .gold-label { color: var(--ds-gold-ink); }
-.tr-submit { color: var(--ds-bg) !important; }
+.tr-submit { color: #111214 !important; }
 
 html body .sr-home .sr-feature, .sr-home .sr-feature:nth-child(n) { background: var(--ds-surface) !important; }
 html body .sr-home .sr-principles strong { color: var(--ds-ink); }
 .word-item.featured, .dict-word-btn.featured { background: var(--ds-surface-2); }
-.library-cover.plum { background: #494949; } .library-cover.gold { background: #6b6b6b; }
+
 .library-card-disabled { opacity: 1; }
 .library-card-disabled .library-cover { filter: grayscale(.4); }
 .ws-header, .page-header { background: var(--ds-french) !important; background-image: none !important; }
@@ -234,7 +234,7 @@ html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.s
   }
   .shell-account-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
   .shell-account-actions a { color: #fff; white-space: nowrap; font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 9px; }
-  .shell-account-actions .shell-signup { color: var(--ds-bg); background: var(--ds-gold); }
+  .shell-account-actions .shell-signup { color: #111214; background: var(--ds-gold); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   /* The tablet shell centers the brand; the compact search action avoids an overlapping full search field. */
@@ -302,7 +302,7 @@ body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item.active .side-panel-b
   font-weight: 600; color: #fff; border: 1px solid rgba(255, 255, 255, .35); text-decoration: none; white-space: nowrap;
 }
 .side-panel-account-actions a:hover { border-color: #fff; }
-.side-panel-account-actions .side-panel-signup { background: var(--ds-gold); border-color: var(--ds-gold); color: var(--ds-bg); }
+.side-panel-account-actions .side-panel-signup { background: var(--ds-gold); border-color: var(--ds-gold); color: #111214; }
 .side-panel-account-actions a:focus-visible { outline: 2px solid var(--ds-gold-soft); outline-offset: 2px; }
 /* The collapsed icon rail keeps the groups as hairlines and the Workspace icon; the top bar still offers Sign in and Sign up. */
 body .desktop-sidebar.collapsed .side-panel-nav .side-panel-group-title,
