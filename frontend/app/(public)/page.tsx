@@ -94,7 +94,6 @@ export default async function Home() {
     <section className="sl-hero" aria-labelledby="sr-title">
       <div className="sl-hero-grid">
         <div className="sl-hero-main">
-          <p className="sl-badge"><span className="sl-badge-dot" aria-hidden="true" /><span>ISO 639-3: <code>ctd</code> · Web-first &amp; API-first</span></p>
           <h1 id="sr-title" className="sl-title">The digital home for the <em>Zomi language.</em></h1>
           <p className="sl-lede">A source-labelled English–Zomi dictionary, experimental translation and Scripture, in one place, for learners, scholars and developers.</p>
           <HomeHeroSearch />
