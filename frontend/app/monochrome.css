@@ -76,3 +76,17 @@ html:not(:has(.studio-root)) body :is(.desktop-sidebar, .mobile-drawer) .side-pa
 html:not(:has(.studio-root)) :is(.sl-pillars li:nth-child(2) .sl-pillar-tag, .tr-chip-experimental) { color: var(--ds-red-text); border-color: var(--ds-red-text); }
 /* Page and workspace headers are navy (via --ds-french) but can wrap other content, so only their headline is set to white. */
 html:not(:has(.studio-root)) :is(.ws-header, .page-header) h1 { color: #ffffff; }
+
+/* ── Header: French Navy in both themes, white text, a gold rule underneath. Covers the public header and the app top bar. ──
+   White on #183153 is 12:1. The gold Sign-up button keeps its dark ink (set above, !important). */
+html:not(:has(.studio-root)) .public-header,
+html:not(:has(.studio-root)) body .shell-topbar { background: #183153 !important; background-image: none !important; color: #ffffff; border-bottom: 2px solid #d4af37 !important; }
+html:not(:has(.studio-root)) body .shell-topbar::after { display: none; }
+html:not(:has(.studio-root)) body .literature-header :is(a, .public-dropdown > button, .public-mobile-toggle, .literature-nav, .literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
+html:not(:has(.studio-root)) body .literature-header .literature-siamsil-mark { background: #ffffff; }
+html:not(:has(.studio-root)) body .literature-header :is(a[aria-current="page"], .public-dropdown > button[aria-expanded="true"]) { color: #ffffff; text-decoration: underline; text-decoration-color: #d4af37; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+html:not(:has(.studio-root)) body .literature-header .public-signin, html:not(:has(.studio-root)) body .literature-header .public-mobile-toggle { border-color: rgba(255, 255, 255, .7); background: transparent; }
+html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list, .public-mobile-menu:not([hidden])) { background: #183153; border-color: rgba(255, 255, 255, .35); }
+html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: rgba(255, 255, 255, .14); }
+html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body .shell-topbar :is(a, button):focus-visible { outline: 3px solid #f4ce65; outline-offset: 2px; }
+html:not(:has(.studio-root)) :is(.literature-header, .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
