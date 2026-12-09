@@ -50,7 +50,7 @@ html:not(:has(.studio-root)) a[href^="#source-"] { display: inline-flex; align-i
    dark surfaces; gold text on white would fail contrast, so on white it is the darker #7a5600). Red: the "Experimental" marks and
    one status dot. Inside a band the tokens are flipped (white ink, translucent surfaces), so every component in it reads
    correctly in both themes. White on #183153 is 12:1; dark ink on gold is 11:1; the greys used in bands are 7:1 or better. */
-html:not(:has(.studio-root)) :is(.sl-hero, .library-hero, .literature-page-hero, .svc-hero, .sl-involved) {
+html:not(:has(.studio-root)) :is(.sl-hero, .library-hero, .literature-page-hero, .svc-hero, .sl-involved, .page-header, .ws-header) {
   --ds-bg: #183153; --ds-surface: rgba(255, 255, 255, .09); --ds-surface-2: rgba(255, 255, 255, .15);
   --ds-ink: #ffffff; --ds-ink-2: #e0e4ea; --ds-ink-3: #c9d0da; --ds-line: rgba(255, 255, 255, .3); --ds-line-strong: #ffffff;
   --ds-link: #ffffff; --ds-focus: #f4ce65;
