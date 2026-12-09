@@ -71,7 +71,7 @@ export default function LearningClient({ groups, error }: Props) {
       </div>
 
       {error && (
-        <div style={{ margin: "0 16px 12px", padding: "12px 16px", borderRadius: 12, background: "#FEE2E2", color: "#B91C1C", fontSize: 14 }}>{error}</div>
+        <div style={{ margin: "0 16px 12px", padding: "12px 16px", borderRadius: 12, background: "#e8e8e8", color: "#5e5e5e", fontSize: 14 }}>{error}</div>
       )}
 
       <div style={{ padding: "0 16px 12px" }}>
@@ -98,7 +98,7 @@ export default function LearningClient({ groups, error }: Props) {
                   {entry.sub_category && <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--gray)", marginBottom: 4 }}>{entry.sub_category}</div>}
                   <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.english}</p>
                 </div>
-                <div style={{ padding: "12px 14px", background: "rgba(201,168,76,0.06)" }}>
+                <div style={{ padding: "12px 14px", background: "rgba(171, 171, 171, 0.06)" }}>
                   <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.zomi}</p>
                   {entry.notes && <p style={{ fontSize: 12, color: "var(--gray)", marginTop: 4 }}>{entry.notes}</p>}
                 </div>
