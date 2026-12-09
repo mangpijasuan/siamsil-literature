@@ -90,3 +90,5 @@ html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list, 
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: rgba(255, 255, 255, .14); }
 html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body .shell-topbar :is(a, button):focus-visible { outline: 3px solid #f4ce65; outline-offset: 2px; }
 html:not(:has(.studio-root)) :is(.literature-header, .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
+html:not(:has(.studio-root)) body .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
+html:not(:has(.studio-root)) body .shell-topbar .literature-siamsil-mark { background: #ffffff; }
