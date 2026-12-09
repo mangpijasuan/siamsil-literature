@@ -376,3 +376,5 @@ html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar :is
 html body .tr-workbench-page, html body .tr-workbench-page :is(input, textarea, select, button, .tr-output-text, .tr-exp-text),
 html body .shell-brand-translate .literature-wordmark { font-family: var(--font-inter), system-ui, sans-serif; }
 html body .tr-workbench-page :is(.tr-workbench-panels, .tr-source-panel, .tr-output-panel, .tr-defs, .tr-hs-panel, .tr-pill, .tr-mode, .tr-language-pill, .tr-model-pick select, .tr-submit, .tr-suggest-send) { border-radius: 10px; }
+
+html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar .literature-wordmark { color: #272727 !important; }
