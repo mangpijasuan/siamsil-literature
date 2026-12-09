@@ -147,12 +147,11 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
     if (bibleSearchOpen) bibleSearchInput.current?.focus();
   }, [bibleSearchOpen]);
   const isPublicRoute = isWebsiteRoute(pathname);
-  // Reaching a public page (for example with the browser's back button) closes the drawer, so the page scrolls and
-  // the drawer is not still open when the application layout returns. Adjusting state while rendering, not in an effect.
+  // Any route change, including browser Back and Forward, closes the mobile drawer.
   const [seenPath, setSeenPath] = useState(pathname);
   if (seenPath !== pathname) {
     setSeenPath(pathname);
-    if (isPublicRoute && mobileOpen) setMobileOpen(false);
+    if (mobileOpen) setMobileOpen(false);
   }
   // Desktop starts with the full menu; ☰ shrinks it to an icon rail and the choice is remembered.
   const [collapsed, setCollapsed] = useState(false);
@@ -161,7 +160,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
   useEffect(() => {
     const media = window.matchMedia(DESKTOP_QUERY);
     const frame = window.requestAnimationFrame(() => {
-      setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "true");
+      try { setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "true"); } catch { /* Storage may be blocked; use the default. */ }
       setIsDesktop(media.matches);
     });
     const onChange = (event: MediaQueryListEvent) => {
@@ -198,7 +197,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
   function toggleMenu() {
     if (window.matchMedia(DESKTOP_QUERY).matches) {
       setCollapsed((value) => {
-        localStorage.setItem(SIDEBAR_KEY, String(!value));
+        try { localStorage.setItem(SIDEBAR_KEY, String(!value)); } catch { /* Navigation still works without storage. */ }
         return !value;
       });
     } else {
