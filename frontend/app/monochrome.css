@@ -38,6 +38,9 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) footer img { filter: graysca
 /* Buttons that are ink-coloured (black in Light, white in Dark) take the page colour for their text. */
 html:not(:has(.studio-root)) :is(.public-header .public-start, .side-panel-account-actions .side-panel-signup, .ws-button:not(.ws-button-quiet)) { color: var(--ds-bg) !important; }
 /* Dark header panels (workspace, page headers) keep light text in both modes. */
-html:not(:has(.studio-root)) .ws-header :is(.ws-lede, .ws-lede strong, .ws-storage-note) { color: #e6e6e6; }
+html:not(:has(.studio-root)) .ws-header :is(.ws-lede, .ws-lede strong) { color: #e6e6e6; }
 html:not(:has(.studio-root)) .testament-tab:not(.active) { color: rgba(255, 255, 255, .78); }
 html:not(:has(.studio-root)) .section-link { color: var(--ds-ink-2); }
+html[data-bible-theme="dark"]:not(:has(.studio-root)) .sb-group-title, html[data-app-theme="dark"]:not(:has(.studio-root)) .sb-group-title { color: #b3b3b3; }
+/* Footnote reference links on the language page were smaller than WCAG 2.2's 24 px target. */
+html:not(:has(.studio-root)) a[href^="#source-"] { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; }
