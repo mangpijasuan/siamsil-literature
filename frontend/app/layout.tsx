@@ -8,6 +8,7 @@ import "./globals.css";
 import "./siamsil-theme.css";
 import "./siamsil-design.css";
 import "./literature.css";
+import "./monochrome.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -38,7 +39,7 @@ const playfair = Playfair_Display({
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#183153",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" }],
 };
 
 export const metadata: Metadata = {

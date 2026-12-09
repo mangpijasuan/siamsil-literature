@@ -1,0 +1,34 @@
+/* Siamsil site-wide palette: black and white in Light, near-black and white in Dark. No hue anywhere (the home page set the
+   style; this applies it everywhere). Loaded last, so it replaces the earlier navy and gold tokens. The owner's private Studio
+   is excluded (it keeps its own look until the owner decides otherwise): every rule here is scoped to pages without .studio-root.
+   Contrast: ink on bg 19:1 or better, ink-2 9:1, ink-3 7:1 in both modes. */
+html:not(:has(.studio-root)) {
+  --ds-bg: #ffffff; --ds-surface: #ffffff; --ds-surface-2: #f5f5f5;
+  --ds-ink: #0a0a0a; --ds-ink-2: #404040; --ds-ink-3: #595959;
+  --ds-line: #dedede; --ds-line-strong: #0a0a0a;
+  --ds-link: #0a0a0a; --ds-focus: #0a0a0a; --ds-gold: #0a0a0a; --ds-gold-soft: #404040; --ds-gold-ink: #0a0a0a;
+  --ds-midnight: #0a0a0a; --ds-french: #0a0a0a; --ds-french-2: #404040; --ds-red: #0a0a0a;
+  --ds-badge-bg: #f5f5f5; --ds-badge-ink: #0a0a0a;
+  --st-gold-0: #0a0a0a; --st-gold-1: #0a0a0a; --st-gold-2: #0a0a0a;
+  --st-navy-0: #0a0a0a; --st-navy-1: #0a0a0a; --st-navy-2: #404040; --st-blue: #404040; --st-accent: #404040;
+  --st-line: var(--ds-line);
+  --sl-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --sl-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html[data-app-theme="dark"]:not(:has(.studio-root)) {
+  --ds-bg: #0a0a0a; --ds-surface: #141414; --ds-surface-2: #1f1f1f;
+  --ds-ink: #fafafa; --ds-ink-2: #b8b8b8; --ds-ink-3: #9a9a9a;
+  --ds-line: rgba(255, 255, 255, .16); --ds-line-strong: #fafafa;
+  --ds-link: #fafafa; --ds-focus: #fafafa; --ds-gold: #fafafa; --ds-gold-soft: #b8b8b8; --ds-gold-ink: #fafafa;
+  --ds-midnight: #141414; --ds-french: #fafafa; --ds-french-2: #b8b8b8; --ds-red: #fafafa;
+  --ds-badge-bg: #1f1f1f; --ds-badge-ink: #fafafa;
+  --st-gold-0: #fafafa; --st-gold-1: #fafafa; --st-gold-2: #fafafa;
+  --st-navy-0: #fafafa; --st-navy-1: #fafafa; --st-navy-2: #b8b8b8; --st-blue: #b8b8b8; --st-accent: #b8b8b8;
+  color-scheme: dark;
+}
+
+/* Brand artwork and decorative photographs carry colour of their own: show them in grey. Product or content images are not touched. */
+html:not(:has(.studio-root)) :is(.literature-emblem, .brand-lockup img, .public-brand img, .shell-brand img, footer img) { filter: grayscale(1); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.literature-emblem, .brand-lockup img, .public-brand img, .shell-brand img) { filter: grayscale(1) invert(1) brightness(1.05); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) footer img { filter: grayscale(1) invert(1) brightness(1.05); }

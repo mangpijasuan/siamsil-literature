@@ -4,40 +4,40 @@
    Appearance: html[data-app-theme="light" | "dark"] is the Standard Light / Dark choice (see lib/appearance.ts). */
 
 :root {
-  --ds-midnight: #051b3b;
-  --ds-french: #183153;
-  --ds-french-2: #1b4d8f;
-  --ds-gold: #D4AF37;
-  --ds-gold-soft: #f4ce65;
-  --ds-gold-ink: #7a5600;   /* gold-family text on white (7:1) */
-  --ds-red: #e00000;
-  --ds-bg: #F4F6F9;   /* off-white slate canvas: soft, so white cards read as cards */
+  --ds-midnight: #1c1c1c;
+  --ds-french: #313131;
+  --ds-french-2: #4e4e4e;
+  --ds-gold: #b3b3b3;
+  --ds-gold-soft: #d2d2d2;
+  --ds-gold-ink: #5c5c5c;   /* gold-family text on white (7:1) */
+  --ds-red: #6f6f6f;
+  --ds-bg: #f6f6f6;   /* off-white slate canvas: soft, so white cards read as cards */
   --ds-surface: #ffffff;
-  --ds-surface-2: #eef2f8;
-  --ds-ink: #0b1f3b;
-  --ds-ink-2: #3b4d68;
-  --ds-ink-3: #55657d;
-  --ds-line: #d5dde9;
-  --ds-link: #1b4d8f;
-  --ds-focus: #1b4d8f;
+  --ds-surface-2: #f2f2f2;
+  --ds-ink: #1f1f1f;
+  --ds-ink-2: #4c4c4c;
+  --ds-ink-3: #646464;
+  --ds-line: #dcdcdc;
+  --ds-link: #4e4e4e;
+  --ds-focus: #4e4e4e;
   color-scheme: light;
 }
 html[data-app-theme="dark"] {
   /* Institutional neutral palette: no blue tint. French navy only marks badges and pills; gold marks actions, active states and focus. */
-  --ds-midnight: #16181C;   /* header, rail and drawer surface */
-  --ds-bg: #111214;         /* primary canvas */
-  --ds-surface: #1C1F24;    /* cards, inputs, panels */
-  --ds-surface-2: #23272D;  /* raised or hovered surface inside a card */
-  --ds-ink: #F3F4F6;
-  --ds-ink-2: #A1A7B3;
-  --ds-ink-3: #6E7582;
+  --ds-midnight: #181818;   /* header, rail and drawer surface */
+  --ds-bg: #121212;         /* primary canvas */
+  --ds-surface: #1f1f1f;    /* cards, inputs, panels */
+  --ds-surface-2: #272727;  /* raised or hovered surface inside a card */
+  --ds-ink: #f4f4f4;
+  --ds-ink-2: #a7a7a7;
+  --ds-ink-3: #757575;
   --ds-line: rgba(255, 255, 255, 0.09);
   --ds-line-strong: rgba(255, 255, 255, 0.18);
-  --ds-badge-bg: #183153;
-  --ds-badge-ink: #F3F4F6;
-  --ds-link: #D4AF37;
-  --ds-focus: #D4AF37;
-  --ds-gold-ink: #D4AF37;
+  --ds-badge-bg: #313131;
+  --ds-badge-ink: #f4f4f4;
+  --ds-link: #b3b3b3;
+  --ds-focus: #b3b3b3;
+  --ds-gold-ink: #b3b3b3;
   color-scheme: dark;
 }
 /* Map every legacy token onto the system tokens, so rules written against them follow the appearance. */
@@ -47,7 +47,7 @@ html:root {
   --gray2: var(--ds-line); --gray3: var(--ds-surface-2); --border: var(--ds-line);
   --glass: var(--ds-surface);
   --st-bg: var(--ds-bg); --st-card: var(--ds-surface); --st-ink: var(--ds-ink);
-  --shadow-sm: none; --shadow-md: none; --shadow-lg: 0 10px 30px rgba(5, 27, 59, .18);
+  --shadow-sm: none; --shadow-md: none; --shadow-lg: 0 10px 30px rgba(28, 28, 28, .18);
 }
 html[data-app-theme="dark"] { --shadow-lg: 0 10px 30px rgba(0, 0, 0, .5); }
 html, body { background: var(--ds-bg) !important; color: var(--ds-ink); }
@@ -82,7 +82,7 @@ body .dict-header, body .tr-header, body .hx-hero {
 .public-header .public-start { background: var(--ds-gold); color: var(--ds-midnight); padding: 10px 16px; border-radius: 9px; font-weight: 600; }
 .public-landing .sr-hero { padding: 56px var(--st-gutter); }
 .public-landing .sr-hero {
-  background: linear-gradient(125deg, #0B1626, #183153) !important;
+  background: linear-gradient(125deg, #161616, #313131) !important;
   text-align: center;
 }
 .public-landing .sr-hero-inner { margin-inline: auto; max-width: 780px; }
@@ -144,16 +144,16 @@ html body .sr-home .sr-section-title { color: var(--ds-ink); }
 .tr-submit { background: var(--ds-gold); color: var(--ds-midnight); }
 
 .gold-label, .ws-eyebrow, .learn-gold, header.page-header span, header.page-header div { }
-html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-form ::placeholder { color: #55657d; }
-.dict-search-form, .tr-input-card { background: #fff; color: #0b1f3b; }
+html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-form ::placeholder { color: #646464; }
+.dict-search-form, .tr-input-card { background: #fff; color: #1f1f1f; }
 .dict-az-letter { color: var(--ds-ink-2); }
 .library-card-meta .available { color: var(--ds-link); }
 .library-summary, .library-summary-label { color: var(--ds-ink-3); }
 .library-summary { background: var(--ds-surface); }
-html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .cat-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #f4ce65; }
+html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .cat-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #d2d2d2; }
 html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .dict-detail-zomi { color: var(--ds-link); }
 .library-cover.gold, .library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }
-.library-cover.gold { background: #8a6508; } .library-cover.sage { background: #3f6b58; }
+.library-cover.gold { background: #6b6b6b; } .library-cover.sage { background: #626262; }
 .page-header, .ws-header { background: var(--ds-midnight); }
 .page-header :is(div, span), .ws-eyebrow { color: #fff; }
 .page-header .gold-label { color: var(--ds-gold-ink); }
@@ -162,7 +162,7 @@ html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .d
 html body .sr-home .sr-feature, .sr-home .sr-feature:nth-child(n) { background: var(--ds-surface) !important; }
 html body .sr-home .sr-principles strong { color: var(--ds-ink); }
 .word-item.featured, .dict-word-btn.featured { background: var(--ds-surface-2); }
-.library-cover.plum { background: #2c4a72; } .library-cover.gold { background: #8a6508; }
+.library-cover.plum { background: #494949; } .library-cover.gold { background: #6b6b6b; }
 .library-card-disabled { opacity: 1; }
 .library-card-disabled .library-cover { filter: grayscale(.4); }
 .ws-header, .page-header { background: var(--ds-french) !important; background-image: none !important; }
@@ -178,7 +178,7 @@ html body .sr-home .sr-more { color: var(--ds-gold-ink); }
 .tr-submit:disabled { background: var(--ds-surface-2); color: var(--ds-ink-3) !important; opacity: 1; }
 
 /* ── Literature division lockup ── */
-.literature-lockup { --literature-emblem-size: 23px; --literature-type-size: 29px; display: inline-flex; align-items: center; gap: 11px; flex: none; white-space: nowrap; color: #183153; }
+.literature-lockup { --literature-emblem-size: 23px; --literature-type-size: 29px; display: inline-flex; align-items: center; gap: 11px; flex: none; white-space: nowrap; color: #313131; }
 .literature-lockup .literature-emblem { display: block; width: var(--literature-emblem-size); height: var(--literature-emblem-size); flex: none; object-fit: contain; }
 .literature-lockup .literature-wordmark { display: block; font-family: var(--font-playfair), Georgia, serif; font-size: var(--literature-type-size); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
 .literature-lockup-white, html[data-app-theme="dark"] .literature-lockup-auto { color: #fff; }
@@ -192,8 +192,8 @@ html body .sr-home .sr-note { color: var(--ds-ink-2); }
 
 .public-landing .sr-hero .sr-title em, .public-landing .sr-hero .sr-eyebrow { color: var(--ds-gold-soft); }
 .public-landing .sr-hero .sr-search { color-scheme: light; }
-.public-landing .sr-hero .sr-search input::placeholder { color: #55657d; }
-.public-landing .sr-hero .sr-chip { min-height: 36px; display: inline-flex; align-items: center; border-color: #8191a8; }
+.public-landing .sr-hero .sr-search input::placeholder { color: #646464; }
+.public-landing .sr-hero .sr-chip { min-height: 36px; display: inline-flex; align-items: center; border-color: #909090; }
 .public-landing .sr-hero .sr-chip:hover { background: var(--ds-surface-2); }
 html body .sr-home .sr-features { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 1080px; gap: 14px; }
 html body .sr-home .sr-feature { display: grid; grid-template-columns: 56px minmax(0,1fr); grid-template-rows: auto 1fr; column-gap: 16px; row-gap: 5px; padding: 20px; min-height: 126px; align-items: start; }
@@ -222,7 +222,7 @@ html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.s
 }
 .public-actions { gap: 10px; flex-wrap: nowrap; }
 .public-signin, .public-header .public-start { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; white-space: nowrap; border-radius: 9px; font-weight: 600; }
-.public-signin { border: 1px solid #8191a8; }
+.public-signin { border: 1px solid #909090; }
 .shell-account-actions { display: none; }
 @media (min-width: 1024px) {
   /* siamsil-theme.css sets this right offset with !important; the extra selector weight and !important here leave room for Sign in and Sign up. */
@@ -261,8 +261,8 @@ html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.s
 
 /* ── Shell refinement: grouped rail, deeper rail than top bar, pinned Workspace & account ───────────────────────
    Rail #0D1B30 sits a step deeper than the top bar #132642; active item is gold #D4AF37 with navy #0F213A text. */
-:root { --rail-bg: #0D1B30; --topbar-bg: #132642; --rail-line: rgba(255, 255, 255, .11); --rail-ink-faint: rgba(255, 255, 255, .6); --active-ink: #0F213A; }
-html[data-app-theme="dark"] { --rail-bg: #08111F; --topbar-bg: #0F1F36; }
+:root { --rail-bg: #1b1b1b; --topbar-bg: #262626; --rail-line: rgba(255, 255, 255, .11); --rail-ink-faint: rgba(255, 255, 255, .6); --active-ink: #212121; }
+html[data-app-theme="dark"] { --rail-bg: #111111; --topbar-bg: #1f1f1f; }
 body .shell-topbar { background: var(--topbar-bg) !important; }
 body .desktop-sidebar, body .mobile-drawer { background: var(--rail-bg) !important; }
 
@@ -295,7 +295,7 @@ body :is(.desktop-sidebar, .mobile-drawer) .side-panel-badge {
   margin-left: auto; flex-shrink: 0; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); line-height: 15px;
   font-size: 9.5px; font-weight: 700; letter-spacing: 0; color: var(--rail-ink-faint);
 }
-body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item.active .side-panel-badge { color: var(--active-ink); background: rgba(15, 33, 58, .12); }
+body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item.active .side-panel-badge { color: var(--active-ink); background: rgba(33, 33, 33, .12); }
 .side-panel-account-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; }
 .side-panel-account-actions a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; font-size: 13px;
@@ -336,17 +336,17 @@ html[data-app-theme="dark"] .sr-home .sr-reference-top { margin-top: 28px; }
 /* Shared navigation in light and dark appearances. */
 body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-group-title { text-transform: none; letter-spacing: normal; font-weight: 700; }
 body .mobile-drawer { overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) { --rail-bg: #fff; --rail-line: #d5dde9; --rail-ink-faint: #52627a; --active-ink: #102746; background: #fff !important; border-color: #d5dde9 !important; }
-html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) :is(.side-panel-item,.side-panel-icon,.side-panel-label,.side-panel-foot,.side-panel-account-actions a) { color: #102746; }
-html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: #e9eff8 !important; border-left: 3px solid #b38c1d; color: #102746; }
-html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon,.side-panel-label) { color: #102746 !important; }
-html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item:hover { background: #eef2f8; color: #102746; }
-html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: #283341 !important; border-left: 3px solid #d4af37; color: #f3f4f6; }
-html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon,.side-panel-label) { color: #f3f4f6 !important; }
+html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) { --rail-bg: #fff; --rail-line: #dcdcdc; --rail-ink-faint: #616161; --active-ink: #272727; background: #fff !important; border-color: #dcdcdc !important; }
+html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) :is(.side-panel-item,.side-panel-icon,.side-panel-label,.side-panel-foot,.side-panel-account-actions a) { color: #272727; }
+html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: #eeeeee !important; border-left: 3px solid #919191; color: #272727; }
+html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon,.side-panel-label) { color: #272727 !important; }
+html:not([data-app-theme="dark"]) body :is(.desktop-sidebar, .mobile-drawer) .side-panel-item:hover { background: #f2f2f2; color: #272727; }
+html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active { background: #323232 !important; border-left: 3px solid #b3b3b3; color: #f4f4f4; }
+html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon,.side-panel-label) { color: #f4f4f4 !important; }
 
 /* Bible-specific search stays in the header at phone and desktop widths. */
 .bible-header-search { display: flex; align-items: center; justify-content: center; margin-left: auto; flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ds-ink); }
-.bible-header-search.is-open { gap: 2px; min-width: 0; width: min(300px, 32vw); padding: 0 4px 0 12px; border: 1px solid #9ba9bc; background: var(--ds-surface); }
+.bible-header-search.is-open { gap: 2px; min-width: 0; width: min(300px, 32vw); padding: 0 4px 0 12px; border: 1px solid #a8a8a8; background: var(--ds-surface); }
 .bible-header-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; }
 .bible-header-search button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .bible-header-search:focus-within { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
@@ -356,13 +356,13 @@ html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-pan
 .shell-topbar-inner:has(.bible-header-search) .shell-brand-mobile .literature-wordmark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Bible header follows the reader's appearance; search gets one neutral focus ring. */
-html body:has(.sb-root) .shell-topbar { background: #fff !important; border-bottom: 1px solid #d5dde9; }
-html body:has(.sb-root) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: #102746 !important; }
+html body:has(.sb-root) .shell-topbar { background: #fff !important; border-bottom: 1px solid #dcdcdc; }
+html body:has(.sb-root) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: #272727 !important; }
 html[data-bible-theme="dark"] body:has(.sb-root) .shell-topbar { background: #121212 !important; border-color: #444; }
 html[data-bible-theme="dark"] body:has(.sb-root) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: #f1f1f1 !important; }
-html[data-bible-theme="sepia"] body:has(.sb-root) .shell-topbar { background: #f8f0de !important; }
-html body .bible-header-search:focus-within { outline: 2px solid #60748e; outline-offset: 2px; }
-html[data-bible-theme="dark"] body .bible-header-search:focus-within { outline-color: #c3cad3; }
+html[data-bible-theme="sepia"] body:has(.sb-root) .shell-topbar { background: #f1f1f1 !important; }
+html body .bible-header-search:focus-within { outline: 2px solid #727272; outline-offset: 2px; }
+html[data-bible-theme="dark"] body .bible-header-search:focus-within { outline-color: #c9c9c9; }
 html body .bible-header-search input[type="search"]:focus-visible { outline: none !important; box-shadow: none !important; }
 html body .bible-header-search button { color: inherit; }
 
@@ -386,7 +386,7 @@ html body .citizenship-page .citizenship-hero { background: var(--ds-surface) !i
 .citizenship-page :is(.citizenship-kicker,.citizenship-test-facts strong,.citizenship-notice a,.citizenship-official-links > a) { color: var(--ds-gold-ink); }
 .citizenship-page :is(.citizenship-test-facts,.citizenship-mode-tabs,.citizenship-language-tabs,.citizenship-card,.citizenship-result,.citizenship-official-links) { background: var(--ds-surface); border-color: var(--ds-line); box-shadow: none; }
 .citizenship-page :is(.citizenship-mode-tabs button,.citizenship-language-tabs button,.citizenship-official-links h3) { color: var(--ds-ink); }
-.citizenship-page .citizenship-mode-tabs button.active { color: #102746; }
+.citizenship-page .citizenship-mode-tabs button.active { color: #272727; }
 .citizenship-page .citizenship-language-tabs button { background: var(--ds-surface-2); border-color: var(--ds-line); min-height: 44px; }
 .citizenship-page .citizenship-language-tabs button.active { color: var(--ds-gold-ink); border-color: var(--ds-gold-ink); }
 .citizenship-page .citizenship-choices button:not(.correct):not(.incorrect) { background: var(--ds-surface-2); color: var(--ds-ink); }
