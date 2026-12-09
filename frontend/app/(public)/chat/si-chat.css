@@ -70,3 +70,7 @@ html body:has(.si-workspace) .shell-topbar :is(.shell-menu-btn,.literature-locku
 html body .si-workspace :is(.si-mark, .si-starters button, .si-user-message, .si-composer, .si-completions button) { border-radius: 10px; }
 html:not(:has(.studio-root)) body:has(.si-workspace) .shell-topbar { background: #183153 !important; border-bottom: 2px solid #d4af37 !important; }
 html:not(:has(.studio-root)) body:has(.si-workspace) .shell-topbar :is(.shell-menu-btn, .literature-lockup) { color: #fff !important; }
+
+/* The composer previously removed the textarea outline without replacing it. */
+.si-composer:has(textarea:focus-visible) { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+.si-send { width: 44px; height: 44px; }
