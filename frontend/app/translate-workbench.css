@@ -378,3 +378,6 @@ html body .shell-brand-translate .literature-wordmark { font-family: var(--font-
 html body .tr-workbench-page :is(.tr-workbench-panels, .tr-source-panel, .tr-output-panel, .tr-defs, .tr-hs-panel, .tr-pill, .tr-mode, .tr-language-pill, .tr-model-pick select, .tr-submit, .tr-suggest-send) { border-radius: 10px; }
 
 html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar .literature-wordmark { color: #272727 !important; }
+
+/* Keep a visible keyboard indicator on the text field itself at every breakpoint. */
+.tr-workbench-page .tr-input:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
