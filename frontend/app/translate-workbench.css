@@ -381,3 +381,15 @@ html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar .li
 
 /* Keep a visible keyboard indicator on the text field itself at every breakpoint. */
 .tr-workbench-page .tr-input:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
+
+/* Keep the answer closer to the input while preserving opt-in and model information. */
+.tr-workbench-page .tr-options { flex: 0 0 100%; color: var(--ds-ink-2); font-size: 13px; }
+.tr-workbench-page .tr-options summary { display: list-item; width: fit-content; min-height: 44px; padding-block: 12px; cursor: pointer; font-weight: 600; }
+.tr-workbench-page .tr-options summary:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.tr-workbench-page .tr-options .tr-model-note { margin: 8px 0 0; }
+@media (max-width: 767px) {
+  .tr-workbench-page .tr-input-bar { gap: 6px 12px; }
+  .tr-workbench-page .tr-auto-input { min-height: 36px; }
+  .tr-workbench-page .tr-auto-note { flex-basis: 100%; line-height: 1.4; }
+  .tr-workbench-page .tr-output-panel { overflow-wrap: anywhere; }
+}
