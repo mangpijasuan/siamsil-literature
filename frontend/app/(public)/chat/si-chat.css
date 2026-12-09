@@ -66,3 +66,7 @@ html body:has(.si-workspace) .shell-topbar :is(.shell-menu-btn,.literature-locku
   .si-composer textarea { min-height: 40px; }
   .si-composer-disclaimer { margin-top: 6px; }
 }
+/* Shared landing-page shape and header treatment. */
+html body .si-workspace :is(.si-mark, .si-starters button, .si-user-message, .si-composer, .si-completions button) { border-radius: 10px; }
+html:not(:has(.studio-root)) body:has(.si-workspace) .shell-topbar { background: #183153 !important; border-bottom: 2px solid #d4af37 !important; }
+html:not(:has(.studio-root)) body:has(.si-workspace) .shell-topbar :is(.shell-menu-btn, .literature-lockup) { color: #fff !important; }
