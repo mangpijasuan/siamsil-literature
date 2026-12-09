@@ -14,6 +14,7 @@ html:not(:has(.studio-root)) {
   --st-line: var(--ds-line);
   --sl-display: var(--font-playfair), Georgia, "Times New Roman", serif;
   --sl-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --active-ink: #ffffff; /* text on the (ink-coloured) active item and primary button */
   color-scheme: light;
 }
 html[data-app-theme="dark"]:not(:has(.studio-root)) {
@@ -25,6 +26,7 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) {
   --ds-badge-bg: #1f1f1f; --ds-badge-ink: #fafafa;
   --st-gold-0: #fafafa; --st-gold-1: #fafafa; --st-gold-2: #fafafa;
   --st-navy-0: #fafafa; --st-navy-1: #fafafa; --st-navy-2: #b8b8b8; --st-blue: #b8b8b8; --st-accent: #b8b8b8;
+  --active-ink: #0a0a0a;
   color-scheme: dark;
 }
 
