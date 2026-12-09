@@ -110,7 +110,7 @@ html body .sr-home .sr-eyebrow.sr-eyebrow-dark, .sr-home .sr-panel-head a { colo
 html body .sr-home .sr-verse-box { padding: 14px 16px; }
 html body .sr-home .sr-verse-box::after { display: none; }
 html body .sr-home .sr-resources-grid .sr-resource-icon { background: var(--ds-surface-2); color: var(--ds-link); }
-html body .sr-home .sr-search button, .sr-home .sr-cta:not(.sr-cta-quiet):not(.sr-cta-dark) { background: var(--ds-gold); color: var(--ds-midnight) !important; box-shadow: none; }
+html body .sr-home .sr-search button, .sr-home .sr-cta:not(.sr-cta-quiet):not(.sr-cta-dark) { background: var(--ds-gold); color: var(--ds-bg) !important; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .sr-home .sr-feature, .sr-home .sr-chip { transition: none; } }
 
 /* ── Reading pages (About, Help, Resources) ── */
@@ -141,7 +141,7 @@ html body .sr-home .sr-section-title { color: var(--ds-ink); }
 .library-card-disabled .library-card-action { color: var(--ds-link); }
 .library-card-disabled .library-card-meta span, .library-card-disabled p { color: var(--ds-ink-3); }
 .library-cover-category { color: #fff !important; opacity: 1; }
-.tr-submit { background: var(--ds-gold); color: var(--ds-midnight); }
+.tr-submit { background: var(--ds-gold); color: var(--ds-bg); }
 
 .gold-label, .ws-eyebrow, .learn-gold, header.page-header span, header.page-header div { }
 html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-form ::placeholder { color: #646464; }
@@ -157,7 +157,7 @@ html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .d
 .page-header, .ws-header { background: var(--ds-midnight); }
 .page-header :is(div, span), .ws-eyebrow { color: #fff; }
 .page-header .gold-label { color: var(--ds-gold-ink); }
-.tr-submit { color: var(--ds-midnight) !important; }
+.tr-submit { color: var(--ds-bg) !important; }
 
 html body .sr-home .sr-feature, .sr-home .sr-feature:nth-child(n) { background: var(--ds-surface) !important; }
 html body .sr-home .sr-principles strong { color: var(--ds-ink); }
@@ -234,7 +234,7 @@ html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.s
   }
   .shell-account-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
   .shell-account-actions a { color: #fff; white-space: nowrap; font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 9px; }
-  .shell-account-actions .shell-signup { color: var(--ds-midnight); background: var(--ds-gold); }
+  .shell-account-actions .shell-signup { color: var(--ds-bg); background: var(--ds-gold); }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   /* The tablet shell centers the brand; the compact search action avoids an overlapping full search field. */
