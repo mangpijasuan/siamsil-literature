@@ -22,7 +22,7 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) {
   --ds-ink: #fafafa; --ds-ink-2: #b8b8b8; --ds-ink-3: #9a9a9a;
   --ds-line: rgba(255, 255, 255, .16); --ds-line-strong: #fafafa;
   --ds-link: #fafafa; --ds-focus: #fafafa; --ds-gold: #fafafa; --ds-gold-soft: #b8b8b8; --ds-gold-ink: #fafafa;
-  --ds-midnight: #141414; --ds-french: #fafafa; --ds-french-2: #b8b8b8; --ds-red: #fafafa;
+  --ds-midnight: #141414; --ds-french: #262626; --ds-french-2: #b8b8b8; --ds-red: #fafafa;
   --ds-badge-bg: #1f1f1f; --ds-badge-ink: #fafafa;
   --st-gold-0: #fafafa; --st-gold-1: #fafafa; --st-gold-2: #fafafa;
   --st-navy-0: #fafafa; --st-navy-1: #fafafa; --st-navy-2: #b8b8b8; --st-blue: #b8b8b8; --st-accent: #b8b8b8;
@@ -34,3 +34,10 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) {
 html:not(:has(.studio-root)) :is(.literature-emblem, .brand-lockup img, .public-brand img, .shell-brand img, footer img) { filter: grayscale(1); }
 html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.literature-emblem, .brand-lockup img, .public-brand img, .shell-brand img) { filter: grayscale(1) invert(1) brightness(1.05); }
 html[data-app-theme="dark"]:not(:has(.studio-root)) footer img { filter: grayscale(1) invert(1) brightness(1.05); }
+
+/* Buttons that are ink-coloured (black in Light, white in Dark) take the page colour for their text. */
+html:not(:has(.studio-root)) :is(.public-header .public-start, .side-panel-account-actions .side-panel-signup, .ws-button:not(.ws-button-quiet)) { color: var(--ds-bg) !important; }
+/* Dark header panels (workspace, page headers) keep light text in both modes. */
+html:not(:has(.studio-root)) .ws-header :is(.ws-lede, .ws-lede strong, .ws-storage-note) { color: #e6e6e6; }
+html:not(:has(.studio-root)) .testament-tab:not(.active) { color: rgba(255, 255, 255, .78); }
+html:not(:has(.studio-root)) .section-link { color: var(--ds-ink-2); }
