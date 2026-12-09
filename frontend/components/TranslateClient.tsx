@@ -316,16 +316,19 @@ export default function TranslateClient({
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
             <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} aria-describedby="tr-auto-notice" /> Translate as you type</label>
-            <span className="tr-auto-note" id="tr-auto-notice">{hosted ? "When enabled, text is sent to Siamsil and the hosted provider after you pause." : "When enabled, text is sent to Siamsil after you pause."}</span>
-            {mt.systems.length > 0 && (
-              <label className="tr-model-pick">
-                <span className="tr-model-label">Translation model</span>
-                <select value={mt.system ?? ""} onChange={(event) => mt.setSystem(event.target.value)} disabled={mt.systems.length < 2}>
-                  {mt.systems.map((item) => <option key={item.name} value={item.name}>{modelLabel(item.name)}</option>)}
-                </select>
-              </label>
-            )}
-            <span className="tr-model-note">Experimental translations may contain mistakes.</span>
+            <span className="tr-auto-note" id="tr-auto-notice">{hosted ? "Text is sent to Siamsil and the hosted provider after you pause when enabled." : "Text is sent to Siamsil after you pause when enabled."}</span>
+            <details className="tr-options">
+              <summary>Translation options</summary>
+              {mt.systems.length > 0 && (
+                <label className="tr-model-pick">
+                  <span className="tr-model-label">Translation model</span>
+                  <select value={mt.system ?? ""} onChange={(event) => mt.setSystem(event.target.value)} disabled={mt.systems.length < 2}>
+                    {mt.systems.map((item) => <option key={item.name} value={item.name}>{modelLabel(item.name)}</option>)}
+                  </select>
+                </label>
+              )}
+              <p className="tr-model-note">Experimental translations may contain mistakes.</p>
+            </details>
             <span className="tr-count">{text.length}/{MAX_LENGTH}</span>
             {text && (
               <button type="button" className="tr-clear" onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" disabled={pending}>
