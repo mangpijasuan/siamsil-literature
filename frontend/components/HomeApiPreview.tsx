@@ -36,7 +36,7 @@ export default function HomeApiPreview() {
           <li>Machine-made text is marked unreviewed in the response.</li>
           <li>Rate limits apply to the public API.</li>
         </ul>
-        <p className="sl-api-links"><a className="sl-btn sl-btn-quiet" href={REPO}>View the code on GitHub</a><Link className="sl-text-link" href="/resources">What the data is, and its sources →</Link></p>
+        <p className="sl-api-links"><a className="sl-btn sl-btn-outline" href={REPO}>View the code on GitHub</a><Link className="sl-text-link" href="/resources">What the data is, and its sources →</Link></p>
       </div>
       <div className="sl-code" role="group" aria-label="Example request and response">
         <div className="sl-code-bar"><span className="sl-code-dot" aria-hidden="true" /><span className="sl-code-dot" aria-hidden="true" /><span className="sl-code-dot" aria-hidden="true" /><span className="sl-code-title">POST /api/v1/translate</span></div>

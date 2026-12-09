@@ -92,18 +92,22 @@ export default async function Home() {
   return <div className="sr-home sl-home">
     {SITE_URL && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd(SITE_URL) }} />}
     <section className="sl-hero" aria-labelledby="sr-title">
-      <div className="sl-hero-inner">
-        <p className="sl-badge"><span className="sl-badge-dot" aria-hidden="true" /><span>ISO 639-3: <code>ctd</code> · Web-first &amp; API-first</span></p>
-        <h1 id="sr-title" className="sl-title">The digital home for the <em>Zomi language.</em></h1>
-        <p className="sl-lede">A source-labelled English–Zomi dictionary, experimental translation and Scripture, in one place, for learners, scholars and developers.{entries > 0 ? ` ${compact(entries)} dictionary entries and growing.` : ""}</p>
-        <HomeHeroSearch />
-        <div className="sl-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sl-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
-        <div className="sl-ctas"><Link className="sl-btn sl-btn-gold" href="/zomidictionary">Explore the dictionary</Link><a className="sl-btn sl-btn-ghost" href="#api">See the API</a></div>
+      <div className="sl-hero-grid">
+        <div className="sl-hero-main">
+          <p className="sl-badge"><span className="sl-badge-dot" aria-hidden="true" /><span>ISO 639-3: <code>ctd</code> · Web-first &amp; API-first</span></p>
+          <h1 id="sr-title" className="sl-title">The digital home for the <em>Zomi language.</em></h1>
+          <p className="sl-lede">A source-labelled English–Zomi dictionary, experimental translation and Scripture, in one place, for learners, scholars and developers.</p>
+          <HomeHeroSearch />
+          <div className="sl-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sl-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
+          <div className="sl-ctas"><Link className="sl-btn sl-btn-primary" href="/zomidictionary">Explore the dictionary</Link><a className="sl-btn sl-btn-outline" href="#api">See the API</a></div>
+        </div>
+        <aside className="sl-ledger" aria-labelledby="sl-ledger-title">
+          <h2 id="sl-ledger-title" className="sl-ledger-title">Siamsil in numbers</h2>
+          <dl>{figures.map(({ value, label, live }) => <div className="sl-ledger-row" key={label}><dt>{label}</dt><dd className={live ? "sl-figure" : "sl-figure sl-figure-text"}>{value}</dd></div>)}</dl>
+        </aside>
       </div>
     </section>
     <div className="sl-content">
-      <dl className="sl-metrics" aria-label="Siamsil in numbers">{figures.map(({ value, label, live }) => <div className="sl-metric" key={label}><dt>{label}</dt><dd className={live ? "sl-figure" : "sl-figure sl-figure-text"}>{value}</dd></div>)}</dl>
-
       <section className="sl-section" aria-labelledby="sl-pillars-title">
         <p className="sl-kicker">What it is</p>
         <h2 id="sl-pillars-title">One platform for the language, with its sources in view.</h2>
@@ -155,12 +159,12 @@ export default async function Home() {
           <article className="sl-involved-card">
             <h3>Check the language</h3>
             <p>Every entry stays labelled until it is reviewed. See how review works, where each source comes from, and what is still unreviewed.</p>
-            <Link className="sl-btn sl-btn-gold" href="/about">How review works</Link>
+            <Link className="sl-btn sl-btn-primary" href="/about">How review works</Link>
           </article>
           <article className="sl-involved-card">
             <h3>Build with the API</h3>
             <p>The code and the API contract are public. Read them, run Siamsil yourself, or point your app at the public API.</p>
-            <a className="sl-btn sl-btn-gold" href={REPO}>Open the repository</a>
+            <a className="sl-btn sl-btn-primary" href={REPO}>Open the repository</a>
           </article>
         </div>
       </section>
