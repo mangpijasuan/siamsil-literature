@@ -140,7 +140,7 @@ html body .sr-home .sr-section-title { color: var(--ds-ink); }
 .library-card-disabled .soon { color: var(--ds-gold-ink); }
 .library-card-disabled .library-card-action { color: var(--ds-link); }
 .library-card-disabled .library-card-meta span, .library-card-disabled p { color: var(--ds-ink-3); }
-.library-cover-category { color: #fff !important; opacity: 1; }
+.library-cover:not(.gold) .library-cover-category { color: #fff !important; opacity: 1; }
 .tr-submit { background: var(--ds-gold); color: #111214; }
 
 .gold-label, .ws-eyebrow, .learn-gold, header.page-header span, header.page-header div { }
@@ -152,8 +152,8 @@ html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-
 .library-summary { background: var(--ds-surface); }
 html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .cat-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #d2d2d2; }
 html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .dict-detail-zomi { color: var(--ds-link); }
-.library-cover.gold, .library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }
-.library-cover.gold { background: #6b6b6b; } .library-cover.sage { background: #626262; }
+.library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }
+
 .page-header, .ws-header { background: var(--ds-midnight); }
 .page-header :is(div, span), .ws-eyebrow { color: #fff; }
 .page-header .gold-label { color: var(--ds-gold-ink); }
@@ -162,7 +162,7 @@ html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .d
 html body .sr-home .sr-feature, .sr-home .sr-feature:nth-child(n) { background: var(--ds-surface) !important; }
 html body .sr-home .sr-principles strong { color: var(--ds-ink); }
 .word-item.featured, .dict-word-btn.featured { background: var(--ds-surface-2); }
-.library-cover.plum { background: #494949; } .library-cover.gold { background: #6b6b6b; }
+
 .library-card-disabled { opacity: 1; }
 .library-card-disabled .library-cover { filter: grayscale(.4); }
 .ws-header, .page-header { background: var(--ds-french) !important; background-image: none !important; }

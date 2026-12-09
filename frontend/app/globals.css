@@ -1470,10 +1470,12 @@ a.library-card:hover {
   color: #fff;
   background: var(--navy);
 }
-.library-cover.navy { background: linear-gradient(150deg, #424242, #252525); }
-.library-cover.gold { background: linear-gradient(150deg, #b6b6b6, #7b7b7b); }
-.library-cover.sage { background: linear-gradient(150deg, #7d7d7d, #474747); }
-.library-cover.plum { background: linear-gradient(150deg, #646464, #323232); }
+.library-cover.navy { background: linear-gradient(150deg, #1f4170, #183153); }
+.library-cover.gold { background: linear-gradient(150deg, #d4af37, #b8922a); color: #111214; }
+.library-cover.sage { background: linear-gradient(150deg, #3b5f8f, #27456b); }
+.library-cover.plum { background: linear-gradient(150deg, #8f2230, #5e1520); }
+.library-cover.gold .library-cover-icon { background: rgba(17,18,20,0.12); color: #111214; }
+.library-cover.gold .library-cover-category { color: rgba(17,18,20,0.78); }
 .library-cover-icon {
   width: 42px;
   height: 42px;
@@ -1486,7 +1488,7 @@ a.library-card:hover {
 }
 .library-cover-category {
   margin-top: auto;
-  color: rgba(255,255,255,0.55);
+  color: rgba(255,255,255,0.82);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;

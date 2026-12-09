@@ -92,3 +92,19 @@ html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visibl
 html:not(:has(.studio-root)) :is(.literature-header, .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
 html:not(:has(.studio-root)) body .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
 html:not(:has(.studio-root)) body .shell-topbar .literature-siamsil-mark { background: #ffffff; }
+
+/* ── Pricing plans: colour in the cards. Free is the available plan (gold), Starter is navy-edged, Pro is the highlighted navy card. ── */
+html:not(:has(.studio-root)) .literature-plan { border-top: 4px solid #183153; }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .literature-plan { border-top-color: rgba(255, 255, 255, .4); }
+html:not(:has(.studio-root)) .literature-plan:first-child { border-top-color: #d4af37; }
+html:not(:has(.studio-root)) .literature-plan:first-child .literature-status { background: #d4af37; color: #111214; border-color: #d4af37; }
+html:not(:has(.studio-root)) .literature-price strong { color: #183153; }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .literature-price strong { color: #f4ce65; }
+html:not(:has(.studio-root)) .literature-plan-pro {
+  --ds-surface: rgba(255, 255, 255, .09); --ds-surface-2: rgba(255, 255, 255, .15);
+  --ds-ink: #ffffff; --ds-ink-2: #e0e4ea; --ds-ink-3: #c9d0da; --ds-line: rgba(255, 255, 255, .3);
+  background: #183153; color: #ffffff; border-color: rgba(255, 255, 255, .3); border-top: 4px solid #d4af37;
+}
+html:not(:has(.studio-root)) .literature-plan-pro .literature-price strong { color: #f4ce65; }
+html:not(:has(.studio-root)) .literature-plan-pro .literature-status { background: #d4af37; color: #111214; border-color: #d4af37; }
+html:not(:has(.studio-root)) .literature-plan li:before { color: #d4af37; }
