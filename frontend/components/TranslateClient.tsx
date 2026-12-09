@@ -326,7 +326,7 @@ export default function TranslateClient({
               </label>
             )}
             <span className="tr-model-note">Experimental translations may contain mistakes.</span>
-            <span className="tr-count" aria-live="polite">{text.length}/{MAX_LENGTH}</span>
+            <span className="tr-count">{text.length}/{MAX_LENGTH}</span>
             {text && (
               <button type="button" className="tr-clear" onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" disabled={pending}>
                 <IconClose /> <span>Clear</span>
@@ -358,8 +358,8 @@ export default function TranslateClient({
         </form>
 
         <div className="tr-hs" role="group" aria-label="Your translations on this device">
-          <button type="button" className="tr-pill" aria-expanded={panel === "history"} aria-controls="tr-hs-panel" onClick={() => setPanel(panel === "history" ? null : "history")}>History</button>
-          <button type="button" className="tr-pill" aria-expanded={panel === "saved"} aria-controls="tr-hs-panel" onClick={() => setPanel(panel === "saved" ? null : "saved")}>Saved</button>
+          <button type="button" className="tr-pill" aria-expanded={panel === "history"} aria-controls={panel === "history" ? "tr-hs-panel" : undefined} onClick={() => setPanel(panel === "history" ? null : "history")}>History</button>
+          <button type="button" className="tr-pill" aria-expanded={panel === "saved"} aria-controls={panel === "saved" ? "tr-hs-panel" : undefined} onClick={() => setPanel(panel === "saved" ? null : "saved")}>Saved</button>
         </div>
         {panel && (
           <section className="tr-hs-panel" id="tr-hs-panel" aria-label={panel === "history" ? "History" : "Saved translations"}>

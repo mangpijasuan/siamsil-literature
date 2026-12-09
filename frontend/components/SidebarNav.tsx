@@ -212,14 +212,16 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
   if (isPublicRoute) {
     return (
       <div className="public-landing">
+        <a className="skip-to-content" href="#main-content">Skip to main content</a>
         <PublicHeader key={pathname} pathname={pathname} />
-        <main>{children}</main>
+        <main id="main-content" tabIndex={-1}>{children}</main>
       </div>
     );
   }
 
   return (
     <>
+      <a className="skip-to-content" href="#main-content">Skip to main content</a>
       <header className={`shell-topbar${collapsed ? " nav-collapsed" : ""}`}>
         <div className="shell-topbar-inner">
           <button
@@ -280,7 +282,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
           <div className="side-panel-foot">Literature in Zomi</div>
         </aside>
 
-        <main className="app-main">{children}</main>
+        <main id="main-content" className="app-main" tabIndex={-1}>{children}</main>
       </div>
     </>
   );
