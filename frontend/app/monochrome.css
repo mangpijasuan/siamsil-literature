@@ -112,3 +112,12 @@ html:not(:has(.studio-root)) .literature-plan li:before { color: #d4af37; }
 html:not(:has(.studio-root)) body :is(.ws-panel, .ws-stat, .ws-start, .ws-button, .svc-card, .courses-card, .cat-card, .citizenship-learning-card, .citizenship-card, .library-card, .account-availability, .literature-plan, .literature-publishing-card, .shell-topbar-search) { border-radius: 10px; }
 /* Keep the reader's selectable verse typeface, but use the landing type for public UI headings. */
 html:not(:has(.studio-root)) body .app-main:not(:has(.sb-root)) :is(h1, h2, h3) { font-family: var(--font-inter), system-ui, sans-serif; }
+
+/* Retain the original gold-and-navy artwork instead of applying the monochrome filter. */
+html:not(:has(.studio-root)) :is(.literature-header, .shell-topbar, footer) img.literature-books-logo { filter: none; }
+html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.literature-header, .shell-topbar, footer) img.literature-books-logo { filter: none; }
+
+/* Navigation uses the same readable sans-serif as the landing page body. */
+html:not(:has(.studio-root)) :is(.desktop-sidebar, .mobile-drawer, .public-mobile-menu, .literature-nav) { font-family: var(--font-inter), system-ui, sans-serif; }
+html:not([data-app-theme="dark"]):not(:has(.studio-root)) body:has(:is(.learning-page, .courses-page, .citizenship-page)) .shell-topbar .literature-wordmark { color: var(--ds-ink) !important; }
+html:not([data-bible-theme="dark"]):not(:has(.studio-root)) body:has(.sb-root) .shell-topbar .literature-wordmark { color: #272727 !important; }
