@@ -44,7 +44,8 @@ html[data-app-theme="dark"] .sl-home {
 .sl-figure-text { font-size: clamp(17px, 1.8vw, 21px); letter-spacing: 0; }
 
 /* Try it: tabs and the shared search box, restated in black and white. */
-.sl-try { width: 100%; max-width: 640px; display: grid; gap: 12px; }
+.sl-try { width: 100%; max-width: 640px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.sl-try [role="tabpanel"] { min-width: 0; }
 .sl-tabs { display: inline-flex; padding: 3px; border: 1px solid var(--ds-ink); border-radius: 6px; justify-self: start; }
 .sl-tabs button { min-height: 40px; padding: 6px 20px; border-radius: 4px; border: 0; background: transparent; color: var(--ds-ink); font: inherit; font-weight: 700; cursor: pointer; }
 .sl-tabs button[aria-selected="true"] { background: var(--ds-ink); color: var(--ds-bg); }
@@ -59,6 +60,12 @@ html body .sr-home .sl-try .sr-search button:hover { opacity: .88; filter: none;
 html body .sr-home .sl-try .sr-search svg { margin: 0; color: inherit; }
 .sl-translate-form { max-width: none; }
 .sl-translate-form select { border: 0; border-left: 1px solid var(--ds-line); background: transparent; color: var(--ds-ink); font: inherit; font-size: 14px; min-height: 44px; padding: 0 6px; max-width: 150px; }
+@media (max-width: 580px) {
+  html body .sr-home .sl-try .sl-translate-form { display: grid; grid-template-columns: minmax(0, 1fr) 44px; width: 100%; gap: 4px; }
+  .sl-translate-form input { grid-column: 1; grid-row: 1; width: 100%; min-width: 0; }
+  .sl-translate-form button { grid-column: 2; grid-row: 1; width: 44px; min-width: 44px; min-height: 44px; padding: 0 !important; display: grid; place-items: center; }
+  .sl-try .sl-translate-form select { grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; min-width: 0; border-left: 0; border-top: 1px solid var(--ds-line); padding: 0 8px; }
+}
 .sl-try-note { margin: 2px 2px 0; font-size: 13px; line-height: 1.55; color: var(--ds-ink-2); }
 .sl-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--ds-ink-2); }
 .sl-chip { padding: 6px 12px; border: 1px solid var(--ds-ink-3); border-radius: 999px; color: var(--ds-ink); text-decoration: none; }
