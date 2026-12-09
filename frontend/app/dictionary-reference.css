@@ -176,3 +176,7 @@ html body .dict-root .dict-primary-submit:hover { background: var(--ds-surface-2
 html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar { background: #fff !important; border-bottom: 1px solid #dcdcdc; }
 html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn, .literature-lockup) { color: #272727 !important; }
 html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn) { border-color: #909090; }
+/* Match the landing page's type and gently squared controls. */
+html body .dict-root, html body .dict-root :is(input, button, select, textarea),
+html body .dict-root .font-playfair { font-family: var(--font-inter), system-ui, sans-serif; }
+html body .dict-root :is(.dict-search-form, .dict-langs, .dict-suggest, .dict-wotd, .dict-primary-submit) { border-radius: 10px; }
