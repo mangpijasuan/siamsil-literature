@@ -275,7 +275,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   const showNoResults = !error && (query || activeLetter !== "All") && entries.length === 0;
 
   return (
-    <div className="dict-root" data-searching={searching ? "true" : undefined}>
+    <div className="dict-root" data-searching={searching ? "true" : undefined} data-query-active={query && activeLetter === "All" ? "true" : undefined}>
       {/* ── Page header ── */}
       <div className="dict-header">
         <h1 className="dict-sr-only">Siamsil Dictionary</h1>
@@ -318,7 +318,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
             {direction === "ctd-en" && <input type="hidden" name="dir" value="ctd-en" />}
             {activeLetter !== "All" && <input type="hidden" name="letter" value={activeLetter} />}
             {typed && (
-              <button type="button" className="dict-search-clear" aria-label="Clear search" onClick={() => { setTyped(""); setActive(-1); searchInput.current?.focus(); }}><IconClose /></button>
+              <button type="button" className="dict-search-clear" aria-label="Clear search" onClick={() => { setTyped(""); setActive(-1); if (query) go(hrefFor({ q: "", letter: "All" })); searchInput.current?.focus(); }}><IconClose /></button>
             )}
             <button type="submit" className="dict-primary-submit" disabled={searching} aria-label="Search dictionary"><IconSearch /></button>
             <ul id="dict-suggest" className="dict-suggest" role="listbox" aria-label={typed.trim() ? "Suggestions" : "Recent searches"} hidden={!listOpen} onMouseDown={(event) => event.preventDefault()}>
@@ -434,7 +434,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
                     >
                       <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
                         <div className="font-playfair" style={{ fontSize: 17, fontWeight: 700, color: "var(--ds-ink)", lineHeight: 1.2 }}>{entry.english}</div>
-                        {entry.zomi && <div lang="ctd" style={{ fontSize: 14.5, color: "var(--ds-link)", fontStyle: "italic", marginTop: 2 }}>{entry.zomi}</div>}
+                        {entry.zomi && <div className="dict-result-translation" lang="ctd">{entry.zomi}</div>}
                         {entry.definition && entry.definition !== entry.zomi && (
                           <div style={{ fontSize: 13.5, color: "var(--gray)", marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>
                             {entry.definition}
