@@ -39,7 +39,7 @@ const playfair = Playfair_Display({
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#00007d" }],
 };
 
 export const metadata: Metadata = {

@@ -18,7 +18,7 @@
   color-scheme: light;
 }
 html[data-app-theme="dark"] .sl-home {
-  --ds-bg: #0a0a0a; --ds-surface: #141414; --ds-surface-2: #1f1f1f;
+  --ds-bg: #00007d; --ds-surface: #141414; --ds-surface-2: #1f1f1f;
   --ds-ink: #fafafa; --ds-ink-2: #b8b8b8; --ds-ink-3: #9a9a9a;
   --ds-line: rgba(255, 255, 255, .16); --ds-line-strong: #fafafa;
   --ds-link: #fafafa; --ds-focus: #fafafa; --ds-gold: #fafafa; --ds-gold-soft: #b8b8b8; --ds-gold-ink: #fafafa;
