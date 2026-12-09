@@ -19,7 +19,7 @@ html[data-app-theme="dark"] .sl-home {
 /* ── Labels: mono, capitals, a short rule ───────────────────────────────────────────────────────────────────────── */
 .sl-kicker, .sl-badge, .sl-ledger-title { font-family: var(--sl-mono); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ds-ink-2); }
 .sl-kicker { margin: 0 0 12px; display: inline-flex; align-items: center; gap: 12px; }
-.sl-kicker:before { content: ""; width: 28px; height: 2px; background: #d4af37; }
+.sl-kicker:before { content: ""; width: 28px; height: 2px; background: var(--si-brand-gold); }
 
 /* ── Hero ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 .sl-hero { background: var(--ds-bg); color: var(--ds-ink); border-bottom: 1px solid var(--ds-line); padding: clamp(40px, 6vw, 88px) clamp(14px, 2.5vw, 38px) clamp(36px, 5vw, 64px); }
@@ -144,12 +144,12 @@ html[data-app-theme="dark"] .sl-home .sr-footer img { filter: grayscale(1) inver
 .sl-home .sr-footer-bottom { border-top-color: var(--ds-line); color: var(--ds-ink-2); }
 
 /* Continue the landing hero's navy and gold treatment into the footer. */
-.sl-home .sr-footer { background: #183153; color: #fff; border-top: 3px solid #d4af37; }
+.sl-home .sr-footer { background: var(--si-brand-navy); color: #fff; border-top: 3px solid var(--si-brand-gold); }
 .sl-home .sr-footer :is(p, a, span, nav a, .sr-footer-account-note) { color: #e0e4ea; }
 .sl-home .sr-footer :is(h2, .sr-footer-language span, .literature-stacked-subtitle) { color: #fff; }
-.sl-home .sr-footer :is(a:hover, .sr-footer-source) { color: #f4ce65 !important; }
-.sl-home .sr-footer a:focus-visible { outline-color: #f4ce65; }
-.sl-home .sr-footer-language code { background: rgba(255,255,255,.1); color: #f4ce65; border-color: rgba(255,255,255,.35); }
+.sl-home .sr-footer :is(a:hover, .sr-footer-source) { color: var(--si-brand-gold-light) !important; }
+.sl-home .sr-footer a:focus-visible { outline-color: var(--si-brand-gold-light); }
+.sl-home .sr-footer-language code { background: rgba(255,255,255,.1); color: var(--si-brand-gold-light); border-color: rgba(255,255,255,.35); }
 .sl-home .sr-footer .literature-siamsil-mark { background: #fff; }
 html body .sl-home .sr-footer img.literature-books-logo { filter: none; }
 .sl-home .sr-footer-bottom { border-top-color: rgba(255,255,255,.3); color: #e0e4ea; }

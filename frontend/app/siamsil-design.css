@@ -4,6 +4,12 @@
    Appearance: html[data-app-theme="light" | "dark"] is the Standard Light / Dark choice (see lib/appearance.ts). */
 
 :root {
+  /* Stable brand colors used by the landing page and shared public shell. */
+  --si-brand-navy: #183153;
+  --si-brand-gold: #d4af37;
+  --si-brand-gold-light: #f4ce65;
+  --si-font-ui: var(--font-inter), system-ui, sans-serif;
+  --si-radius-control: 10px;
   --ds-midnight: #1c1c1c;
   --ds-french: #313131;
   --ds-french-2: #4e4e4e;

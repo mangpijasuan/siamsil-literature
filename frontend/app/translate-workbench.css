@@ -374,8 +374,8 @@ html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar :is
 html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar :is(.shell-menu-btn,.shell-topbar-search-btn) { border-color: #909090 !important; }
 /* Keep the workbench consistent with the landing page's typography and cards. */
 html body .tr-workbench-page, html body .tr-workbench-page :is(input, textarea, select, button, .tr-output-text, .tr-exp-text),
-html body .shell-brand-translate .literature-wordmark { font-family: var(--font-inter), system-ui, sans-serif; }
-html body .tr-workbench-page :is(.tr-workbench-panels, .tr-source-panel, .tr-output-panel, .tr-defs, .tr-hs-panel, .tr-pill, .tr-mode, .tr-language-pill, .tr-model-pick select, .tr-submit, .tr-suggest-send) { border-radius: 10px; }
+html body .shell-brand-translate .literature-wordmark { font-family: var(--si-font-ui); }
+html body .tr-workbench-page :is(.tr-workbench-panels, .tr-source-panel, .tr-output-panel, .tr-defs, .tr-hs-panel, .tr-pill, .tr-mode, .tr-language-pill, .tr-model-pick select, .tr-submit, .tr-suggest-send) { border-radius: var(--si-radius-control); }
 
 html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar .literature-wordmark { color: #272727 !important; }
 
