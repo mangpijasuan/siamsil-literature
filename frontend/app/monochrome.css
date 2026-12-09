@@ -108,3 +108,7 @@ html:not(:has(.studio-root)) .literature-plan-pro {
 html:not(:has(.studio-root)) .literature-plan-pro .literature-price strong { color: #f4ce65; }
 html:not(:has(.studio-root)) .literature-plan-pro .literature-status { background: #d4af37; color: #111214; border-color: #d4af37; }
 html:not(:has(.studio-root)) .literature-plan li:before { color: #d4af37; }
+/* Shared public surfaces use the same modest corners as the landing-page cards. */
+html:not(:has(.studio-root)) body :is(.ws-panel, .ws-stat, .ws-start, .ws-button, .svc-card, .courses-card, .cat-card, .citizenship-learning-card, .citizenship-card, .library-card, .account-availability, .literature-plan, .literature-publishing-card, .shell-topbar-search) { border-radius: 10px; }
+/* Keep the reader's selectable verse typeface, but use the landing type for public UI headings. */
+html:not(:has(.studio-root)) body .app-main:not(:has(.sb-root)) :is(h1, h2, h3) { font-family: var(--font-inter), system-ui, sans-serif; }
