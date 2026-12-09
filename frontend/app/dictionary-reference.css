@@ -183,3 +183,13 @@ html body .dict-root :is(.dict-search-form, .dict-langs, .dict-suggest, .dict-wo
 
 /* The wordmark has its own color rule, so set it explicitly on the light header. */
 html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar .literature-wordmark { color: #272727 !important; }
+
+/* Let search results lead on phones, while keeping the index for browsing. */
+.dict-root .dict-result-translation { font-size: 14.5px; line-height: 1.45; color: var(--ds-ink-2); margin-top: 4px; overflow-wrap: anywhere; }
+@media (max-width: 959px) {
+  .dict-root[data-query-active="true"] .dict-alpha-bar { display: none; }
+  html body .dict-root .dict-header { gap: 6px; padding-block: 10px 6px; }
+  html body .dict-root .dict-header .dict-search-form { border-radius: var(--si-radius-control, 10px); }
+  html body .dict-root .dict-langs { min-height: 44px; border-radius: var(--si-radius-control, 10px); }
+  .dict-root .dict-word-btn { border-radius: var(--si-radius-control, 10px); }
+}
