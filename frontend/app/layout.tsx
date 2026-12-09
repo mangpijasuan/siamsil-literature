@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans, Inter, Playfair_Display } from "next/font/google";
+import { Google_Sans, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { AppearanceSync } from "@/components/AppearanceSelect";
 import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 import { PREFERENCES_BOOT_SCRIPT } from "@/lib/bible/preferences";
@@ -18,6 +18,14 @@ const inter = Inter({
 const googleSans = Google_Sans({
   subsets: ["latin", "latin-ext"],
   variable: "--font-google-sans",
+  display: "swap",
+  preload: false,
+});
+
+// Code samples, language codes and figures on the home page. Not preloaded, so pages without them never download it.
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
   display: "swap",
   preload: false,
 });
@@ -66,7 +74,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${googleSans.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${googleSans.variable} ${jetbrainsMono.variable} h-full`} suppressHydrationWarning>
       <head>
         {/* Application appearance (Standard Light or Dark) applied while the page is parsed, before first paint, and before the
             Bible reading settings below, whose appearance follows it. Static script with no user input. */}

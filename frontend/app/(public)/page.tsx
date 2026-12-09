@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconInfo, IconLibrary, IconMusic, IconResources, IconTranslate } from "@/components/Icons";
+import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconInfo, IconLibrary, IconMusic, IconTranslate } from "@/components/Icons";
 import HomeFooter from "@/components/HomeFooter";
-import HomeDictionarySearch from "@/components/HomeDictionarySearch";
+import HomeApiPreview from "@/components/HomeApiPreview";
+import HomeHeroSearch from "@/components/HomeHeroSearch";
 import PublishingPreview from "@/components/PublishingPreview";
 import LiteraturePlans from "@/components/LiteraturePlans";
 import { getDailyVerse, getHealth, getWordOfDay } from "@/lib/api";
@@ -9,6 +10,7 @@ import type { BibleVerse, DictionaryEntry } from "@/lib/api";
 import { SITE_URL, websiteJsonLd } from "@/lib/site";
 import "../siamsil-home.css";
 import "../home-reference.css";
+import "../landing.css";
 
 const FEATURES = [
   { href: "/zomidictionary", title: "Dictionary", subtitle: "Look up English and Zomi words, with their source", Icon: IconBook },
@@ -19,19 +21,6 @@ const FEATURES = [
   { href: "/songs", title: "Songs & Hymns", subtitle: "Free Zomi worship song reader · catalog subject to availability", Icon: IconMusic },
   { href: "/learning", title: "Learn", subtitle: "Lessons and reviewed phrases", Icon: IconAcademic },
   { href: "/church-manager/index.html", title: "Church Hub", subtitle: "Private, in-browser tools for churches", Icon: IconChurch, plain: true },
-];
-function StatIcon({ kind }: { kind: "words" | "sentences" | "verses" | "global" }) {
-  const glyph = { words: "book", sentences: "document", global: "globe" }[kind as "words" | "sentences" | "global"];
-  if (glyph) return <span className="st-stat-glyph" style={{ ["--glyph" as string]: `url(/theme/stat-${glyph}.png)` }} aria-hidden="true" />;
-  return <svg width={40} height={40} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v16M8 8h8" /><rect x="4" y="3" width="16" height="18" rx="2" /></svg>;
-}
-const STAT_KINDS: Record<string, "words" | "sentences" | "verses"> = { "Dictionary entries": "words", "Example sentences": "sentences", "Bible verses": "verses" };
-const RESOURCES = [
-  { href: "/zomi-language", title: "About the Zomi language", note: "Zopau, Zolai and Tedim Chin", Icon: IconInfo },
-  { href: "/bible", title: "Zomi Bible", note: "Read and study scripture", Icon: IconCross },
-  { href: "/library", title: "Library", note: "Explore books and archives", Icon: IconLibrary },
-  { href: "/learning", title: "Learning", note: "Practice reviewed lessons", Icon: IconAcademic },
-  { href: "/resources", title: "Resources", note: "Sources and collections", Icon: IconResources },
 ];
 const SUGGESTIONS = ["water", "family", "thank you", "school", "love", "God"];
 // What anyone can use without paying or signing in. Every line matches what the app does today (see /about).
@@ -87,43 +76,67 @@ function VersePanel({ verse }: { verse: BibleVerse | null }) {
     <Link href="/bible" className="sr-daily-link">Read Bible<IconArrow size={16} /></Link>
   </section>;
 }
+const REPO = "https://github.com/mangpijasuan/siamsil-literature";
+// What Siamsil does, in three sentences that match the app today (see /about and /resources).
+const PILLARS = [
+  { href: "/zomidictionary", title: "Dictionary & lexicon", Icon: IconBook, tag: "Siamsil Zomi Standard Form", text: "Look up English and Zomi words with their senses, examples and the source of each entry. Every entry is marked verified or unreviewed." },
+  { href: "/zomitranslate", title: "Translation", Icon: IconTranslate, tag: "Experimental", text: "English and Tedim Zomi (ctd) translation. Stored translations show their source; machine-made output is labelled unreviewed and never approved automatically." },
+  { href: "/about", title: "Human review", Icon: IconInfo, tag: "Owner-reviewed", text: "Correct Zomi is decided by people, under the Siamsil Zomi Standard Form. AI may suggest; it does not approve. Sources and their permission status are recorded." },
+];
 export default async function Home() {
   const { stats, entries, verse, word } = await loadHome();
-  return <div className="sr-home">
+  const figures = [
+    ...stats.map(({ label, value }) => ({ value: compact(value), label, live: true })),
+    { value: "Recorded", label: "Permission status for every source", live: false },
+  ];
+  return <div className="sr-home sl-home">
     {SITE_URL && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd(SITE_URL) }} />}
-    <section className="sr-hero" aria-labelledby="sr-title">
-      <div className="sr-hero-inner">
-        <p className="sr-eyebrow">Siamsil Literature · Zomi Language, Free for Everyone</p>
-        <h1 id="sr-title" className="sr-title">Zomi language and literature, <em>for everyone.</em></h1>
-        <p className="sr-summary">Translate everyday phrases, discover words, read Scripture, and explore stories in one place.</p>
-        <div className="sr-ctas"><Link className="sr-cta" href="/zomitranslate">Start translating</Link><Link className="sr-cta sr-cta-quiet" href="/zomidictionary">Explore the dictionary</Link></div>
-        <p className="sr-mission">Preserve the language. Empower the future.</p>
-        <HomeDictionarySearch />
-        <div className="sr-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sr-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
+    <section className="sl-hero" aria-labelledby="sr-title">
+      <div className="sl-hero-grid">
+        <div className="sl-hero-main">
+          <p className="sl-badge"><span className="sl-badge-dot" aria-hidden="true" /><span>ISO 639-3: <code>ctd</code> · Web-first &amp; API-first</span></p>
+          <h1 id="sr-title" className="sl-title">The digital home for the <em>Zomi language.</em></h1>
+          <p className="sl-lede">A source-labelled English–Zomi dictionary, experimental translation and Scripture, in one place, for learners, scholars and developers.</p>
+          <HomeHeroSearch />
+          <div className="sl-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sl-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
+          <div className="sl-ctas"><Link className="sl-btn sl-btn-primary" href="/zomidictionary">Explore the dictionary</Link><a className="sl-btn sl-btn-outline" href="#api">See the API</a></div>
+        </div>
+        <aside className="sl-ledger" aria-labelledby="sl-ledger-title">
+          <h2 id="sl-ledger-title" className="sl-ledger-title">Siamsil in numbers</h2>
+          <dl>{figures.map(({ value, label, live }) => <div className="sl-ledger-row" key={label}><dt>{label}</dt><dd className={live ? "sl-figure" : "sl-figure sl-figure-text"}>{value}</dd></div>)}</dl>
+        </aside>
       </div>
     </section>
-    <div className="sr-content">
-      <h2 id="free-tools" className="sr-section-title font-playfair">Explore Siamsil Literature</h2>
-      <p className="sr-trust-line">Sources identified where available · Unreviewed translations labelled · <Link href="/resources">Explore our sources</Link></p>
-      <nav className="sr-features" aria-label="Explore Siamsil">
-        {FEATURES.map(({href,title,subtitle,Icon,plain}) => { const Anchor = plain ? "a" : Link; return <Anchor className="sr-feature" href={href} key={href}>
-          <span className="sr-feature-icon" aria-hidden="true"><Icon size={26} /></span>
-          <span className="sr-feature-title">{title}</span>
-          <span className="sr-feature-copy">{href === "/zomidictionary" && entries > 0 ? `${compact(entries)} words · Source information` : subtitle}</span>
-          <IconArrow className="sr-feature-arrow" size={17}/>
-        </Anchor>; })}
-      </nav>
+    <div className="sl-content">
+      <section className="sl-section" aria-labelledby="sl-pillars-title">
+        <p className="sl-kicker">What it is</p>
+        <h2 id="sl-pillars-title">One platform for the language, with its sources in view.</h2>
+        <ul className="sl-pillars">{PILLARS.map(({ href, title, Icon, tag, text }) => <li key={title}><Link href={href} className="sl-pillar"><span className="sl-pillar-icon" aria-hidden="true"><Icon size={26} /></span><span className="sl-pillar-tag">{tag}</span><span className="sl-pillar-title">{title}</span><span className="sl-pillar-text">{text}</span><span className="sl-pillar-more">Open <IconArrow size={15} /></span></Link></li>)}</ul>
+      </section>
+
+      <section className="sl-section" aria-labelledby="free-tools">
+        <p className="sl-kicker">Explore</p>
+        <h2 id="free-tools">Everything in Siamsil Literature</h2>
+        <p className="sr-trust-line">Sources identified where available · Unreviewed translations labelled · <Link href="/resources">Explore our sources</Link></p>
+        <nav className="sr-features" aria-label="Explore Siamsil">
+          {FEATURES.map(({href,title,subtitle,Icon,plain}) => { const Anchor = plain ? "a" : Link; return <Anchor className="sr-feature" href={href} key={href}>
+            <span className="sr-feature-icon" aria-hidden="true"><Icon size={26} /></span>
+            <span className="sr-feature-title">{title}</span>
+            <span className="sr-feature-copy">{href === "/zomidictionary" && entries > 0 ? `${compact(entries)} words · Source information` : subtitle}</span>
+            <IconArrow className="sr-feature-arrow" size={17}/>
+          </Anchor>; })}
+        </nav>
+      </section>
+
       <div className="sr-reference-grid sr-reference-top">
         <VersePanel verse={verse} />
         <WordPanel word={word} />
       </div>
+
+      <HomeApiPreview />
       <PublishingPreview />
-      {stats.length > 0 && <dl className="sr-metrics">{stats.map(stat => <div className="sr-metric" key={stat.label}><span className="sr-metric-icon"><StatIcon kind={STAT_KINDS[stat.label]} /></span><div><dd><strong>{compact(stat.value)}</strong></dd><dt><span>{stat.label}</span></dt></div></div>)}<div className="sr-metric"><span className="sr-metric-icon"><StatIcon kind="global" /></span><div><dd><strong>Global</strong></dd><dt><span>For the Zomi community worldwide</span></dt></div></div></dl>}
-      <section className="sr-reference-resources" aria-labelledby="sr-resources-heading">
-        <div className="sr-reference-section-heading"><div><p className="sr-reference-kicker">Reference Collection</p><h2 id="sr-resources-heading">Featured Resources</h2></div><Link href="/resources">Explore sources <IconArrow size={16} /></Link></div>
-        <ul className="sr-resource-rail">{RESOURCES.map(({href,title,note,Icon}) => <li key={href}><Link href={href}><span className="sr-rail-icon" aria-hidden="true"><Icon size={22} /></span><span className="sr-rail-copy"><strong>{title}</strong><small>{note}</small></span><IconArrow className="sr-rail-arrow" size={16} /></Link></li>)}</ul>
-      </section>
       <LiteraturePlans />
+
       <div className="sr-about">
         <section className="sr-panel sr-free" aria-labelledby="sr-free-heading">
           <span className="sr-eyebrow sr-eyebrow-dark">Free to Use</span>
@@ -139,6 +152,22 @@ export default async function Home() {
           <Link className="sr-more" href="/about">About Siamsil →</Link>
         </section>
       </div>
+
+      <section className="sl-involved" aria-labelledby="sl-involved-title">
+        <h2 id="sl-involved-title">Get involved</h2>
+        <div className="sl-involved-grid">
+          <article className="sl-involved-card">
+            <h3>Check the language</h3>
+            <p>Every entry stays labelled until it is reviewed. See how review works, where each source comes from, and what is still unreviewed.</p>
+            <Link className="sl-btn sl-btn-primary" href="/about">How review works</Link>
+          </article>
+          <article className="sl-involved-card">
+            <h3>Build with the API</h3>
+            <p>The code and the API contract are public. Read them, run Siamsil yourself, or point your app at the public API.</p>
+            <a className="sl-btn sl-btn-primary" href={REPO}>Open the repository</a>
+          </article>
+        </div>
+      </section>
     </div>
     <HomeFooter />
   </div>;
