@@ -1,4 +1,4 @@
-fastapi==0.142.2
+fastapi==0.165.2
 # FastAPI 0.142.2 requires opentelemetry-api>=1.44.0 and calls get_logger() with 3 positional args;
 # newer releases (1.46+) break the test client with a TypeError. Keep this pin until FastAPI is upgraded.
 opentelemetry-api==1.45.2
