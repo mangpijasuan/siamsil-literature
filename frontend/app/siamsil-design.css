@@ -266,7 +266,7 @@ html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.s
 /* ── Shell refinement: grouped rail, deeper rail than top bar, pinned Workspace & account ───────────────────────
    Rail #0D1B30 sits a step deeper than the top bar #132642; active item is gold #D4AF37 with navy #0F213A text. */
 :root { --rail-bg: #1b1b1b; --topbar-bg: #262626; --rail-line: rgba(255, 255, 255, .11); --rail-ink-faint: rgba(255, 255, 255, .6); --active-ink: #212121; }
-html[data-app-theme="dark"] { --rail-bg: #111111; --topbar-bg: #1f1f1f; }
+html[data-app-theme="dark"] { --rail-bg: #0c1626; --topbar-bg: #16243a; }
 body .shell-topbar { background: var(--topbar-bg) !important; }
 body .desktop-sidebar, body .mobile-drawer { background: var(--rail-bg) !important; }
 
