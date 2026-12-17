@@ -5,16 +5,42 @@ export function isWebsiteRoute(path: string): boolean {
   return PUBLIC_WEBSITE_ROUTES.some((route) => route === path);
 }
 
-export const PRODUCT_LINKS = [
-  { label: "Dictionary", href: "/zomidictionary" },
-  { label: "Translate", href: "/zomitranslate" },
-  { label: "Bible", href: "/bible" },
-  { label: "Library", href: "/library" },
-  { label: "Songs & Hymns", href: "/songs" },
-  { label: "Learn", href: "/learning" },
-  { label: "SI", href: "/chat" },
-  { label: "Church Hub", href: "/church-manager/index.html" },
+/**
+ * The tools, in one place. The header's Products menu, the phone menu and the tool rail on tool pages are all built from
+ * this list, so the same tool has the same name and group everywhere. `plain` marks a static page outside the Next.js app.
+ */
+export const TOOL_GROUPS = [
+  { title: "Language tools", items: [
+    { label: "Dictionary", href: "/zomidictionary" },
+    { label: "Translate", href: "/zomitranslate" },
+    { label: "SI Chat", href: "/chat" },
+  ] },
+  { title: "Scripture & worship", items: [
+    { label: "Bible", href: "/bible" },
+    { label: "Songs & Hymns", href: "/songs" },
+    { label: "Church Hub", href: "/church-manager/index.html", plain: true },
+  ] },
+  { title: "Library & learning", items: [
+    { label: "Library", href: "/library" },
+    { label: "Learn", href: "/learning" },
+  ] },
 ] as const;
+
+export type ToolLink = { label: string; href: string; plain?: boolean };
+
+/** Every tool, flat, in menu order. */
+export const PRODUCT_LINKS: readonly ToolLink[] = TOOL_GROUPS.flatMap((group): readonly ToolLink[] => group.items);
+
+/** The site pages that sit beside the tools in the header (and at the end of the phone menu). */
+export const SITE_LINKS = [
+  { label: "Bookstore", href: "/bookstore" },
+  { label: "Publisher", href: "/publisher" },
+] as const;
+
+/** Whether a path belongs to one of the tools (the Products menu shows it as the current section). */
+export function isToolPath(path: string): boolean {
+  return PRODUCT_LINKS.some(({ href, plain }) => !plain && (path === href || path.startsWith(`${href}/`)));
+}
 
 export const RESOURCE_LINKS = [
   { label: "Resources & sources", href: "/resources" },

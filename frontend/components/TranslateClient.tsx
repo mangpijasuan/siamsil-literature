@@ -230,7 +230,7 @@ export default function TranslateClient({
 
   return (
     <div className="tr-root tr-workbench-page">
-      <h1 className="tr-sr-only">Siamsil Translate</h1>
+      <h1 className="tool-heading">Siamsil Translate</h1>
 
       <div className="tr-body tr-workbench-body">
        <div className="tr-layout">

@@ -278,7 +278,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
     <div className="dict-root" data-searching={searching ? "true" : undefined} data-query-active={query && activeLetter === "All" ? "true" : undefined}>
       {/* ── Page header ── */}
       <div className="dict-header">
-        <h1 className="dict-sr-only">Siamsil Dictionary</h1>
+        <h1 className="tool-heading">Siamsil Dictionary</h1>
 
         <Link
           href={hrefFor({ dir: direction === "en-ctd" ? "ctd-en" : "en-ctd" })}
