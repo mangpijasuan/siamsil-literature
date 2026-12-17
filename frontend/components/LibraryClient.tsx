@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { IconArrow, IconBook, IconCross, IconLibrary, IconMusic, IconSearch } from "./Icons";
+import { IconArrow, IconBook, IconCross, IconMusic, IconSearch } from "./Icons";
+import PageBand from "@/components/PageBand";
 
 type LibraryItem = {
   id: string;
@@ -92,20 +93,15 @@ export default function LibraryClient() {
   }, [category, query]);
 
   return (
+    <>
+    <PageBand kicker="Siamsil Library" title="Zomi Library" intro="Read, learn, and help preserve the literature and living memory of the Zomi people.">
+      <label className="library-search">
+        <IconSearch size={17} />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Search books, collections, or topics…" aria-label="Search books, collections, or topics" />
+        {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear library search">×</button>}
+      </label>
+    </PageBand>
     <div className="library-page">
-      <section className="library-hero">
-        <div className="library-hero-copy">
-          <span className="library-kicker"><IconLibrary size={15} /> Siamsil Library</span>
-          <h1 className="font-playfair">Zomi Library</h1>
-          <p>Read, learn, and help preserve the literature and living memory of the Zomi people.</p>
-        </div>
-        <div className="library-hero-mark" aria-hidden="true"><IconLibrary size={46} filled /></div>
-        <label className="library-search">
-          <IconSearch size={17} />
-          <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Search books, collections, or topics…" />
-          {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear library search">×</button>}
-        </label>
-      </section>
 
       <section className="library-content">
         <div className="library-summary">
@@ -184,5 +180,6 @@ export default function LibraryClient() {
       </section>
       <div className="screen-pad" />
     </div>
+    </>
   );
 }

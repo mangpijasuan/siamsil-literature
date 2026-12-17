@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import PageBand from "@/components/PageBand";
 
 type Song = { id: string; title: string; lyrics?: string; number?: string | number; author?: string; source?: string; reviewed?: boolean };
 type SongsResponse = { songs: Song[] };
@@ -47,13 +47,9 @@ export default function SongsClient() {
   }
 
   return (
-    <main style={{ maxWidth: 960, margin: "0 auto", padding: "32px 20px 100px", color: "var(--ds-ink)" }}>
-      <Link href="/library" style={{ color: "var(--ds-ink)", fontSize: 14, display: "inline-flex", alignItems: "center", minHeight: 32 }}>← Zomi Library</Link>
-      <header style={{ margin: "28px 0", padding: 28, borderRadius: 20, background: "linear-gradient(125deg,#232323,#3c3c3c)", color: "white" }}>
-        <p style={{ color: "#b9b9b9", fontWeight: 700, letterSpacing: 2, fontSize: 12 }}>SIAMSIL LIBRARY · FREE</p>
-        <h1 className="font-playfair" style={{ fontSize: "clamp(28px,5vw,42px)", margin: "10px 0" }}>Zomi Songs & Hymns</h1>
-        <p style={{ opacity: .8 }}>La leh Phatna Late — preserve and read Zomi worship songs.</p>
-      </header>
+    <>
+    <PageBand back={{ href: "/library", label: "Zomi Library" }} kicker="Siamsil Library · Free" title="Zomi Songs & Hymns" intro="La leh Phatna Late — preserve and read Zomi worship songs." />
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: "28px 20px 100px", color: "var(--ds-ink)" }}>
       {active ? (
         <article style={{ background: "var(--surface)", borderRadius: 18, padding: "24px 22px" }}>
           <button type="button" onClick={() => setActive(null)} style={{ marginBottom: 20 }}>← All songs</button>
@@ -87,6 +83,7 @@ export default function SongsClient() {
           </div>
         </section>
       )}
-    </main>
+    </div>
+    </>
   );
 }
