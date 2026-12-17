@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader";
+import BottomNav from "@/components/BottomNav";
 import { isWebsiteRoute, TOOL_GROUPS, type ToolLink } from "@/lib/literature";
 import { usePathname } from "next/navigation";
 import { IconAI, IconAcademic, IconBook, IconCross, IconHome, IconLibrary, IconMusic, IconTranslate } from "./Icons";
@@ -66,6 +67,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
         <a className="skip-to-content" href="#main-content">Skip to main content</a>
         <PublicHeader key={pathname} pathname={pathname} />
         <main id="main-content" tabIndex={-1}>{children}</main>
+        <BottomNav />
       </div>
     );
   }
@@ -80,6 +82,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
         </aside>
         <main id="main-content" className="app-main" tabIndex={-1}>{children}</main>
       </div>
+      <BottomNav />
     </>
   );
 }

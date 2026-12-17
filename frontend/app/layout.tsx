@@ -12,6 +12,7 @@ import "./monochrome.css";
 import "./navigation.css";
 import "./states.css";
 import "./command-bar.css";
+import "./tab-bar.css";
 
 const inter = Inter({
   subsets: ["latin"],

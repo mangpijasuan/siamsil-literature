@@ -37,6 +37,29 @@ export const SITE_LINKS = [
   { label: "Publisher", href: "/publisher" },
 ] as const;
 
+/**
+ * The phone tab bar (components/BottomNav.tsx): the five places people go most. Each tab also lights up for the pages
+ * under it (`match`). Everything else is in the header's Menu.
+ */
+export const TAB_BAR = [
+  { label: "Dictionary", href: "/zomidictionary", match: ["/zomidictionary"] },
+  { label: "Bible", href: "/bible", match: ["/bible"] },
+  { label: "Translate", href: "/zomitranslate", match: ["/zomitranslate"] },
+  { label: "Library", href: "/library", match: ["/library", "/songs", "/learning"] },
+  { label: "Workspace", href: "/workspace", match: ["/workspace", "/profile"] },
+] as const;
+
+/** The tab for a page, or null (the home page, About, a 404 and the like light up no tab). */
+export function activeTab(path: string): string | null {
+  const tab = TAB_BAR.find(({ match }) => match.some((href) => path === href || path.startsWith(`${href}/`)));
+  return tab ? tab.href : null;
+}
+
+/** Pages with their own controls pinned to the bottom of the screen have no tab bar: SI Chat's message box. */
+export function hidesTabBar(path: string): boolean {
+  return path === "/chat" || path.startsWith("/chat/");
+}
+
 /** Whether a path belongs to one of the tools (the Products menu shows it as the current section). */
 export function isToolPath(path: string): boolean {
   return PRODUCT_LINKS.some(({ href, plain }) => !plain && (path === href || path.startsWith(`${href}/`)));
