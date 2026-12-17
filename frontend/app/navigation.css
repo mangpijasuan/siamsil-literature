@@ -41,3 +41,12 @@ html[data-bible-focus="true"] .literature-header :is(.literature-nav, .public-st
 
 /* Tool names, now in the page instead of in a top bar. */
 .tool-heading { margin: 4px 0 14px; font-size: clamp(20px, 2.2vw, 26px); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; color: var(--ds-ink); }
+
+/* ── One headline font (owner's choice, A): page titles (h1) and section headings (h2) in the serif, Playfair Display, on
+   every page. Headings inside cards and panels, the mono label "Siamsil in numbers", and the Bible reader's own typography
+   stay as they are; body text, menus, buttons and cards stay in the sans. ── */
+html:not(:has(.studio-root)) main :is(h1, h2):not(.sl-ledger-title):not(:is(.ws-panel-head, .dict-reference-guide, .sr-panel, .sr-daily-card, .sr-daily-heading, .sb-root, footer) *) {
+  font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
