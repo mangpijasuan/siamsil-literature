@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import type { BibleVersionBook, BibleVersionChapter, BibleVersionInfo } from "@/lib/api";
 import { bibleChapterPath } from "@/lib/site";
+import PageBand from "@/components/PageBand";
 
 type Props = {
   searchParams: Promise<{ book?: string; chapter?: string; testament?: string; v?: string; compare?: string }>;
@@ -141,13 +142,12 @@ async function WorkbookBible({
 
   return (
     <>
-      <header className="page-header-compact">
-        <span className="font-playfair" style={{ color: "var(--white)", fontSize: 20, fontWeight: 700 }}>Bible Hub</span>
+      <PageBand kicker="Laisiangtho" title="Bible Hub" intro="Read and search the Zomi Bible versions Siamsil may display.">
         <div className="testament-tabs">
           <Link href="/bible?testament=old" className={`testament-tab${activeTestament === "old" ? " active" : ""}`}>Old Testament</Link>
           <Link href="/bible?testament=new" className={`testament-tab${activeTestament === "new" ? " active" : ""}`}>New Testament</Link>
         </div>
-      </header>
+      </PageBand>
 
       {(notice || error) && <div className="bv-error" role="alert">{notice || error}</div>}
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./services.css";
+import PageBand from "@/components/PageBand";
 
 export const metadata: Metadata = {
   title: "Technology Services",
@@ -19,12 +20,9 @@ const services = [
 
 export default function ServicesPage() {
   return <div className="svc-page">
-    <header className="svc-hero">
-      <p className="svc-eyebrow">SIAMSIL TECHNOLOGIES · SERVICES</p>
-      <h1>Technology built around your mission.</h1>
-      <p>From a modern website to a connected application, Siamsil explores practical digital solutions for businesses, churches, and communities.</p>
+    <PageBand kicker="SIAMSIL TECHNOLOGIES · SERVICES" title="Technology built around your mission." intro="From a modern website to a connected application, Siamsil explores practical digital solutions for businesses, churches, and communities.">
       <div className="svc-actions"><Link href="/products" className="svc-primary">Explore products</Link><Link href="/about" className="svc-secondary">About Siamsil</Link></div>
-    </header>
+    </PageBand>
     <div className="svc-content">
       <div className="svc-section-head"><p className="svc-eyebrow">WHAT WE CAN BUILD</p><h2>Services & solutions</h2><p>These are service areas, not claims of completed client engagements or guaranteed availability.</p></div>
       <div className="svc-grid">{services.map((service, index) => <article className="svc-card" key={service.title}>

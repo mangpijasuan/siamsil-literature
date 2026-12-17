@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppearanceSelect from "@/components/AppearanceSelect";
+import PageBand from "@/components/PageBand";
 import { useCallback, useEffect, useState } from "react";
 import { IconArrow, IconBook, IconCross, IconSearch, IconTranslate } from "@/components/Icons";
 import { bibleHref } from "@/lib/bible/references";
@@ -89,12 +90,11 @@ export default function WorkspaceClient() {
   ];
 
   return (
+    <>
+    <PageBand kicker="On this device" title="My Workspace" intro="Your saved words, translations, Bible bookmarks, and learning progress.">
+      <p className="page-band-note">Saved in this browser only. Sync is not available yet. Clearing browser data removes these items.</p>
+    </PageBand>
     <div className="ws">
-      <header className="ws-header">
-        <h1>My Workspace</h1>
-        <p className="ws-lede">Your saved words, translations, Bible bookmarks, and learning progress.</p>
-        <p className="ws-storage-note">Saved in this browser only. Sync is not available yet. Clearing browser data removes these items.</p>
-      </header>
 
       <div className="ws-grid">
         <Section id="ws-words" title="Saved words" action={<Link href="/zomidictionary">Dictionary →</Link>}>
@@ -251,5 +251,6 @@ export default function WorkspaceClient() {
         <p className="ws-status" role="status" aria-live="polite">{message}</p>
       </section>
     </div>
+    </>
   );
 }

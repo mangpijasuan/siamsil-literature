@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { LearningEntry } from "@/lib/api";
+import PageBand from "@/components/PageBand";
 
 type Props = { groups: Record<string, LearningEntry[]>; error: string | null };
 
@@ -31,11 +32,13 @@ export default function LearningClient({ groups, error }: Props) {
   const xpPct = Math.min((xp / xpMax) * 100, 100);
 
   return (
+    <>
+    <PageBand kicker="Siamsil Learning" title="Learning Hub" intro="Practise everyday phrases reviewed by Zomi teachers, and prepare for the citizenship test." />
     <div className="learning-page">
-      {/* ── Header ── */}
-      <header className="page-header learning-header">
+      {/* ── Progress (the page title is in the band above) ── */}
+      <section className="page-header learning-header" aria-label="Your progress">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <span className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 20, fontWeight: 700 }}>Learning Hub</span>
+          <span className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 20, fontWeight: 700 }}>Your progress</span>
           <span style={{ fontSize: 20 }}>🔥</span>
         </div>
 
@@ -56,7 +59,7 @@ export default function LearningClient({ groups, error }: Props) {
             </div>
           </div>
         </div>
-      </header>
+      </section>
 
       {/* ── Continue card ── */}
       <div style={{ margin: "-18px 16px 12px", background: "var(--ds-surface)", borderRadius: 16, padding: 16, border: "1px solid var(--ds-line)" }}>
@@ -157,5 +160,6 @@ export default function LearningClient({ groups, error }: Props) {
 
       <div className="screen-pad" />
     </div>
+    </>
   );
 }
