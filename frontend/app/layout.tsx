@@ -9,6 +9,7 @@ import "./siamsil-theme.css";
 import "./siamsil-design.css";
 import "./literature.css";
 import "./monochrome.css";
+import "./navigation.css";
 
 const inter = Inter({
   subsets: ["latin"],

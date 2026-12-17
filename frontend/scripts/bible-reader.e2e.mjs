@@ -197,7 +197,7 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
   if (width === 390) {
     await p.click('button[aria-label="Reading settings"]');
     await p.click('.sb-focus-setting:has-text("Enter Focus Mode")');
-    check("mobile Focus Mode hides global navigation and keeps settings available", (await p.$eval(".bottom-nav", (el) => getComputedStyle(el).display)) === "none" && (await p.$eval(".shell-topbar-search-btn", (el) => getComputedStyle(el).display)) === "none" && (await p.$('button[aria-label="Reading settings"]')) !== null);
+    check("mobile Focus Mode hides global navigation and keeps settings available", (await p.$eval(".public-mobile-toggle", (el) => getComputedStyle(el).display)) === "none" && (await p.$('button[aria-label="Reading settings"]')) !== null);
     await p.click('button[aria-label="Reading settings"]');
     await p.click('.sb-focus-setting:has-text("Exit Focus Mode")');
     await p.goto(`${BASE}/bible?v=tdb&compare=web&book=1&chapter=1`, { waitUntil: "networkidle" });
