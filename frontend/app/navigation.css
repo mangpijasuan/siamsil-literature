@@ -63,3 +63,13 @@ html:not(:has(.studio-root)) main .page-band .page-band-title { margin: 0; color
 .page-band .literature-action { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; margin: 0; }
 /* The reading pages' article starts right under the band. */
 .page-band + .st-doc { padding-top: clamp(24px, 4vw, 40px); }
+/* ── One headline font (owner's choice, A): page titles (h1) and section headings (h2) in the serif, Playfair Display, on
+   every page. Headings inside cards and panels, the mono label "Siamsil in numbers", and the Bible reader's own typography
+   stay as they are; body text, menus, buttons and cards stay in the sans. ── */
+html:not(:has(.studio-root)) main :is(h1, h2):not(.sl-ledger-title):not(:is(.ws-panel-head, .dict-reference-guide, .sr-panel, .sr-daily-card, .sr-daily-heading, .sb-root, footer) *) {
+  font-family: var(--font-playfair), Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+.page-band .svc-primary { background: #d4af37; color: #111214 !important; border-color: #d4af37; }
+.page-band .svc-secondary { color: #ffffff !important; border-color: rgba(255, 255, 255, .7); background: transparent; }
