@@ -107,6 +107,7 @@ Part of a blocked or uncleared source can be used before the whole source is cle
 | Bible import, `ml_pipeline/scripts/import_usx_bibles.py` | `display`, `train` | The statuses written into `bible_versions.sqlite`, which the API filters on, come from the policy. |
 | API corpus search, `backend/services/language_engine.py` | `display`; Siamsil AI also `retrieval` | Served only when `SIAMSIL_SERVE_PARALLEL_CORPUS` is on **and** the register clears the corpus, as a whole or as verified subsets (then only their pairs). The switch alone no longer exposes the corpus. |
 | Deploy bundle, `backend/scripts/package_data.py` | — | Carries `rights.json` so the running API can read the register. With none found, the API denies every gated use. |
+| API result permissions, `backend/services/source_rights.py` | `external_llm`, `commercial_inference` | Every dictionary entry, translation match, Siamsil AI source and Bible version carries `permissions` from the register, default deny, so applications built on the API (ZomiGPT) can follow the decisions ([PARTNER_API.md](PARTNER_API.md)). The API labels; the application must honor the labels. |
 
 Application code asks the register through `backend/services/rights.py`:
 

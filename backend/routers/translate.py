@@ -15,7 +15,7 @@ from api_schemas import (
 )
 from database import get_session_factory
 from rate_limit import rate_limited
-from services import user_suggestions
+from services import source_rights, user_suggestions
 from services.bible_lookup import BibleLookup
 from services.bible_versions import get_bible_versions
 from services.data_loader import get_store
@@ -103,6 +103,7 @@ def search_matches(
                 "label": "Verified dictionary" if entry["verified"] else "Dictionary (unreviewed)",
                 "id": entry["id"],
                 "part_of_speech": entry["part_of_speech"],
+                "permissions": entry["permissions"],
             }
         )
 
@@ -116,7 +117,8 @@ def search_matches(
             "daily_use": "Teacher-verified phrase",
             "translation_pair": "Workbook translation pair",
         }.get(source, source)
-        results.append({**item, "label": label, "verified": bool(item.get("verified"))})
+        results.append({**item, "label": label, "verified": bool(item.get("verified")),
+                        "permissions": source_rights.for_result(source)})
 
     side = "ctd" if direction == "ctd-en" else "eng"
     verses = [
@@ -127,6 +129,7 @@ def search_matches(
             "reference": verse["reference"],
             "label": f"Bible: {verse['source']}",
             "verified": False,
+            "permissions": verse["permissions"],
         }
         for verse in BibleLookup(get_bible_versions()).search_side(q, side, limit=3)
         if verse["english"] and verse["zomi"]

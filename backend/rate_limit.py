@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import threading
 import time
 from collections import defaultdict
 
 from fastapi import HTTPException, Request
 
-from settings import get_settings
+from settings import get_settings, parse_partner_keys
+
+PARTNER_HEADER = "X-Siamsil-Key"
 
 WINDOW_SECONDS = 60
 
@@ -39,16 +43,39 @@ class FixedWindowLimiter:
 limiter = FixedWindowLimiter()
 
 
+def partner(request: Request) -> tuple[str, int] | None:
+    """The partner application a request comes from, by its X-Siamsil-Key, with its per-minute allowance.
+
+    None without the header. A header that matches no configured key is refused (401), so a misconfigured partner
+    finds out at once instead of silently sharing the anonymous limit."""
+    key = request.headers.get(PARTNER_HEADER)
+    if key is None:
+        return None
+    configured = get_settings().partner_keys
+    partners = parse_partner_keys(configured.get_secret_value()) if configured is not None else {}
+    digest = hashlib.sha256(key.strip().encode("utf-8")).hexdigest()
+    for known, entry in partners.items():
+        if hmac.compare_digest(known, digest):
+            request.state.partner = entry[0]
+            return entry
+    raise HTTPException(status_code=401, detail="Unknown API key.")
+
+
 def rate_limited(bucket: str, per_minute: int | None = None):
-    """FastAPI dependency enforcing SIAMSIL_RATE_LIMIT_PER_MINUTE for one bucket of routes."""
+    """FastAPI dependency enforcing SIAMSIL_RATE_LIMIT_PER_MINUTE for one bucket of routes, per client address, or a
+    partner application's own allowance when it sends its key (SIAMSIL_PARTNER_KEYS)."""
 
     def dependency(request: Request) -> None:
-        limit = get_settings().rate_limit_per_minute
-        if limit <= 0:
-            return
+        known = partner(request)
+        if known is not None:
+            client, limit = f"partner:{known[0]}", known[1]
+        else:
+            limit = get_settings().rate_limit_per_minute
+            if limit <= 0:
+                return
+            client = request.client.host if request.client else "unknown"
         if per_minute is not None:
             limit = min(limit, per_minute)
-        client = request.client.host if request.client else "unknown"
         retry_after = limiter.hit(client, bucket, limit)
         if retry_after is not None:
             raise HTTPException(

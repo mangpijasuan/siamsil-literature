@@ -714,6 +714,7 @@ export interface components {
             id?: number | null;
             /** Label */
             label?: string | null;
+            permissions?: components["schemas"]["Permissions"] | null;
             /** Reference */
             reference?: string | null;
             /** Source */
@@ -870,6 +871,9 @@ export interface components {
             name: string;
             /** Name Local */
             name_local?: string | null;
+            permissions?: components["schemas"]["Permissions"] | null;
+            /** Rights Source */
+            rights_source?: string | null;
             /** Source Language Iso */
             source_language_iso?: string | null;
             /** Source Name */
@@ -1073,6 +1077,7 @@ export interface components {
             part_of_speech?: string | null;
             /** Part Of Speech Full */
             part_of_speech_full?: string | null;
+            permissions?: components["schemas"]["Permissions"] | null;
             /** Pronunciation */
             pronunciation?: string | null;
             /** Source */
@@ -1440,6 +1445,32 @@ export interface components {
             valid_until: string | null;
         };
         /**
+         * Permissions
+         * @description What a client may do with a result, from Siamsil's rights register (services/source_rights.py). False when a
+         *     use is not cleared or the result cannot be traced to one register entry.
+         */
+        Permissions: {
+            /**
+             * Commercial Inference
+             * @description May be served through a paid product or API.
+             * @default false
+             */
+            commercial_inference: boolean;
+            /**
+             * External Llm
+             * @description May be sent to a third-party AI provider (LLM or embedding API).
+             * @default false
+             */
+            external_llm: boolean;
+            /**
+             * Rights Source
+             * @description The data/rights.json source the result comes from.
+             */
+            rights_source?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
          * Platform
          * @enum {string}
          */
@@ -1580,6 +1611,7 @@ export interface components {
             model?: string | null;
             /** Part Of Speech */
             part_of_speech?: string | null;
+            permissions?: components["schemas"]["Permissions"] | null;
             /** Quality Flags */
             quality_flags?: string[];
             /** Quality Score */

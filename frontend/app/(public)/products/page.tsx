@@ -19,6 +19,10 @@ const available = [
   { name: "SI", detail: "Siamsil Intelligence · Source-grounded language assistance.", href: "/chat" },
   { name: "Church Hub", detail: "A private, in-browser app for members, giving, attendance, events and discipleship classes. Records stay on your device.", href: "/church-manager/index.html" },
 ];
+// Separate services built on the Siamsil API. Their own terms and paid features apply; they are not Siamsil products.
+const builtOnSiamsil = [
+  { name: "ZomiGPT", detail: "An AI chat app for Zomi that uses Siamsil's dictionary and language data through the Siamsil API. A separate service with its own terms and paid features.", href: "https://zomigpt.com", site: "zomigpt.com" },
+];
 const planned = [
   { name: "Siamsil Publisher", detail: "Original manuscripts, rights review and author royalties.", href: "/publisher" },
   { name: "Siamsil Bookstore", detail: "Free and paid digital editions, with purchases through Siamsil Pay when available.", href: "/bookstore" },
@@ -33,6 +37,8 @@ export default function ProductsPage() {
     <div className="svc-content">
       <div className="svc-section-head"><p className="svc-eyebrow">AVAILABLE EXPERIENCES</p><h2>Explore Siamsil</h2></div>
       <div className="svc-grid">{available.map((item) => <Link className="svc-card svc-product" href={item.href} key={item.name}><h3>{item.name}</h3><p>{item.detail}</p><span className="svc-link">Open product →</span></Link>)}</div>
+      <div className="svc-section-head svc-later"><p className="svc-eyebrow">BUILT ON THE SIAMSIL API</p><h2>Apps using Siamsil</h2><p>Separate services that use Siamsil&apos;s language data. Their own terms apply.</p></div>
+      <div className="svc-grid">{builtOnSiamsil.map((item) => <a className="svc-card svc-product" href={item.href} key={item.name} target="_blank" rel="noopener noreferrer"><span className="svc-tag">External site</span><h3>{item.name}</h3><p>{item.detail}</p><span className="svc-link">Visit {item.site} ↗<span className="sr-only"> (opens in a new tab)</span></span></a>)}</div>
       <div className="svc-section-head svc-later"><p className="svc-eyebrow">ROADMAP</p><h2>In development or planned</h2><p>These are not advertised as released products.</p></div>
       <div className="svc-grid">{planned.map((item) => <article className="svc-card" key={item.name}><span className="svc-tag">Not released</span><h3>{item.name}</h3><p>{item.detail}</p>{item.href && <Link className="svc-link" href={item.href}>Explore roadmap →</Link>}</article>)}</div>
     </div>
