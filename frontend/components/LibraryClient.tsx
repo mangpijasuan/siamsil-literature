@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { IconArrow, IconBook, IconCross, IconMusic, IconSearch } from "./Icons";
 import PageBand from "@/components/PageBand";
+import StatusNotice from "@/components/StatusNotice";
 
 type LibraryItem = {
   id: string;
@@ -160,12 +161,7 @@ export default function LibraryClient() {
             })}
           </div>
         ) : (
-          <div className="library-empty">
-            <IconSearch size={28} />
-            <h3 className="font-playfair">No collections found</h3>
-            <p>Try another search or browse a different shelf.</p>
-            <button type="button" onClick={() => { setQuery(""); setCategory("All"); }}>Clear filters</button>
-          </div>
+          <StatusNotice tone="empty" title="No collections found" actions={<button type="button" onClick={() => { setQuery(""); setCategory("All"); }}>Clear filters</button>}>Try another search or browse a different shelf.</StatusNotice>
         )}
       </section>
       <div className="screen-pad" />

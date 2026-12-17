@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import PageBand from "@/components/PageBand";
+import Skeleton from "@/components/Skeleton";
+import StatusNotice from "@/components/StatusNotice";
 
 type Song = { id: string; title: string; lyrics?: string; number?: string | number; author?: string; source?: string; reviewed?: boolean };
 type SongsResponse = { songs: Song[] };
@@ -14,6 +16,7 @@ export default function SongsClient() {
   const [opening, setOpening] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">("loading");
   const [fontSize, setFontSize] = useState(19);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -29,7 +32,8 @@ export default function SongsClient() {
       })
       .catch(() => { if (!controller.signal.aborted) setStatus("unavailable"); });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
+  const retryCatalog = () => { setStatus("loading"); setAttempt(n => n + 1); };
 
   const filtered = useMemo(() => songs.filter(song =>
     [song.title, song.number, song.author].some(value => String(value ?? "").toLowerCase().includes(query.trim().toLowerCase()))
@@ -42,7 +46,7 @@ export default function SongsClient() {
       const data: unknown = await response.json();
       if (!data || typeof data !== "object" || !("song" in data) || !data.song || typeof data.song !== "object" || !("lyrics" in data.song) || typeof data.song.lyrics !== "string") throw new Error("Invalid song");
       setActive(data.song as Song);
-    } catch { setSongError("Could not open this song. Please try again."); }
+    } catch { setSongError("Please choose it again in a moment."); }
     finally { setOpening(false); }
   }
 
@@ -67,11 +71,12 @@ export default function SongsClient() {
         <section>
           <label htmlFor="song-search" style={{ display: "block", fontWeight: 600, marginBottom: 8 }}>Search songs</label>
           <input id="song-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Song title, number, or author…" style={{ width: "100%", padding: 15, border: "1px solid #bcbcbc", borderRadius: 12, background: "var(--surface)", color: "var(--ds-ink)" }} />
-          {status === "loading" && <p role="status" style={{ marginTop: 24 }}>Loading song catalog…</p>}
-          {status === "unavailable" && <p role="status" style={{ marginTop: 24 }}>The song catalog is not connected yet. Please try again later.</p>}
-          {status === "ready" && <p style={{ margin: "18px 0" }}>{filtered.length} songs</p>}
-          {status === "ready" && songs.length === 0 && <p>Song lyrics are awaiting import from the authorized songbook.</p>}
-          {songError && <p role="alert">{songError}</p>}
+          {status === "loading" && <Skeleton label="Loading the song catalog" title={false} lines={0} cards={4} className="songs-skeleton" />}
+          {status === "unavailable" && <StatusNotice tone="unavailable" title="The song catalog isn't connected yet" onRetry={retryCatalog}>Songs appear here once the authorized songbook is connected. You can try again now or come back later.</StatusNotice>}
+          {status === "ready" && songs.length > 0 && <p style={{ margin: "18px 0" }}>{filtered.length} {filtered.length === 1 ? "song" : "songs"}</p>}
+          {status === "ready" && songs.length === 0 && <StatusNotice tone="empty" title="No songs yet">Song lyrics are awaiting import from the authorized songbook.</StatusNotice>}
+          {status === "ready" && songs.length > 0 && filtered.length === 0 && <StatusNotice tone="empty" title="No matching songs" actions={<button type="button" onClick={() => setQuery("")}>Clear search</button>}>Try a different title, number or author.</StatusNotice>}
+          {songError && <StatusNotice tone="error" title="This song couldn't be opened" compact>{songError}</StatusNotice>}
           {opening && <p role="status">Opening song…</p>}
           <div style={{ display: "grid", gap: 10 }}>
             {filtered.map(song => (

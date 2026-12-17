@@ -8,6 +8,7 @@ import "./bible.css";
 import {
   ApiError,
   describeApiError,
+  describeApiProblem,
   getBibleBooks,
   getBibleVersionBooks,
   getBibleVersionChapter,
@@ -16,6 +17,8 @@ import {
 import type { BibleVersionBook, BibleVersionChapter, BibleVersionInfo } from "@/lib/api";
 import { bibleChapterPath } from "@/lib/site";
 import PageBand from "@/components/PageBand";
+import StatusNotice from "@/components/StatusNotice";
+import type { Problem } from "@/lib/problems";
 
 type Props = {
   searchParams: Promise<{ book?: string; chapter?: string; testament?: string; v?: string; compare?: string }>;
@@ -28,20 +31,20 @@ function positiveInt(value: string | undefined) {
 
 // 503 means no versions database is loaded: use the workbook reader. Other failures are errors.
 // Cached per request, so the page and its metadata share one API call.
-const loadVersions = cache(async (): Promise<{ versions: BibleVersionInfo[]; error: string | null }> => {
+const loadVersions = cache(async (): Promise<{ versions: BibleVersionInfo[]; error: Problem | null }> => {
   try {
     return { versions: (await getBibleVersions()).versions, error: null };
   } catch (caught) {
     if (caught instanceof ApiError && caught.status === 503) return { versions: [], error: null };
-    return { versions: [], error: describeApiError(caught, "Bible") };
+    return { versions: [], error: describeApiProblem(caught, "Bible") };
   }
 });
 
-const loadBooks = cache(async (versionId: string): Promise<{ books: BibleVersionBook[]; error: string | null }> => {
+const loadBooks = cache(async (versionId: string): Promise<{ books: BibleVersionBook[]; error: Problem | null }> => {
   try {
     return { books: (await getBibleVersionBooks(versionId)).books, error: null };
   } catch (caught) {
-    return { books: [], error: describeApiError(caught, "Bible") };
+    return { books: [], error: describeApiProblem(caught, "Bible") };
   }
 });
 
@@ -91,7 +94,7 @@ export default async function BiblePage({ searchParams }: Props) {
   const compare = chooseCompanion(versions, version, params.compare);
   const loaded = await loadBooks(version.id);
   const books = loaded.books;
-  let error: string | null = loaded.error;
+  let error: Problem | null = loaded.error;
   const { book, chapter } = chooseChapter(books, params);
 
   let primary: BibleVersionChapter | null = null;
@@ -103,7 +106,7 @@ export default async function BiblePage({ searchParams }: Props) {
       compare ? getBibleVersionChapter(compare.id, book.book_id, chapter) : Promise.resolve(null),
     ]);
     if (first.status === "fulfilled") primary = first.value;
-    else error = describeApiError(first.reason, "Bible");
+    else error = describeApiProblem(first.reason, "Bible");
     if (second.status === "fulfilled") secondary = second.value;
     else secondaryError = describeApiError(second.reason, "Bible");
   }
@@ -127,15 +130,15 @@ export default async function BiblePage({ searchParams }: Props) {
 // Reader for the workbook Bible, used when no Bible versions database is loaded.
 async function WorkbookBible({
   book, chapter, testament, notice,
-}: { book?: string; chapter?: string; testament?: string; notice?: string | null }) {
+}: { book?: string; chapter?: string; testament?: string; notice?: Problem | null }) {
   let books: Awaited<ReturnType<typeof getBibleBooks>>["books"] = [];
-  let error: string | null = null;
+  let error: Problem | null = null;
 
   try {
     const data = await getBibleBooks();
     books = data.books;
   } catch (caught) {
-    error = describeApiError(caught, "Bible");
+    error = describeApiProblem(caught, "Bible");
   }
 
   const activeTestament = testament === "new" ? "new" : "old";
@@ -149,7 +152,7 @@ async function WorkbookBible({
         </div>
       </PageBand>
 
-      {(notice || error) && <div className="bv-error" role="alert">{notice || error}</div>}
+      {(notice || error) && <div className="bv-notice"><StatusNotice problem={notice || error} /></div>}
 
       <BibleReader books={books} activeTestament={activeTestament} bookId={book ? Number(book) : null} chapter={chapter ? Number(chapter) : 1} />
 

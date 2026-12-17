@@ -1,4 +1,5 @@
 import createClient from "openapi-fetch";
+import { problemForStatus, type Problem } from "./problems";
 
 import type { components, paths } from "@/lib/generated/api-types";
 
@@ -374,6 +375,12 @@ export function describeApiError(error: unknown, subject: string): string {
   if (status === 408) return "Siamsil took too long to respond. Please try again.";
   if (status === 0) return "Siamsil can't be reached right now. Check your connection and try again.";
   return "Something went wrong on our side. Please try again.";
+}
+
+/** The same failure as a title, message and retry flag, for the shared StatusNotice (components/StatusNotice.tsx). */
+export function describeApiProblem(error: unknown, subject: string): Problem {
+  const status = error instanceof ApiError ? error.status : 0;
+  return problemForStatus(status, subject, process.env.NODE_ENV === "development");
 }
 
 export { SERVER_API_URL as API_URL };

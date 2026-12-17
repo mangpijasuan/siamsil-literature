@@ -8,6 +8,8 @@ import { pushHistory, useRecentSearches, useSavedWords } from "@/lib/localData";
 import { IconSwap } from "@/components/Icons";
 import { useWordCompletions } from "@/lib/useWordCompletions";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
+import StatusNotice from "@/components/StatusNotice";
+import type { Problem } from "@/lib/problems";
 import { groupByPartOfSpeech } from "@/lib/translate";
 import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
 
@@ -79,7 +81,7 @@ type Props = {
   activeLetter: string;
   direction: "en-ctd" | "ctd-en";
   letters: Array<{ letter: string; count: number }>;
-  error: string | null;
+  error: Problem | null;
   /** Shown on the empty page only. */
   wordOfDay?: DictionaryEntry | null;
 };
@@ -354,9 +356,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
             ))}
           </nav>
 
-          {error && (
-            <div className="dict-error">{error}</div>
-          )}
+          {error && <StatusNotice problem={error} compact />}
 
           {showEmpty && (
             <div className="dict-empty">

@@ -3,8 +3,10 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { LearningEntry } from "@/lib/api";
 import PageBand from "@/components/PageBand";
+import StatusNotice from "@/components/StatusNotice";
+import type { Problem } from "@/lib/problems";
 
-type Props = { groups: Record<string, LearningEntry[]>; error: string | null };
+type Props = { groups: Record<string, LearningEntry[]>; error: Problem | null };
 
 const CATEGORIES = [
   { key: "Alphabet",    icon: "🔤", label: "Alphabet",       desc: "Letters & tones" },
@@ -73,9 +75,7 @@ export default function LearningClient({ groups, error }: Props) {
         </div>
       </div>
 
-      {error && (
-        <div style={{ margin: "0 16px 12px", padding: "12px 16px", borderRadius: 12, background: "#e8e8e8", color: "#5e5e5e", fontSize: 14 }}>{error}</div>
-      )}
+      {error && <div style={{ padding: "0 16px" }}><StatusNotice problem={error} compact /></div>}
 
       <div style={{ padding: "0 16px 12px" }}>
         <Link href="/learning/courses" className="citizenship-learning-card">

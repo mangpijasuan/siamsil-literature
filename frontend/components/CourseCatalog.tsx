@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { LearningEntry } from "@/lib/api";
+import StatusNotice from "@/components/StatusNotice";
 
 export default function CourseCatalog({ groups, unavailable }: { groups: Record<string, LearningEntry[]>; unavailable: boolean }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -29,8 +30,8 @@ export default function CourseCatalog({ groups, unavailable }: { groups: Record<
   return <section aria-labelledby="courses-title">
     <h2 id="courses-title">Browse learning</h2>
     <p>Choose a collection to read its learning items.</p>
-    {unavailable && <p role="status">Zomi collections are temporarily unavailable. Please try again later.</p>}
-    {!unavailable && collections.length === 0 && <p>No Zomi collections are available yet.</p>}
+    {unavailable && <StatusNotice tone="error" title="Zomi collections couldn't be loaded" compact>The citizenship practice below still works. Please try again later for the Zomi collections.</StatusNotice>}
+    {!unavailable && collections.length === 0 && <StatusNotice tone="empty" title="No Zomi collections yet" compact>Collections appear here once teachers have reviewed them.</StatusNotice>}
     <div className="courses-grid">
       {collections.map(([name, items]) => <button type="button" className="courses-card" key={name} onClick={() => setSelected(name)}>
         <strong>{name}</strong><span>{items.length} learning {items.length === 1 ? "item" : "items"}</span><span>Open collection →</span>

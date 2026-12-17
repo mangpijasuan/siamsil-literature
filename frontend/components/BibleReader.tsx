@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { getBibleChapter, BibleBook, BibleVerse } from "@/lib/api";
+import Skeleton from "@/components/Skeleton";
 
 type Props = {
   books: BibleBook[];
@@ -82,7 +83,7 @@ export default function BibleReader({ books, activeTestament, bookId: initialBoo
           {/* Verses */}
           <div style={{ maxHeight: 280, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
             {loading ? (
-              <div style={{ color: "var(--gray)", fontSize: 14, textAlign: "center", padding: 20 }}>Loading…</div>
+              <Skeleton label="Loading the chapter" title={false} lines={5} />
             ) : verses.map(v => (
               <div key={v.verse} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: "var(--gold)", minWidth: 18, marginTop: 3 }}>{v.verse}</span>

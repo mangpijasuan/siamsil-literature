@@ -4,6 +4,8 @@ import { adjacentChapters, alignVerses, bibleHref, bookLabel, NO_COMPARE, readin
 import BibleToolbar from "./BibleToolbar";
 import BibleVerses from "./BibleVerses";
 import { ChevronLeft, ChevronRight } from "./icons";
+import StatusNotice from "@/components/StatusNotice";
+import type { Problem } from "@/lib/problems";
 
 type Props = {
   versions: BibleVersionInfo[];
@@ -15,7 +17,7 @@ type Props = {
   primary: BibleVersionChapter | null;
   secondary: BibleVersionChapter | null;
   secondaryError: string | null;
-  error: string | null;
+  error: Problem | null;
 };
 
 const meta = (item: BibleVersionInfo) => ({
@@ -39,7 +41,7 @@ export default function BibleReader({ versions, version, compare, books, book, c
       <BibleToolbar versions={versions} version={version} compare={compare} books={books} book={book} chapter={chapter} previous={previous} next={next} />
 
       <main className="sb-main" id="bible-text">
-        {error && <div className="sb-alert" role="alert">{error}</div>}
+        {error && <StatusNotice problem={error} className="sb-notice" />}
 
         {book && primary && (
           <article className="sb-page" id="sb-reading-article" aria-labelledby="sb-chapter-title">
