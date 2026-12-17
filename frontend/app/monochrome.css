@@ -56,7 +56,7 @@ html:not(:has(.studio-root)) :is(.sl-hero, .library-hero, .literature-page-hero,
   --ds-link: #ffffff; --ds-focus: var(--si-brand-gold-light);
   background: var(--si-brand-navy) !important; background-image: none !important; color: #ffffff; border-color: rgba(255, 255, 255, .3);
 }
-html:not(:has(.studio-root)) .sl-hero { border-bottom: 3px solid var(--si-brand-gold); }
+html:not(:has(.studio-root)) :is(.sl-hero, .page-band) { border-bottom: 3px solid var(--si-brand-gold); }
 html:not(:has(.studio-root)) .sl-hero .sl-title em { text-decoration-color: var(--si-brand-gold); }
 html:not(:has(.studio-root)) .sl-hero .sl-badge { border-color: var(--si-brand-gold); }
 html:not(:has(.studio-root)) .sl-hero .sl-badge code { color: var(--si-brand-gold-light); }

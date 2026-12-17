@@ -154,8 +154,6 @@ html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-
 .dict-search-form, .tr-input-card { background: #fff; color: #1f1f1f; }
 .dict-az-letter { color: var(--ds-ink-2); }
 .library-card-meta .available { color: var(--ds-link); }
-.library-summary, .library-summary-label { color: var(--ds-ink-3); }
-.library-summary { background: var(--ds-surface); }
 html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .cat-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #d2d2d2; }
 html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .dict-detail-zomi { color: var(--ds-link); }
 .library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }

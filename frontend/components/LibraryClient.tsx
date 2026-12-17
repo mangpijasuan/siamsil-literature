@@ -100,25 +100,15 @@ export default function LibraryClient() {
         <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder="Search books, collections, or topics…" aria-label="Search books, collections, or topics" />
         {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear library search">×</button>}
       </label>
+      <dl className="page-band-stats" aria-label="Library at a glance">
+        <div><dt>Available collections</dt><dd>4</dd></div>
+        <div><dt>Planned collections</dt><dd>2</dd></div>
+        <div><dt>Bible books</dt><dd>66</dd></div>
+      </dl>
     </PageBand>
     <div className="library-page">
 
       <section className="library-content">
-        <div className="library-summary">
-          <div>
-            <span className="library-summary-number">4</span>
-            <span className="library-summary-label">Available collections</span>
-          </div>
-          <div>
-            <span className="library-summary-number">2</span>
-            <span className="library-summary-label">Planned collections</span>
-          </div>
-          <div>
-            <span className="library-summary-number">66</span>
-            <span className="library-summary-label">Bible books</span>
-          </div>
-        </div>
-
         <div className="library-section-head">
           <div>
             <span className="gold-label">Browse the collection</span>

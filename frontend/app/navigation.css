@@ -73,3 +73,11 @@ html:not(:has(.studio-root)) main :is(h1, h2):not(.sl-ledger-title):not(:is(.ws-
 }
 .page-band .svc-primary { background: #d4af37; color: #111214 !important; border-color: #d4af37; }
 .page-band .svc-secondary { color: #ffffff !important; border-color: rgba(255, 255, 255, .7); background: transparent; }
+/* Figures inside a band (Library): gold serif numbers over white labels, divided by thin lines; part of the band, not overlapping its edge. */
+.page-band-stats { display: flex; flex-wrap: wrap; margin: 4px 0 0; padding: 0; }
+.page-band-stats > div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 2px 24px; border-left: 1px solid rgba(255, 255, 255, .28); }
+.page-band-stats > div:first-child { padding-left: 0; border-left: 0; }
+.page-band-stats dd { margin: 0; font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-size: clamp(24px, 2.6vw, 30px); font-weight: 700; line-height: 1; color: #f4ce65; }
+.page-band-stats dt { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #e0e4ea; }
+@media (max-width: 420px) { .page-band-stats > div { padding: 2px 14px; } .page-band-stats dt { font-size: 10px; letter-spacing: .06em; } }
+@media (max-width: 520px) { .page-band-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; } .page-band-stats > div { padding: 2px 12px; } .page-band-stats dt { font-size: 10px; letter-spacing: .05em; line-height: 1.3; } }
