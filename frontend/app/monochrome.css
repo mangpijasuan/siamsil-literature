@@ -91,7 +91,8 @@ html:not(:has(.studio-root)) body .literature-header .public-signin, html:not(:h
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list, .public-mobile-menu:not([hidden])) { background: var(--si-header-menu); border-color: rgba(255, 255, 255, .35); }
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: rgba(255, 255, 255, .14); }
 html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar :is(a, button):focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 2px; }
-html:not(:has(.studio-root)) :is(.literature-header, body:not(:has(.sb-root)) .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
+/* Header images go white, except the books-and-quill logo, which keeps its own colours (inverting it made it grey and blurred). */
+html:not(:has(.studio-root)) :is(.literature-header, body:not(:has(.sb-root)) .shell-topbar) :is(.literature-emblem, img):not(.literature-books-logo) { filter: grayscale(1) invert(1) brightness(1.05); }
 html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
 
 /* ── Pricing plans: colour in the cards. Free is the available plan (gold), Starter is navy-edged, Pro is the highlighted navy card. ── */
