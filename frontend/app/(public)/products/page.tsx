@@ -32,7 +32,7 @@ export default function ProductsPage() {
     </PageBand>
     <div className="svc-content">
       <div className="svc-section-head"><p className="svc-eyebrow">AVAILABLE EXPERIENCES</p><h2>Explore Siamsil</h2></div>
-      <div className="svc-grid">{available.map((item) => <Link className="svc-card svc-product" href={item.href} key={item.name}><span className="svc-tag">Explore</span><h3>{item.name}</h3><p>{item.detail}</p><span className="svc-link">Open product →</span></Link>)}</div>
+      <div className="svc-grid">{available.map((item) => <Link className="svc-card svc-product" href={item.href} key={item.name}><h3>{item.name}</h3><p>{item.detail}</p><span className="svc-link">Open product →</span></Link>)}</div>
       <div className="svc-section-head svc-later"><p className="svc-eyebrow">ROADMAP</p><h2>In development or planned</h2><p>These are not advertised as released products.</p></div>
       <div className="svc-grid">{planned.map((item) => <article className="svc-card" key={item.name}><span className="svc-tag">Not released</span><h3>{item.name}</h3><p>{item.detail}</p>{item.href && <Link className="svc-link" href={item.href}>Explore roadmap →</Link>}</article>)}</div>
     </div>

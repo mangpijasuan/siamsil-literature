@@ -1,0 +1,64 @@
+/* ── Visual calm-down (loaded last). Fewer outlines, one set of sizes, no drop shadows on flat cards. ──
+   Type scale: 12 · 14 · 16 · 18 · 20 · 24 · 28 px (page titles are larger and set by the band and headline rules).
+   Corners: 8 small tiles, 10 controls and cards, 12 large panels, round for pills and tags.
+   Outlines stay where they separate content from the page (cards, fields, buttons); icon tiles and tags inside a card
+   use a soft fill instead of a second outline, and lists inside a panel use thin dividers. Studio is not touched. */
+html:not(:has(.studio-root)) {
+  --calm-radius-tile: 8px; --calm-radius: 10px; --calm-radius-panel: 12px;
+  --calm-fill: var(--ds-surface-2);
+}
+
+/* 1. Icon tiles and tags inside cards: a soft fill, no outline of their own. */
+html:not(:has(.studio-root)) main :is(.sl-pillar-icon, .sr-feature-icon, .sr-daily-icon, .literature-publishing-icon, .citizenship-learning-flag) {
+  border-color: transparent !important; background: var(--calm-fill); border-radius: var(--calm-radius-tile);
+}
+html:not(:has(.studio-root)) main :is(.sl-pillar-tag, .literature-status, .svc-tag) {
+  border-color: transparent !important; background: var(--calm-fill); border-radius: 999px; padding: 3px 10px;
+  font-size: 12px; letter-spacing: .06em;
+}
+/* The Experimental mark keeps its red: it is a status people must notice. */
+html:not(:has(.studio-root)) main .sl-pillars li:nth-child(2) .sl-pillar-tag { border: 1px dashed var(--ds-red-text) !important; background: transparent; }
+
+/* 2. Lists inside a panel: dividers, not a box per row. */
+html:not(:has(.studio-root)) main :is(.sr-panel, .dict-detail) li {
+  border-width: 0 0 1px !important; border-radius: 0 !important; background: transparent;
+}
+html:not(:has(.studio-root)) main :is(.sr-panel, .dict-detail) li:last-child { border-bottom-width: 0 !important; }
+
+/* 3. No drop shadows on flat cards and tabs; hover shows a border change instead. */
+html:not(:has(.studio-root)) main :is(.svc-card, .svc-product, .tr-mode, .tr-gtab, .library-card, .ws-panel, .courses-card) { box-shadow: none !important; }
+html:not(:has(.studio-root)) main .svc-product:hover { transform: none; border-color: var(--ds-line-strong); }
+
+/* 4. Corners */
+html:not(:has(.studio-root)) main :is(.sr-panel, .sl-involved-card, .sl-pillars, .svc-card, .literature-plan, .literature-publishing-card, .ws-panel, .library-card) { border-radius: var(--calm-radius-panel); }
+html:not(:has(.studio-root)) main :is(.dict-detail, .tr-gbar, .learning-header, .page-header.learning-header) { border-radius: var(--calm-radius-panel) !important; }
+html:not(:has(.studio-root)) main :is(.library-search, .si-new-chat, .cmdk-trigger) { border-radius: var(--calm-radius); }
+html:not(:has(.studio-root)) main :is(.tr-suggestion, .si-mode) { border-radius: 999px; }
+
+/* 5. Type scale: small labels 12, small text 14, body 16, lead 18–20, card titles 20, section titles 24. */
+html:not(:has(.studio-root)) main :is(.literature-kicker, .gold-label, .sr-eyebrow, .sr-trust-index, .dict-entry-kicker, .library-cover-category, .library-card-action, .available, .soon, .tr-auto-note, .si-history-label, .si-history-note, .si-mode, .si-composer-hint, .si-count, .si-composer-disclaimer, .library-summary-label) { font-size: 12px !important; }
+html:not(:has(.studio-root)) main :is(.sl-try-note, .sl-chip, .sr-trust-line, .sr-feature-copy, .sr-account-note, .sr-more, .svc-link, .testament-tab, .status-notice-hint, .sr-footer-language, .sr-footer-source, .page-band-stats dt) { font-size: 14px !important; }
+html:not(:has(.studio-root)) main :is(.sl-pillar-text, .sr-cta, .tr-mode, .tr-gtab, .tr-pill, .tr-output-placeholder, .status-notice-title) { font-size: 16px !important; }
+html:not(:has(.studio-root)) main .status-notice-message, html:not(:has(.studio-root)) main .status-notice-message p { font-size: 14px !important; }
+html:not(:has(.studio-root)) main :is(.sl-lede) { font-size: 20px !important; }
+html:not(:has(.studio-root)) main :is(.dict-active-language) { font-size: 18px !important; }
+html:not(:has(.studio-root)) main :is(.svc-card h3, .literature-plan h3, .literature-publishing-card h3) { font-size: 20px !important; }
+html:not(:has(.studio-root)) main :is(.sr-feature h3, .sr-panel h3) { font-size: 16px !important; }
+html:not(:has(.studio-root)) main :is(.ws-panel h2, .library-section-head h2, .dict-detail h2, .sr-panel h2) { font-size: 24px !important; }
+html:not(:has(.studio-root)) main .tool-heading { font-size: 24px !important; }
+html:not(:has(.studio-root)) main .si-toolbar h1 { font-size: 20px !important; }
+@media (max-width: 600px) {
+  html:not(:has(.studio-root)) main :is(.ws-panel h2, .library-section-head h2, .dict-detail h2, .sr-panel h2) { font-size: 20px !important; }
+  html:not(:has(.studio-root)) main .sl-lede { font-size: 18px !important; }
+}
+
+/* 6. The daily card's status chips: a fill, not an outline inside the card's outline. */
+html:not(:has(.studio-root)) main :is(.sr-daily-meta, .sr-status) { border-color: transparent !important; }
+html:not(:has(.studio-root)) main .sr-status { background: var(--calm-fill); border-radius: 999px; }
+
+/* 7. More sizes onto the scale */
+html:not(:has(.studio-root)) main :is(.alpha-chip, .status-notice-retry, .tr-workbench-page summary) { font-size: 14px !important; }
+html:not(:has(.studio-root)) main .sr-daily-quote { font-size: 24px !important; }
+html:not(:has(.studio-root)) main .sl-figure-text { font-size: 20px !important; }
+html:not(:has(.studio-root)) main .ws h2 { font-size: 24px !important; }
+@media (max-width: 600px) { html:not(:has(.studio-root)) main .ws h2 { font-size: 20px !important; } }
