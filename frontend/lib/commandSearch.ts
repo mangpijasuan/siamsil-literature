@@ -56,15 +56,19 @@ export function matchPages(query: string, limit = 5): PageResult[] {
 type KeyLike = { key: string; metaKey?: boolean; ctrlKey?: boolean; altKey?: boolean; defaultPrevented?: boolean };
 type TargetLike = { tagName?: string; isContentEditable?: boolean; type?: string } | null;
 
+/** Whether an element takes typed text (so a keyboard is open on a phone, and "/" is a character, not a shortcut). */
+export function isTextEntry(target: TargetLike): boolean {
+  const tag = target?.tagName?.toUpperCase();
+  return Boolean(target?.isContentEditable) || tag === "TEXTAREA" || tag === "SELECT"
+    || (tag === "INPUT" && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes((target?.type ?? "text").toLowerCase()));
+}
+
 /** ⌘K / Ctrl+K open the bar from anywhere; "/" opens it unless the person is typing in a field. */
 export function opensCommandBar(event: KeyLike, target: TargetLike): boolean {
   if (event.defaultPrevented || event.altKey) return false;
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") return true;
   if (event.key !== "/" || event.metaKey || event.ctrlKey) return false;
-  const tag = target?.tagName?.toUpperCase();
-  const typing = target?.isContentEditable || tag === "TEXTAREA" || tag === "SELECT"
-    || (tag === "INPUT" && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes((target?.type ?? "text").toLowerCase()));
-  return !typing;
+  return !isTextEntry(target);
 }
 
 /** Dictionary results page for a word (English or Zomi: the page picks the direction). */

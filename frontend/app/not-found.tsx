@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BottomNav from "@/components/BottomNav";
 import SidebarNav from "@/components/SidebarNav";
 import StatusNotice from "@/components/StatusNotice";
 
@@ -12,7 +11,7 @@ export default function NotFound() {
   return (
     <>
       <SidebarNav>
-        <main className="page-state page-state-center">
+        <div className="page-state page-state-center">
           <p className="page-state-code" aria-hidden="true">404</p>
           <StatusNotice
             tone="empty"
@@ -27,9 +26,8 @@ export default function NotFound() {
               <button type="submit">Search</button>
             </form>
           </StatusNotice>
-        </main>
+        </div>
       </SidebarNav>
-      <BottomNav />
     </>
   );
 }

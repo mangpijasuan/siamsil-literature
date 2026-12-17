@@ -1,57 +1,59 @@
 "use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconHome, IconBook, IconCross, IconTranslate } from "./Icons";
-import { isWebsiteRoute } from "@/lib/literature";
+import { IconBook, IconCross, IconLibrary, IconTranslate } from "./Icons";
+import { TAB_BAR, activeTab, hidesTabBar } from "@/lib/literature";
+import { isTextEntry } from "@/lib/commandSearch";
 
-const TABS = [
-  { href: "/", Icon: IconHome, label: "Home" },
-  { href: "/zomidictionary", Icon: IconBook, label: "Dictionary" },
-  { href: "/zomitranslate", Icon: IconTranslate, label: "Translate" },
-  { href: "/bible", Icon: IconCross, label: "Bible" },
-];
-
-// Full-screen tools: no floating bar over their controls. The menu button in the top bar reaches every page.
-const TOOL_PAGES = ["/zomitranslate", "/zomidictionary", "/bible", "/workspace"];
-
-const MORE_PAGES = ["/church-manager", "/library", "/songs", "/learning", "/chat", "/workspace", "/profile"];
-
-function MoreIcon() {
+function IconWorkspace({ size = 22, filled = false }: { size?: number; filled?: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-      <path d="M5 7h14M5 12h14M5 17h14" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1Z" />
     </svg>
   );
 }
 
+const ICONS: Record<string, (props: { size?: number; filled?: boolean }) => React.ReactNode> = {
+  "/zomidictionary": IconBook,
+  "/bible": IconCross,
+  "/zomitranslate": IconTranslate,
+  "/library": IconLibrary,
+  "/workspace": IconWorkspace,
+};
+
+/**
+ * The phone tab bar: Dictionary, Bible, Translate, Library and Workspace, one tap away on every page (phones only; wider
+ * screens have the header and the tool rail). It steps aside while the keyboard is open, so it never sits on top of it.
+ */
 export default function BottomNav() {
   const pathname = usePathname();
-  // Pages that live behind "More" light it up, so the bar shows where you are. Only these known pages count,
-  // so an unknown address (a 404) highlights nothing.
-  const onMorePage = MORE_PAGES.some((href) => pathname.startsWith(href));
+  const current = activeTab(pathname);
+  const [typing, setTyping] = useState(false);
 
-  if (isWebsiteRoute(pathname) || TOOL_PAGES.includes(pathname) || pathname === "/learning/citizenship") return null;
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => setTyping(isTextEntry(event.target as HTMLElement | null));
+    const onFocusOut = () => setTyping(false);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => { document.removeEventListener("focusin", onFocusIn); document.removeEventListener("focusout", onFocusOut); };
+  }, []);
+
+  if (hidesTabBar(pathname)) return null;
 
   return (
-    <nav className="bottom-nav" aria-label="Main sections">
-      {TABS.map(({ href, Icon, label }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+    <nav className={`tab-bar${typing ? " is-typing" : ""}`} aria-label="Main sections">
+      {TAB_BAR.map(({ href, label }) => {
+        const active = current === href;
+        const Icon = ICONS[href];
         return (
-          <Link
-            key={href}
-            href={href}
-            className={`nav-item${active ? " active" : ""}`}
-            aria-current={active ? "page" : undefined}
-          >
-            <span className="nav-icon"><Icon size={20} filled={active} /></span>
-            <span className="nav-label">{label}</span>
+          <Link key={href} href={href} className={`tab-bar-item${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined}>
+            <span className="tab-bar-icon"><Icon size={22} filled={active} /></span>
+            <span className="tab-bar-label">{label}</span>
           </Link>
         );
       })}
-      <button type="button" className={`nav-item${onMorePage ? " active" : ""}`} aria-current={onMorePage ? "true" : undefined} onClick={() => window.dispatchEvent(new Event("siamsil:open-menu"))}>
-        <span className="nav-icon"><MoreIcon /></span>
-        <span className="nav-label">More</span>
-      </button>
     </nav>
   );
 }

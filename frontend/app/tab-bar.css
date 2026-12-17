@@ -1,0 +1,29 @@
+/* Phone tab bar (components/BottomNav.tsx). Phones only (under 768px); the same deep navy as the header, a gold mark on
+   the current tab. It sits above the home indicator (safe area) and steps aside while the keyboard is open. White on
+   #0f1a2b is 17:1; the inactive labels (#c9d0da) are 11:1; the gold (#f4ce65) is 12:1. */
+.tab-bar { display: none; }
+@media (max-width: 767px) {
+  .tab-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: var(--si-header-navy, #0f1a2b); border-top: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 -6px 18px rgba(8, 15, 28, .18);
+    transition: transform .18s ease;
+  }
+  .tab-bar.is-typing { transform: translateY(110%); }
+  .tab-bar-item { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 54px; padding: 4px 2px; border-radius: 10px; color: #c9d0da; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tab-bar-item:active { background: rgba(255, 255, 255, .08); }
+  .tab-bar-item.is-active { color: #ffffff; }
+  .tab-bar-item.is-active .tab-bar-icon { color: #f4ce65; }
+  .tab-bar-item.is-active::before { content: ""; position: absolute; top: -4px; left: 50%; width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: #d4af37; transform: translateX(-50%); }
+  .tab-bar-icon { display: grid; place-items: center; height: 24px; }
+  .tab-bar-label { font-size: 11px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tab-bar-item:focus-visible { outline: 3px solid #f4ce65; outline-offset: -3px; }
+  /* Room under the page so the bar never covers its end (the footer, the last result). */
+  html body:has(.tab-bar) { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) { .tab-bar { transition: none; } }
+/* The Bible reader's focus mode hides all navigation; the tab bar too. */
+html[data-bible-focus="true"] .tab-bar { display: none; }
+html[data-bible-focus="true"] body:has(.tab-bar) { padding-bottom: 0 !important; }
