@@ -1,0 +1,22 @@
+/* Offline support: the banner under the header while offline, and the Available offline page. */
+.offline-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 8px 16px; background: #fbf3dc; color: #3d2f00; font-size: 14px; line-height: 1.4; border-bottom: 1px solid #e8d48a; }
+.offline-banner[hidden] { display: none; }
+.offline-banner a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.offline-banner-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8860b; }
+html[data-app-theme="dark"] .offline-banner { background: #2a2310; color: #f4e2a8; border-bottom-color: #5a4a1a; }
+html[data-app-theme="dark"] .offline-banner-dot { background: #d4af37; }
+
+.offline-page { width: 100%; max-width: 860px; margin: 0 auto; padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 32px) 48px; display: grid; gap: 8px; }
+.offline-group { padding: 20px 0; border-bottom: 1px solid var(--ds-line); }
+.offline-group:last-child { border-bottom: 0; }
+.offline-group h2 { margin: 0 0 10px; font-size: 20px !important; }
+.offline-group ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.offline-group li a { display: flex; align-items: center; min-height: 44px; padding: 8px 2px; border-bottom: 1px solid var(--ds-line); color: var(--ds-ink); font-size: 16px; text-decoration: none; }
+.offline-group li:last-child a { border-bottom: 0; }
+.offline-group li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.offline-group li a::after { content: "→"; margin-left: auto; padding-left: 12px; color: var(--ds-ink-3); }
+.offline-manage p { margin: 0 0 12px; color: var(--ds-ink-2); font-size: 15px; line-height: 1.6; }
+.offline-manage p a { color: var(--ds-link); text-decoration: underline; text-underline-offset: 3px; }
+.offline-clear { min-height: 40px; padding: 8px 16px; border: 1px solid var(--ds-line-strong); border-radius: 10px; background: transparent; color: var(--ds-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.offline-clear:disabled { opacity: .55; cursor: not-allowed; }
+.offline-note { margin: 8px 0 0; color: var(--ds-ink-2); font-size: 14px; }
