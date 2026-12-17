@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import BrandWordmark from "@/components/BrandWordmark";
+import CommandBar from "@/components/CommandBar";
 import { ACCOUNTS_AVAILABLE } from "@/lib/accounts";
 import { RESOURCE_LINKS, SITE_LINKS, TOOL_GROUPS, isToolPath, type ToolLink } from "@/lib/literature";
 
@@ -10,7 +11,7 @@ type Menu = "products" | "resources";
 
 /**
  * The one header for every page: public pages and tool pages alike. The tools come from TOOL_GROUPS, the same list the
- * tool rail uses. `extra` is room for a page-specific control (the Bible search box), shown before My Workspace.
+ * tool rail uses. `extra` is room for a page-specific control, shown before My Workspace. Site search (CommandBar) is on every page.
  */
 export default function PublicHeader({ pathname, extra }: { pathname: string; extra?: ReactNode }) {
   const [open, setOpen] = useState<Menu | null>(null);
@@ -66,6 +67,7 @@ export default function PublicHeader({ pathname, extra }: { pathname: string; ex
     if (event.key === "Escape" && open) { (open === "products" ? productButton : resourceButton).current?.focus(); setOpen(null); }
   }}>
     <Link href="/" aria-label="Siamsil Literature home" className="public-brand" onClick={() => setOpen(null)}><BrandWordmark literatureLogo /></Link>
+    <CommandBar />
     <button ref={mobileButton} type="button" className="public-mobile-toggle" aria-expanded={mobileOpen} aria-controls="public-mobile-menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? "Close" : "Menu"}</button>
     <nav className="literature-nav" aria-label="Main navigation" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null); }}>
       {products}

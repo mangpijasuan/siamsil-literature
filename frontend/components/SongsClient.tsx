@@ -29,6 +29,9 @@ export default function SongsClient() {
         if (!Array.isArray(data.songs)) throw new Error("Invalid song catalog");
         setSongs(data.songs.filter(song => typeof song.id === "string" && typeof song.title === "string"));
         setStatus("ready");
+        // A link to one song (from the site search): /songs?song=<id> opens it.
+        const linked = new URLSearchParams(window.location.search).get("song");
+        if (linked && data.songs.some(song => song.id === linked)) void openSong(linked);
       })
       .catch(() => { if (!controller.signal.aborted) setStatus("unavailable"); });
     return () => controller.abort();

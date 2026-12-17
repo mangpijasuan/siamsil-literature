@@ -21,20 +21,9 @@
 .literature-header .public-mobile-menu a[aria-current="page"] { text-decoration: underline; text-decoration-color: #d4af37; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .literature-header .public-mobile-menu:not([hidden]) { max-height: calc(100vh - 80px); overflow-y: auto; }
 
-/* The Bible search box, in the header on Bible pages. */
 @media (min-width: 768px) { .literature-header .public-actions { display: flex; align-items: center; gap: 10px; } }
-.literature-header .bible-header-search { display: flex; align-items: center; gap: 6px; margin: 0; }
-.literature-header .bible-header-search button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .7); border-radius: 9px; background: transparent; color: #ffffff; cursor: pointer; }
-.literature-header .bible-header-search input { min-height: 40px; width: min(260px, 40vw); border-radius: 9px; border: 1px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .1); color: #ffffff; padding: 0 10px; font: inherit; }
-.literature-header .bible-header-search input::placeholder { color: #c9d0da; opacity: 1; }
-@media (max-width: 767px) {
-  /* On phones the actions row is hidden (My Workspace is in the Menu); the Bible search stays available. */
-  .literature-header .public-actions:has(.bible-header-search) { display: flex; margin-left: auto; order: 1; }
-  /* Menu always sits at the right edge, after any page control. */
-  .literature-header .public-mobile-toggle { order: 2; }
-  .literature-header .public-actions:has(.bible-header-search) + .public-mobile-toggle, .literature-header .public-actions:has(.bible-header-search) ~ .public-mobile-toggle { margin-left: 10px; }
-  .literature-header .public-actions:has(.bible-header-search) .public-start { display: none; }
-}
+/* Menu always sits at the right edge on phones, after the search button. */
+@media (max-width: 767px) { .literature-header .public-mobile-toggle { order: 2; } }
 
 /* Bible Focus Mode: reading only. The logo stays; the menus and the tool rail step away until Focus Mode ends. */
 html[data-bible-focus="true"] .literature-header :is(.literature-nav, .public-start, .public-mobile-toggle, .public-mobile-menu) { display: none !important; }
