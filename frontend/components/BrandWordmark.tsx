@@ -4,7 +4,7 @@ import Image from "next/image";
 export default function BrandWordmark({ variant = "white", label = "Siamsil Literature", emblem = true, literatureLogo = false }: { variant?: "white" | "navy" | "auto"; label?: string; emblem?: boolean; literatureLogo?: boolean }) {
   return (
     <span className={`brand-lockup literature-lockup literature-lockup-${variant}`}>
-      {emblem ? <Image className={literatureLogo ? "literature-emblem literature-books-logo" : "literature-emblem"} src={literatureLogo ? "/literature-books-quill-transparent.png" : "/siamsil-s-emblem.svg"} alt="" width={literatureLogo ? 46 : 24} height={literatureLogo ? 36 : 24} priority unoptimized /> : null}
+      {emblem ? <Image className={literatureLogo ? "literature-emblem literature-books-logo" : "literature-emblem"} src={literatureLogo ? "/logo-books-quill-192.png" : "/siamsil-s-emblem.svg"} alt="" width={literatureLogo ? 142 : 24} height={literatureLogo ? 192 : 24} priority unoptimized /> : null}
       {literatureLogo && label === "Siamsil Literature" ? (
         <span className="literature-stacked-wordmark" role="img" aria-label={label}>
           <span className="literature-siamsil-text" aria-hidden="true">Siamsil</span>
