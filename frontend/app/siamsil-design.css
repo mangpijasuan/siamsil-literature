@@ -349,15 +349,7 @@ html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-pan
 html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-panel-nav .side-panel-item.active :is(.side-panel-icon,.side-panel-label) { color: #f4f4f4 !important; }
 
 /* Bible-specific search stays in the header at phone and desktop widths. */
-.bible-header-search { display: flex; align-items: center; justify-content: center; margin-left: auto; flex: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ds-ink); }
-.bible-header-search.is-open { gap: 2px; min-width: 0; width: min(300px, 32vw); padding: 0 4px 0 12px; border: 1px solid #a8a8a8; background: var(--ds-surface); }
-.bible-header-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; }
-.bible-header-search button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
-.bible-header-search:focus-within { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
-@media (max-width: 767px) { .bible-header-search.is-open { width: clamp(110px, 36vw, 190px); padding-left: 9px; } .bible-header-search input { font-size: 16px; } .bible-header-search button { width: 44px; height: 44px; } }
 
-.shell-topbar-inner:has(.bible-header-search) .shell-brand-mobile { position: static; transform: none; flex: 0 1 auto; min-width: 0; }
-.shell-topbar-inner:has(.bible-header-search) .shell-brand-mobile .literature-wordmark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Bible header follows the reader's appearance; search gets one neutral focus ring. */
 html body:has(.sb-root) .shell-topbar { background: #fff !important; border-bottom: 1px solid #dcdcdc; }
@@ -365,10 +357,6 @@ html body:has(.sb-root) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { 
 html[data-bible-theme="dark"] body:has(.sb-root) .shell-topbar { background: #121212 !important; border-color: #444; }
 html[data-bible-theme="dark"] body:has(.sb-root) .shell-topbar :is(.shell-menu-btn,.literature-lockup) { color: #f1f1f1 !important; }
 html[data-bible-theme="sepia"] body:has(.sb-root) .shell-topbar { background: #f1f1f1 !important; }
-html body .bible-header-search:focus-within { outline: 2px solid #727272; outline-offset: 2px; }
-html[data-bible-theme="dark"] body .bible-header-search:focus-within { outline-color: #c9c9c9; }
-html body .bible-header-search input[type="search"]:focus-visible { outline: none !important; box-shadow: none !important; }
-html body .bible-header-search button { color: inherit; }
 
 /* Citizenship reader: neutral header follows the selected appearance. */
 html body:has(.citizenship-page) .shell-topbar { background: var(--ds-bg) !important; border-bottom: 1px solid var(--ds-line); }

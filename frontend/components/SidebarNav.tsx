@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader";
 import { isWebsiteRoute, TOOL_GROUPS, type ToolLink } from "@/lib/literature";
-import { usePathname, useRouter } from "next/navigation";
-import { IconAI, IconAcademic, IconBook, IconCross, IconHome, IconLibrary, IconMusic, IconSearch, IconTranslate } from "./Icons";
+import { usePathname } from "next/navigation";
+import { IconAI, IconAcademic, IconBook, IconCross, IconHome, IconLibrary, IconMusic, IconTranslate } from "./Icons";
 
 /** The rail's picture for each tool: a glyph cut from the design sheet (public/theme/nav-<glyph>.png) or an icon. */
 const TOOL_ICONS: Record<string, { Icon: typeof IconHome; glyph?: string; hint: string }> = {
@@ -59,15 +59,6 @@ function ToolRail({ pathname }: { pathname: string }) {
 
 export default function SidebarNav({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [bibleSearchOpen, setBibleSearchOpen] = useState(false);
-  const bibleSearchInput = useRef<HTMLInputElement>(null);
-  const bibleSearchButton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (bibleSearchOpen) bibleSearchInput.current?.focus();
-  }, [bibleSearchOpen]);
-
   // Public pages: the header only. Tool pages: the same header, with the tool rail beside the page on wide screens.
   if (isWebsiteRoute(pathname)) {
     return (
@@ -79,30 +70,10 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
     );
   }
 
-  const bibleSearch = pathname.startsWith("/bible") ? (
-    <form className={`bible-header-search${bibleSearchOpen ? " is-open" : ""}`} role="search" aria-label="Search the Bible" action="/bible/search" method="get" onSubmit={(event) => {
-      event.preventDefault();
-      const data = new FormData(event.currentTarget);
-      const query = String(data.get("q") ?? "").trim();
-      if (query.length < 2) return;
-      const current = new URLSearchParams(window.location.search);
-      const next = new URLSearchParams({ q: query });
-      for (const key of ["v", "compare"]) { const value = current.get(key); if (value) next.set(key, value); }
-      setBibleSearchOpen(false);
-      router.push(`/bible/search?${next.toString()}`);
-    }} onKeyDown={(event) => {
-      if (event.key === "Escape" && bibleSearchOpen) {
-        event.preventDefault();
-        setBibleSearchOpen(false);
-        bibleSearchButton.current?.focus();
-      }
-    }}>{bibleSearchOpen && <input id="bible-header-search-input" ref={bibleSearchInput} type="search" name="q" aria-label="Search Bible words or phrases" placeholder="Search Bible" minLength={2} maxLength={100} required />}<button ref={bibleSearchButton} type={bibleSearchOpen ? "submit" : "button"} aria-label="Search Bible" aria-expanded={bibleSearchOpen} aria-controls={bibleSearchOpen ? "bible-header-search-input" : undefined} onClick={() => { if (!bibleSearchOpen) setBibleSearchOpen(true); }}><IconSearch size={18} /></button></form>
-  ) : null;
-
   return (
     <>
       <a className="skip-to-content" href="#main-content">Skip to main content</a>
-      <PublicHeader key={pathname} pathname={pathname} extra={bibleSearch} />
+      <PublicHeader key={pathname} pathname={pathname} />
       <div className="app-shell app-shell-unified">
         <aside id="desktop-sidebar" className="desktop-sidebar tool-rail" aria-label="Tools">
           <ToolRail pathname={pathname} />

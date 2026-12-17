@@ -1,0 +1,51 @@
+/* Site search (components/CommandBar.tsx): a header button and a centred search window. Built from the shared tokens, so it
+   follows Light and the deep-navy Dark; the header button sits on the navy header in both. */
+.cmdk-trigger { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px 0 12px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 9px; background: rgba(255, 255, 255, .08); color: #ffffff; font: inherit; font-size: 14px; cursor: pointer; flex: none; }
+.cmdk-trigger:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .7); }
+.cmdk-trigger:focus-visible { outline: 3px solid var(--si-brand-gold-light, #f4ce65); outline-offset: 2px; }
+.cmdk-trigger-label { color: #e0e4ea; min-width: 92px; text-align: left; }
+.cmdk-trigger-key { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 5px; font: 600 12px/1 var(--font-mono), ui-monospace, monospace; color: #e0e4ea; }
+.literature-header .cmdk-trigger { margin-left: auto; margin-right: 12px; }
+@media (max-width: 1100px) { .cmdk-trigger-label { min-width: 0; } }
+@media (max-width: 767px) {
+  .literature-header .cmdk-trigger { order: 1; width: 44px; height: 44px; padding: 0; justify-content: center; margin-right: 10px; }
+  .cmdk-trigger-label, .cmdk-trigger-key { display: none; }
+}
+
+.cmdk { width: min(640px, calc(100vw - 24px)); max-height: min(620px, calc(100dvh - 48px)); margin: min(12vh, 96px) auto auto; padding: 0; border: 1px solid var(--ds-line); border-radius: 14px; background: var(--ds-surface); color: var(--ds-ink); box-shadow: 0 24px 60px rgba(8, 15, 28, .35); overflow: hidden; }
+.cmdk[open] { display: flex; animation: cmdk-in .14s ease-out; }
+.cmdk::backdrop { background: rgba(8, 15, 28, .55); backdrop-filter: blur(3px); }
+@keyframes cmdk-in { from { opacity: 0; transform: translateY(-6px) scale(.99); } }
+.cmdk-panel { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.cmdk-field { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--ds-line); color: var(--ds-ink-3); }
+.cmdk-field input { flex: 1; min-width: 0; height: 56px; border: 0; outline: 0; background: transparent; color: var(--ds-ink); font: inherit; font-size: 17px; }
+.cmdk-field input::placeholder { color: var(--ds-ink-3); opacity: 1; }
+.cmdk-close { flex: none; min-height: 30px; padding: 0 8px; border: 1px solid var(--ds-line); border-radius: 6px; background: transparent; color: var(--ds-ink-2); font: 600 12px/1 var(--font-mono), ui-monospace, monospace; cursor: pointer; }
+.cmdk-close:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+.cmdk-spinner { width: 16px; height: 16px; border: 2px solid var(--ds-line); border-top-color: var(--ds-ink-2); border-radius: 50%; animation: status-spin .8s linear infinite; }
+.cmdk-results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 10px; }
+.cmdk-results ul { list-style: none; margin: 0; padding: 0; }
+.cmdk-section { margin: 12px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ds-ink-3); }
+.cmdk-row { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 10px; border-radius: 9px; cursor: pointer; }
+.cmdk-row.is-active { background: var(--ds-surface-2); box-shadow: inset 3px 0 0 var(--si-brand-gold, #d4af37); }
+.cmdk-row-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.cmdk-row-title { font-size: 15px; font-weight: 600; color: var(--ds-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk-row-detail { font-size: 13px; color: var(--ds-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk-arrow { color: var(--ds-ink-3); font-weight: 400; }
+.cmdk-row mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--si-brand-gold, #d4af37); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.cmdk-badge { flex: none; padding: 2px 8px; border: 1px solid var(--ds-line); border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--ds-ink-2); }
+.cmdk-badge.is-verified { border-color: transparent; background: #183153; color: #ffffff; }
+html[data-app-theme="dark"] .cmdk-badge.is-verified { background: #d4af37; color: #111214; }
+.cmdk-action .cmdk-row-title { font-weight: 500; }
+.cmdk-go { flex: none; color: var(--ds-ink-3); font-size: 14px; }
+.cmdk-note { margin: 10px 10px 4px; font-size: 13.5px; line-height: 1.5; color: var(--ds-ink-2); }
+.cmdk-footer { display: flex; gap: 18px; padding: 10px 16px; border-top: 1px solid var(--ds-line); font-size: 12px; color: var(--ds-ink-3); }
+.cmdk-footer kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 4px; padding: 0 4px; border: 1px solid var(--ds-line); border-radius: 4px; font: 600 11px/1 var(--font-mono), ui-monospace, monospace; }
+@media (max-width: 600px) {
+  .cmdk { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .cmdk-footer { display: none; }
+  .cmdk-field input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .cmdk[open], .cmdk-spinner { animation: none; } }
+.cmdk-close-word { display: none; }
+@media (max-width: 600px) { .cmdk-close { font-family: inherit; font-size: 15px; font-weight: 600; border: 0; padding: 0 4px; color: var(--ds-ink); } .cmdk-close-key { display: none; } .cmdk-close-word { display: inline; } }
