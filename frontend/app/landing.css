@@ -150,7 +150,6 @@ html[data-app-theme="dark"] .sl-home .sr-footer img { filter: grayscale(1) inver
 .sl-home .sr-footer :is(a:hover, .sr-footer-source) { color: var(--si-brand-gold-light) !important; }
 .sl-home .sr-footer a:focus-visible { outline-color: var(--si-brand-gold-light); }
 .sl-home .sr-footer-language code { background: rgba(255,255,255,.1); color: var(--si-brand-gold-light); border-color: rgba(255,255,255,.35); }
-.sl-home .sr-footer .literature-siamsil-mark { background: #fff; }
 html body .sl-home .sr-footer img.literature-books-logo { filter: none; }
 .sl-home .sr-footer-bottom { border-top-color: rgba(255,255,255,.3); color: #e0e4ea; }
 
