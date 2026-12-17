@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Google_Sans, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { AppearanceSync } from "@/components/AppearanceSelect";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { APPEARANCE_BOOT_SCRIPT } from "@/lib/appearance";
 import { PREFERENCES_BOOT_SCRIPT } from "@/lib/bible/preferences";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -14,6 +15,7 @@ import "./states.css";
 import "./command-bar.css";
 import "./tab-bar.css";
 import "./calm.css";
+import "./offline.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -72,9 +74,11 @@ export const metadata: Metadata = {
     "Zomi Bible",
   ],
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/logo.png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
+  // Installed on an iPhone home screen, Siamsil opens like an app, under a dark status bar.
+  appleWebApp: { capable: true, title: "Siamsil", statusBarStyle: "black" },
 };
 
 export default function RootLayout({
@@ -92,6 +96,7 @@ export default function RootLayout({
       </head>
       <body>
         <AppearanceSync />
+        <ServiceWorkerRegister />
         {children}
       </body>
     </html>

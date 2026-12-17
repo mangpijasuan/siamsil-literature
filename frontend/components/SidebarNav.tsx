@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader";
 import BottomNav from "@/components/BottomNav";
+import OfflineBanner from "@/components/OfflineBanner";
 import { isWebsiteRoute, TOOL_GROUPS, type ToolLink } from "@/lib/literature";
 import { usePathname } from "next/navigation";
 import { IconAI, IconAcademic, IconBook, IconCross, IconHome, IconLibrary, IconMusic, IconTranslate } from "./Icons";
@@ -66,6 +67,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
       <div className="public-landing">
         <a className="skip-to-content" href="#main-content">Skip to main content</a>
         <PublicHeader key={pathname} pathname={pathname} />
+        <OfflineBanner />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <BottomNav />
       </div>
@@ -76,6 +78,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
     <>
       <a className="skip-to-content" href="#main-content">Skip to main content</a>
       <PublicHeader key={pathname} pathname={pathname} />
+        <OfflineBanner />
       <div className="app-shell app-shell-unified">
         <aside id="desktop-sidebar" className="desktop-sidebar tool-rail" aria-label="Tools">
           <ToolRail pathname={pathname} />
