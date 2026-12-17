@@ -1355,42 +1355,6 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   margin: 0 auto;
   padding: 0 16px 36px;
 }
-.library-summary {
-  position: relative;
-  z-index: 3;
-  margin-top: -12px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: rgba(255,255,255,0.96);
-  box-shadow: var(--shadow-md);
-}
-.library-summary > div {
-  min-width: 0;
-  padding: 13px 7px;
-  text-align: center;
-}
-.library-summary > div + div { border-left: 1px solid var(--border); }
-.library-summary-number {
-  display: block;
-  color: var(--ds-ink);
-  font-family: var(--font-playfair), Georgia, serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
-}
-.library-summary-label {
-  display: block;
-  margin-top: 5px;
-  color: var(--gray);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
 .library-section-head {
   margin-top: 29px;
   display: flex;
@@ -1574,7 +1538,6 @@ a.library-card:hover {
   .library-hero { padding: 42px 40px 36px; }
   .library-hero-mark { display: flex; }
   .library-content { padding-left: 32px; padding-right: 32px; }
-  .library-summary > div { padding: 17px 12px; }
   .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .library-card { grid-template-columns: 132px 1fr; }
 }
