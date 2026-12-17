@@ -9,7 +9,7 @@
   color-scheme: light;
 }
 html[data-app-theme="dark"] .sl-home {
-  --sl-code-bg: #000000; --sl-code-bar: #141414; --sl-code-line: #333333;
+  --sl-code-bg: #0a1322; --sl-code-bar: #13213a; --sl-code-line: #2a3d5c;
   color-scheme: dark;
 }
 .sl-home code { font-family: var(--sl-mono); }

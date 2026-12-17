@@ -18,14 +18,16 @@ html:not(:has(.studio-root)) {
   color-scheme: light;
 }
 html[data-app-theme="dark"]:not(:has(.studio-root)) {
-  --ds-bg: #0a0a0a; --ds-surface: #141414; --ds-surface-2: #1f1f1f;
-  --ds-ink: #fafafa; --ds-ink-2: #b8b8b8; --ds-ink-3: #9a9a9a;
+  /* Dark is deep navy (owner's choice), one family with the #183153 header and bands: canvas #0f1a2b, cards #16243a,
+     raised #1e2f4a. Body text (ink-2) is 8:1 or better and labels (ink-3) 6:1 or better on every one of them. */
+  --ds-bg: #0f1a2b; --ds-surface: #16243a; --ds-surface-2: #1e2f4a;
+  --ds-ink: #fafafa; --ds-ink-2: #c3cad6; --ds-ink-3: #a7b1c2;
   --ds-line: rgba(255, 255, 255, .16); --ds-line-strong: #fafafa;
   --ds-link: var(--si-brand-gold); --ds-focus: var(--si-brand-gold); --ds-gold: var(--si-brand-gold); --ds-gold-soft: var(--si-brand-gold-light); --ds-gold-ink: var(--si-brand-gold);
-  --ds-midnight: #141414; --ds-french: var(--si-brand-navy); --ds-french-2: #b8b8b8; --ds-red: #f87171; --ds-red-text: #f87171;
-  --ds-badge-bg: #1f1f1f; --ds-badge-ink: #fafafa;
+  --ds-midnight: #16243a; --ds-french: var(--si-brand-navy); --ds-french-2: #c3cad6; --ds-red: #f87171; --ds-red-text: #f87171;
+  --ds-badge-bg: #1e2f4a; --ds-badge-ink: #fafafa;
   --st-gold-0: #fafafa; --st-gold-1: #fafafa; --st-gold-2: #fafafa;
-  --st-navy-0: #fafafa; --st-navy-1: #fafafa; --st-navy-2: #b8b8b8; --st-blue: #b8b8b8; --st-accent: #b8b8b8;
+  --st-navy-0: #fafafa; --st-navy-1: #fafafa; --st-navy-2: #c3cad6; --st-blue: #c3cad6; --st-accent: #c3cad6;
   --active-ink: #111214;
   color-scheme: dark;
 }
@@ -135,3 +137,13 @@ html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .
 html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn) { border-color: rgba(255, 255, 255, .7) !important; }
 /* The workspace header is a navy band: give its text room (it had no side padding, so the title touched the edge). */
 html:not(:has(.studio-root)) .ws-header { padding: 20px clamp(16px, 3vw, 28px) 16px; border-radius: 12px; margin-bottom: 14px; }
+
+/* Products and Services pages (services.css hard-codes a light page): follow the deep-navy Dark theme. */
+html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-page { background: var(--ds-bg); color: var(--ds-ink); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-card { background: var(--ds-surface); border-color: var(--ds-line); box-shadow: none; }
+html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.svc-card p, .svc-card small, .svc-section-head > p:last-child, .svc-end p) { color: var(--ds-ink-2); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.svc-number, .svc-section-head .svc-eyebrow) { color: var(--ds-ink-3); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-tag { border-color: var(--ds-line); color: var(--ds-ink-2); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.svc-link, .svc-end a) { color: var(--si-brand-gold); }
+html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-feature { background: var(--si-brand-navy); border: 1px solid var(--ds-line); }
+html:not(:has(.studio-root)) .svc-feature .svc-primary { background: var(--si-brand-gold); color: #111214 !important; }

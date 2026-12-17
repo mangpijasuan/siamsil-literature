@@ -243,10 +243,10 @@ html body:has(.tr-workbench-page) { padding-bottom: max(20px, env(safe-area-inse
 .tr-workbench-page .tr-input-bar .tr-submit { margin-inline-start: auto; }
 
 /* ═══ Siamsil Translate: the desktop workspace (Google Translate layout, dark by default, French Navy and Gold accents) ═══ */
-/* Dark tokens for this page: dark grey surfaces, French Navy chrome, Gold for the active state. */
+/* Dark tokens for this page: the site's deep-navy surfaces, French Navy chrome, Gold for the active state. */
 html[data-app-theme="dark"]:has(.tr-workbench-page) {
-  --ds-bg: #151515; --ds-surface: #1f1f1f; --ds-surface-2: #282828; --ds-line: #353535; --ds-line-strong: #444444;
-  --ds-ink: #f4f4f4; --ds-ink-2: #a2a2a2; --ds-ink-3: #a2a2a2; --ds-midnight: #313131; --ds-badge-bg: #313131;
+  --ds-bg: #0f1a2b; --ds-surface: #16243a; --ds-surface-2: #1e2f4a; --ds-line: #2c4062; --ds-line-strong: #3a5278;
+  --ds-ink: #f4f4f4; --ds-ink-2: #c3cad6; --ds-ink-3: #a7b1c2; --ds-midnight: #1e2f4a; --ds-badge-bg: #1e2f4a;
   --ds-link: #b3b3b3; --ds-focus: #b3b3b3; --ds-gold-ink: #b3b3b3;
 }
 .tr-workbench-page .tr-gbar, .tr-workbench-page .tr-modes { display: none; }
@@ -291,7 +291,7 @@ html:not([data-app-theme="dark"]) .tr-workbench-page .tr-feedback-note.is-error 
 .tr-workbench-page .tr-output-actions { justify-content: flex-end; border: 0; padding-top: 4px; }
 
 @media (min-width: 1024px) {
-  html[data-app-theme="dark"]:has(.tr-workbench-page) .shell-topbar, html[data-app-theme="dark"]:has(.tr-workbench-page) .desktop-sidebar { background: #313131 !important; }
+  html[data-app-theme="dark"]:has(.tr-workbench-page) .shell-topbar, html[data-app-theme="dark"]:has(.tr-workbench-page) .desktop-sidebar { background: #0c1626 !important; }
   .tr-workbench-page .tr-language-bar, .tr-workbench-page .tr-swap { display: none; }
   .tr-workbench-page .tr-recent-block { display: none; }
   .tr-workbench-page .tr-workbench-body { max-width: 1320px; padding-top: 24px; }
