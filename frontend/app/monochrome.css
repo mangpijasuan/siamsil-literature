@@ -80,18 +80,18 @@ html:not(:has(.studio-root)) :is(.ws-header, .page-header) h1 { color: #ffffff; 
 /* ── Header: French Navy in both themes, white text, a gold rule underneath. Covers the public header and the app top bar. ──
    White on var(--si-brand-navy) is 12:1. The gold Sign-up button keeps its dark ink (set above, !important). */
 html:not(:has(.studio-root)) .public-header,
-html:not(:has(.studio-root)) body .shell-topbar { background: var(--si-brand-navy) !important; background-image: none !important; color: #ffffff; border-bottom: 2px solid var(--si-brand-gold) !important; }
-html:not(:has(.studio-root)) body .shell-topbar::after { display: none; }
+html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar { background: var(--si-brand-navy) !important; background-image: none !important; color: #ffffff; border-bottom: 2px solid var(--si-brand-gold) !important; }
+html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar::after { display: none; }
 html:not(:has(.studio-root)) body .literature-header :is(a, .public-dropdown > button, .public-mobile-toggle, .literature-nav, .literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
 html:not(:has(.studio-root)) body .literature-header .literature-siamsil-mark { background: #ffffff; }
 html:not(:has(.studio-root)) body .literature-header :is(a[aria-current="page"], .public-dropdown > button[aria-expanded="true"]) { color: #ffffff; text-decoration: underline; text-decoration-color: var(--si-brand-gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 html:not(:has(.studio-root)) body .literature-header .public-signin, html:not(:has(.studio-root)) body .literature-header .public-mobile-toggle { border-color: rgba(255, 255, 255, .7); background: transparent; }
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list, .public-mobile-menu:not([hidden])) { background: var(--si-brand-navy); border-color: rgba(255, 255, 255, .35); }
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: rgba(255, 255, 255, .14); }
-html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body .shell-topbar :is(a, button):focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 2px; }
-html:not(:has(.studio-root)) :is(.literature-header, .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
-html:not(:has(.studio-root)) body .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
-html:not(:has(.studio-root)) body .shell-topbar .literature-siamsil-mark { background: #ffffff; }
+html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar :is(a, button):focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 2px; }
+html:not(:has(.studio-root)) :is(.literature-header, body:not(:has(.sb-root)) .shell-topbar) :is(.literature-emblem, img) { filter: grayscale(1) invert(1) brightness(1.05); }
+html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
+html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar .literature-siamsil-mark { background: #ffffff; }
 
 /* ── Pricing plans: colour in the cards. Free is the available plan (gold), Starter is navy-edged, Pro is the highlighted navy card. ── */
 html:not(:has(.studio-root)) .literature-plan { border-top: 4px solid var(--si-brand-navy); }
@@ -128,3 +128,12 @@ html:not([data-bible-theme="dark"]):not(:has(.studio-root)) body:has(.sb-root) .
 @media (max-width: 1023px) {
   body .mobile-drawer .side-panel-nav .side-panel-item { min-height: 44px; }
 }
+
+/* ── Top bar: one colour on every page. Dictionary, Translate, Workspace, Learn and SI each had a rule forcing a white bar and
+   dark title text; those are replaced by the same navy bar and white text as everywhere else. The Bible reader keeps its own
+   reading themes (light, sepia, dark). ── */
+html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar { background: #183153 !important; border-bottom: 2px solid #d4af37 !important; }
+html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn, .literature-lockup, .literature-wordmark, .shell-brand-mobile, .shell-brand-mobile *) { color: #ffffff !important; }
+html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn) { border-color: rgba(255, 255, 255, .7) !important; }
+/* The workspace header is a navy band: give its text room (it had no side padding, so the title touched the edge). */
+html:not(:has(.studio-root)) .ws-header { padding: 20px clamp(16px, 3vw, 28px) 16px; border-radius: 12px; margin-bottom: 14px; }
