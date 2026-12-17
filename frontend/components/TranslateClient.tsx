@@ -12,6 +12,8 @@ import { modelLabel, useMtSettings } from "@/lib/mtSettings";
 import { IconSwap } from "@/components/Icons";
 import ExperimentalTranslation from "@/components/ExperimentalTranslation";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
+import StatusNotice from "@/components/StatusNotice";
+import type { Problem } from "@/lib/problems";
 import { currentLiveDraft } from "@/lib/liveTranslate";
 import {
   type Direction,
@@ -83,7 +85,7 @@ export default function TranslateClient({
   /** The direction these results were looked up in (from the URL). */
   direction: Direction;
   initialResults: TranslateMatch[];
-  error: string | null;
+  error: Problem | null;
 }) {
   const router = useRouter();
   const [text, setText] = useState(query);
@@ -344,7 +346,7 @@ export default function TranslateClient({
           <section className="tr-output-panel" aria-label={`${showAuto && activeDraft ? languages(activeDraft.direction).target.name : chosen.target.name} translation output`} aria-live="polite" aria-busy={pending}>
             <div className="tr-panel-label">{showAuto && activeDraft ? languages(activeDraft.direction).target.name : chosen.target.name} · Translation</div>
             {pending ? <p className="tr-output-placeholder" role="status">Looking up {chosen.source.name} → {chosen.target.name}…</p> :
-              showLookup && error ? <div className="tr-error" role="alert">{error}{" "}<button type="button" className="tr-retry" onClick={() => startTransition(() => router.refresh())}>Try again</button></div> :
+              showLookup && error ? <StatusNotice problem={error} compact /> :
               longLookup && mtUnavailable ? <p className="tr-output-placeholder">Longer text is not stored or put in the page address, and the experimental machine translation is not available right now.</p> :
               primary && primarySides ? <>
                 <p className="tr-output-text" lang={shown.target.code}>{primarySides.target}</p>

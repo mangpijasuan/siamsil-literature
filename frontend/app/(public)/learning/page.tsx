@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LearningClient from "@/components/LearningClient";
-import { getLearningGroups } from "@/lib/api";
+import { describeApiProblem, getLearningGroups } from "@/lib/api";
+import type { Problem } from "@/lib/problems";
 
 export const metadata: Metadata = {
   title: "Learn Zomi",
@@ -10,13 +11,13 @@ export const metadata: Metadata = {
 
 export default async function LearningPage() {
   let groups: Record<string, import("@/lib/api").LearningEntry[]> = {};
-  let error: string | null = null;
+  let error: Problem | null = null;
 
   try {
     const data = await getLearningGroups();
     groups = data.groups;
-  } catch {
-    error = "Learning materials are temporarily unavailable. Please try again later.";
+  } catch (caught) {
+    error = describeApiProblem(caught, "Learning");
   }
 
   return <LearningClient groups={groups} error={error} />;

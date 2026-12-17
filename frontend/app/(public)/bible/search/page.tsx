@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { describeApiError, getBibleVersionBooks, getBibleVersions, searchBibleVersion } from "@/lib/api";
+import { describeApiProblem, getBibleVersionBooks, getBibleVersions, searchBibleVersion } from "@/lib/api";
+import StatusNotice from "@/components/StatusNotice";
+import type { Problem } from "@/lib/problems";
 import type { BibleVersionInfo, BibleVersionSearch } from "@/lib/api";
 import { bibleHref, bookLabel, formatReference, NO_COMPARE } from "@/lib/bible/references";
 import "../bible.css";
@@ -29,11 +31,11 @@ export default async function BibleSearchPage({ searchParams }: Props) {
   const page = Math.max(1, Math.min(250, Number(params.page) || 1));
 
   let versions: BibleVersionInfo[] = [];
-  let error: string | null = null;
+  let error: Problem | null = null;
   try {
     versions = (await getBibleVersions()).versions;
   } catch (caught) {
-    error = describeApiError(caught, "Bible");
+    error = describeApiProblem(caught, "Bible");
   }
   const version = versions.find((item) => item.id === params.v) ?? versions[0] ?? null;
   const compare = params.compare ?? null;
@@ -48,7 +50,7 @@ export default async function BibleSearchPage({ searchParams }: Props) {
     ]);
     if (bookList.status === "fulfilled") books = bookList.value.books;
     if (found.status === "fulfilled") result = found.value;
-    else error = describeApiError(found.reason, "Bible search");
+    else error = describeApiProblem(found.reason, "Bible search");
   }
 
   const pages = result ? Math.ceil(result.total / PAGE_SIZE) : 0;
@@ -95,7 +97,7 @@ export default async function BibleSearchPage({ searchParams }: Props) {
             <button type="submit" className="sb-btn sb-btn-primary">Search</button>
           </form>
 
-          {error && <p className="sb-alert" role="alert">{error}</p>}
+          {error && <StatusNotice problem={error} compact className="sb-notice" />}
 
           {result && (
             <div aria-live="polite">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { askSiamsil, suggestZomiWords, type AskResponse } from "@/lib/api";
 import { IconArrow, IconBook, IconChat, IconCross, IconTranslate } from "@/components/Icons";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
+import StatusNotice from "@/components/StatusNotice";
 import { cleanPrompt, conversationTitle, SI_PROMPT_LIMIT, sourceLabel } from "@/lib/si-chat";
 import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
 import { useWordCompletions } from "@/lib/useWordCompletions";
@@ -122,7 +123,7 @@ export default function ChatPage() {
             </div></article>)}
             {pending && <div className="si-pending" role="status"><SiMark small /><span>Searching available sources<span className="si-dots">…</span></span></div>}
           </div>
-          {current.error && <div className="si-error" role="alert"><p>SI could not reach the language engine. Your question is still here.</p>{last?.role === "user" && <button type="button" disabled={pending} onClick={() => void send(last.text, true)}>Try again</button>}</div>}
+          {current.error && <StatusNotice tone="error" title="SI couldn't answer" compact className="si-notice" onRetry={last?.role === "user" && !pending ? () => void send(last.text, true) : undefined}>SI could not reach the language engine. Your question is still here.</StatusNotice>}
           {copyError && <p role="status" className="si-answer-note">Clipboard access is unavailable. You can select and copy the answer manually.</p>}
           <div ref={bottom} />
         </div>
