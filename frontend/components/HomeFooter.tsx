@@ -1,10 +1,11 @@
 import Link from "next/link";
 import BrandWordmark from "@/components/BrandWordmark";
+import { ACCOUNTS_AVAILABLE } from "@/lib/accounts";
 
 const GROUPS = [
   { title: "Literature", links: [["Dictionary", "/zomidictionary"], ["Translate", "/zomitranslate"], ["Bible", "/bible"], ["Library", "/library"], ["Songs & Hymns", "/songs"], ["Learn", "/learning"], ["SI", "/chat"], ["Church Hub", "/church-manager/index.html"]] },
   { title: "Publishing & resources", links: [["Bookstore", "/bookstore"], ["Publisher", "/publisher"], ["Resources", "/resources"], ["About the Zomi language", "/zomi-language"], ["Products", "/products"], ["Services", "/services"], ["About", "/about"], ["Help", "/help"]] },
-  { title: "Account", links: [["Plans & pricing", "/pricing"], ["Sign in", "/signin"], ["Sign up", "/signup"], ["Workspace & appearance", "/workspace"]] },
+  { title: "Account", links: [["Plans & pricing", "/pricing"], ...(ACCOUNTS_AVAILABLE ? [["Sign in", "/signin"], ["Sign up", "/signup"]] as const : []), ["Workspace & appearance", "/workspace"]] },
 ] as const;
 
 export default function HomeFooter() {

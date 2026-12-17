@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import BrandWordmark from "@/components/BrandWordmark";
 import PublicHeader from "@/components/PublicHeader";
+import { ACCOUNTS_AVAILABLE } from "@/lib/accounts";
 import { isWebsiteRoute } from "@/lib/literature";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -125,10 +126,10 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
       <div className="side-panel-account" role="group" aria-label="Workspace and account">
         <div className="side-panel-group-title" aria-hidden="true">Workspace &amp; account</div>
         <NavLink tab={PROFILE_TAB} pathname={pathname} onNavigate={onNavigate} />
-        <div className="side-panel-account-actions">
+        {ACCOUNTS_AVAILABLE ? <div className="side-panel-account-actions">
           <Link href="/signin" onClick={onNavigate}>Sign in</Link>
           <Link href="/signup" className="side-panel-signup" onClick={onNavigate}>Sign up</Link>
-        </div>
+        </div> : null}
       </div>
     </nav>
   );
@@ -264,8 +265,10 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
             {pathname !== "/zomitranslate" && pathname !== "/bible" && <Link href="/zomidictionary" className="shell-topbar-search-btn" aria-label="Search the dictionary"><IconSearch size={18} /></Link>}
           </>}
           <div className="shell-account-actions">
-            <Link href="/signin">Sign in</Link>
-            <Link href="/signup" className="shell-signup">Sign up</Link>
+            {ACCOUNTS_AVAILABLE ? <>
+              <Link href="/signin">Sign in</Link>
+              <Link href="/signup" className="shell-signup">Sign up</Link>
+            </> : pathname === "/workspace" ? null : <Link href="/workspace" className="shell-signup">My Workspace</Link>}
           </div>
         </div>
       </header>

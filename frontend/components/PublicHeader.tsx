@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import BrandWordmark from "@/components/BrandWordmark";
+import { ACCOUNTS_AVAILABLE } from "@/lib/accounts";
 import { PRODUCT_LINKS, RESOURCE_LINKS } from "@/lib/literature";
 
 type Menu = "products" | "resources";
@@ -49,9 +50,13 @@ export default function PublicHeader({ pathname }: { pathname: string }) {
       <Link href="/publisher">Publisher</Link>
       <Link href="/resources">Resources</Link>
       <Link href="/about">About</Link>
-      <Link href="/signin">Sign in</Link>
-      <Link href="/signup">Sign up</Link>
+      {ACCOUNTS_AVAILABLE ? <>
+        <Link href="/signin">Sign in</Link>
+        <Link href="/signup">Sign up</Link>
+      </> : <Link href="/workspace">My Workspace</Link>}
     </nav>
-    <div className="public-actions"><Link className="public-signin" href="/signin" onClick={() => setOpen(null)}>Sign in</Link><Link className="public-start" href="/signup" onClick={() => setOpen(null)}>Sign up</Link></div>
+    <div className="public-actions">{ACCOUNTS_AVAILABLE
+      ? <><Link className="public-signin" href="/signin" onClick={() => setOpen(null)}>Sign in</Link><Link className="public-start" href="/signup" onClick={() => setOpen(null)}>Sign up</Link></>
+      : <Link className="public-start" href="/workspace" onClick={() => setOpen(null)}>My Workspace</Link>}</div>
   </header>;
 }
