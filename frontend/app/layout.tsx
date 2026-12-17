@@ -40,7 +40,8 @@ const playfair = Playfair_Display({
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" }],
+  // Phone browser bar matches the deep-navy header in both themes.
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0f1a2b" }, { media: "(prefers-color-scheme: dark)", color: "#0f1a2b" }],
 };
 
 export const metadata: Metadata = {
