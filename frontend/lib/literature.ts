@@ -43,8 +43,9 @@ export const SITE_LINKS = [
  */
 export const TAB_BAR = [
   { label: "Dictionary", href: "/zomidictionary", match: ["/zomidictionary"] },
-  { label: "Bible", href: "/bible", match: ["/bible"] },
   { label: "Translate", href: "/zomitranslate", match: ["/zomitranslate"] },
+  // Bible in the middle, the easiest place to reach with a thumb (owner's choice).
+  { label: "Bible", href: "/bible", match: ["/bible"] },
   { label: "Library", href: "/library", match: ["/library", "/songs", "/learning"] },
   { label: "Workspace", href: "/workspace", match: ["/workspace", "/profile"] },
 ] as const;
