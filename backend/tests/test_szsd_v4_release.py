@@ -261,6 +261,10 @@ class SzsdV4ReleaseTests(unittest.TestCase):
                 self.assertEqual(entry["definition"], "A ray of sunlight.")
                 self.assertEqual(entry["definition_language"], "en")
                 self.assertTrue(entry["verified"])
+                # Each SZSD row carries its own layer's rights source (not the whole release's), so the API's
+                # permissions follow the register per entry: the curated layer's decisions apply to this row.
+                self.assertEqual(entry["permissions"]["rights_source"], "szsd_curated_modern")
+                self.assertEqual(entry["source"], build_language_db.szsd_source_label(self.workbook))
 
                 # Excluded entries do NOT appear in search
                 for blocked_word in ("riverbank", "mountain", "starlight", "mystery"):
@@ -281,6 +285,19 @@ class SzsdV4ReleaseTests(unittest.TestCase):
             finally:
                 get_settings.cache_clear()
                 language_engine.get_engine.cache_clear()
+
+
+class SzsdVersionTests(unittest.TestCase):
+    def test_the_version_shown_with_entries_comes_from_the_file_name(self) -> None:
+        label = build_language_db.szsd_source_label
+        self.assertEqual(label(Path("Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v1.0.xlsx")), "Siamsil Zomi Standard Dictionary (SZSD v1.0)")
+        self.assertEqual(label(Path("x-v4.xlsx")), "Siamsil Zomi Standard Dictionary (SZSD v4)")
+        self.assertEqual(label(Path("x-v1.2.3.xlsx")), "Siamsil Zomi Standard Dictionary (SZSD v1.2.3)")
+        self.assertEqual(label(Path("szsd.xlsx")), "Siamsil Zomi Standard Dictionary (SZSD)")
+
+    def test_v1_0_is_the_default_master(self) -> None:
+        # Owner decision 2026-12-18: v1.0 replaces v4.
+        self.assertEqual(build_language_db.SZSD_DEFAULT_WORKBOOK, "Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v1.0.xlsx")
 
 
 if __name__ == "__main__":

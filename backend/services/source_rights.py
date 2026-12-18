@@ -28,8 +28,9 @@ DICTIONARY_SOURCE_RIGHTS: dict[str, str] = {
     "Zomi Standard Dictionary": "zomi_standard_dictionary",
     "English–Zomi–Burmese Translation Master": "translation_master_50k",
     "Siamsil owner's Zomi headwords": "owner_zomi_headwords",
-    # SZSD v4 rows come from several workbook layers with different rights (szsd_release.SOURCE_LAYER_RIGHTS), and the
-    # language database does not keep the layer per row, so they are judged by the release as a whole.
+    # SZSD rows come from several workbook layers with different rights (szsd_release.SOURCE_LAYER_RIGHTS). Databases
+    # built since 2026-12-18 record each row's layer source in `rights_source`; older v4 databases do not, so their
+    # rows are judged by the v4 release as a whole.
     "Siamsil Zomi Standard Dictionary (SZSD v4)": "szsd_75k_v4",
 }
 
@@ -75,7 +76,11 @@ def permissions(source: str | None, record_id: object = None) -> dict[str, Any]:
     return result
 
 
-def for_dictionary(label: str | None) -> dict[str, Any]:
+def for_dictionary(label: str | None, rights_source: str | None = None) -> dict[str, Any]:
+    """A dictionary row's permissions: from its own `rights_source` when the build recorded one (SZSD rows, per
+    workbook layer), else from its source label. Unknown labels are denied."""
+    if rights_source:
+        return permissions(rights_source)
     return permissions(DICTIONARY_SOURCE_RIGHTS.get(label or "")) if label in DICTIONARY_SOURCE_RIGHTS else _denied(None)
 
 
