@@ -14,6 +14,7 @@ Begin with the [project README](../README.md). The sections below distinguish cu
 ## Language quality, rights, and review
 
 - [Data rights](DATA_RIGHTS.md)
+- [SZSD release runbook](SZSD_RELEASE_RUNBOOK.md): from a new dictionary master to the live site
 - [Evaluation set](EVALUATION_SET.md)
 - [Generator review](GENERATOR_REVIEW.md)
 - [Model evaluation](MODEL_EVALUATION.md)
