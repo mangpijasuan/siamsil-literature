@@ -33,6 +33,8 @@ sha256sum "$WB"            # on a Mac: shasum -a 256 "$WB"
 python3 ml_pipeline/scripts/szsd_release.py audit --workbook "$WB" --json szsd-audit.json
 ```
 
+The v1.0 `Master Dictionary` sheet names its cleaned Zomi column `Siamsil Zomi Standard Dictionary (Cleaned)`. The importer also accepts the v4 name `Standard Zomi (Tedim Clean)`; both together, missing required headers, or zero usable senses are errors. The audit reports `skipped_counts` for rows missing required values; reconcile those counts before recording approvals. Do not edit the workbook merely to rename its column, as that changes its fingerprint.
+
 The audit prints counts only: senses and headwords, and for each workbook layer how many are rights-cleared and how many would be eligible. Its JSON lists each layer's `source_file` name, `sense_count` and `batch_sha256`. Pass `--approvals "$APPROVALS"` once the approvals file exists (step 3).
 
 ### 2. Record your approvals
