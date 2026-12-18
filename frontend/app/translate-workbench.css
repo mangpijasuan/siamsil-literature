@@ -393,3 +393,69 @@ html:not([data-app-theme="dark"]) body:has(.tr-workbench-page) .shell-topbar .li
   .tr-workbench-page .tr-auto-note { flex-basis: 100%; line-height: 1.4; }
   .tr-workbench-page .tr-output-panel { overflow-wrap: anywhere; }
 }
+
+/* ── Phone layout, owner's choice (2026-12-18), modelled on ZomiGPT's translator: a large rounded text card first, the
+   two languages as buttons under it, round History and Saved buttons, then "Try" suggestions. Replaces the earlier
+   phone orderings above: later in the file, and .tr-root.tr-workbench-page outranks the older selectors. Desktop is unchanged. ── */
+@media (max-width: 767px) {
+  html body .tr-root.tr-workbench-page .tool-heading { margin: 0; padding: 14px 16px 4px; font-size: 22px; }
+  html body .tr-root.tr-workbench-page .tr-workbench-body { padding-inline: 16px; }
+  html body .tr-root.tr-workbench-page .tr-main { display: flex; flex-direction: column; }
+  html body .tr-root.tr-workbench-page .tr-workbench { order: 1; display: flex; flex-direction: column; gap: 14px; margin-top: 8px; border: 0; background: none; box-shadow: none; overflow: visible; }
+
+  /* 1. The text card */
+  html body .tr-root.tr-workbench-page .tr-workbench-panels { order: 1; border: 1px solid var(--ds-line); border-radius: 28px; background: var(--ds-surface); box-shadow: 0 6px 18px rgba(15, 26, 43, .06); overflow: clip; }
+  html body .tr-root.tr-workbench-page .tr-workbench-panels:has(.tr-input:focus-visible) { border-color: var(--ds-focus); box-shadow: 0 0 0 1px var(--ds-focus), 0 6px 18px rgba(15, 26, 43, .06); }
+  html body .tr-root.tr-workbench-page .tr-source-panel { min-height: 0; padding: 22px 22px 12px; }
+  html body .tr-root.tr-workbench-page .tr-input { field-sizing: content; height: auto; min-height: 56px; max-height: 40vh; padding: 0; resize: none; font-size: 22px; line-height: 1.35; overflow-y: auto; outline: none; }
+  html body .tr-root.tr-workbench-page .tr-input:placeholder-shown { min-height: 150px; }
+  html body .tr-root.tr-workbench-page .tr-input::placeholder { font-size: 28px; color: var(--ds-ink-3); }
+  html body .tr-root.tr-workbench-page .tr-input-bar { margin-top: 10px; gap: 4px 12px; align-items: center; }
+  html body .tr-root.tr-workbench-page .tr-auto-input { min-height: 36px; font-size: 14px; }
+  html body .tr-root.tr-workbench-page .tr-auto-note { flex-basis: 100%; font-size: 12px !important; line-height: 1.4; }
+  html body .tr-root.tr-workbench-page .tr-options { font-size: 13px; }
+  html body .tr-root.tr-workbench-page .tr-options summary { min-height: 40px; padding-block: 10px; }
+  html body .tr-root.tr-workbench-page .tr-count { display: none; }
+  html body .tr-root.tr-workbench-page .tr-submit { margin-left: auto; min-height: 44px; padding-inline: 22px; border: 0; border-radius: 999px; background: #183153; color: #ffffff !important; font-weight: 600; }
+  html[data-app-theme="dark"] body .tr-root.tr-workbench-page .tr-submit { background: #d4af37; color: #111214 !important; }
+  html body .tr-root.tr-workbench-page .tr-submit:disabled { opacity: .45; cursor: not-allowed; }
+  html body .tr-root.tr-workbench-page .tr-output-panel { min-height: 0; padding: 18px 22px; border-top: 1px solid var(--ds-line); background: var(--ds-surface-2); }
+
+  /* 2. The two languages as buttons under the card; always shown, so the direction can be changed after a result. */
+  html body .tr-root.tr-workbench-page .tr-language-bar,
+  html body .tr-root.tr-workbench-page .tr-workbench:has(.tr-exp-card, .tr-output-text):not(:has(.tr-input:focus)) .tr-language-bar {
+    order: 2; display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); grid-template-rows: 60px; gap: 6px; align-items: center; padding: 0; border: 0; background: none;
+  }
+  html body .tr-root.tr-workbench-page .tr-language-picker { grid-row: 1; display: block; }
+  html body .tr-root.tr-workbench-page .tr-language-picker select { height: 60px; min-height: 60px; padding-inline: 12px; border: 1px solid var(--ds-line); border-radius: 24px; background: var(--ds-surface); color: var(--ds-ink); font-size: 18px; font-weight: 600; text-align: center; text-align-last: center; appearance: none; -webkit-appearance: none; }
+  html body .tr-root.tr-workbench-page .tr-swap { grid-row: 1; width: 48px; height: 48px; justify-self: center; border: 0; background: none; color: var(--ds-ink-2); }
+
+  /* 3. Round History and Saved buttons, labelled underneath */
+  html body .tr-root.tr-workbench-page .tr-hs { order: 2; display: flex; justify-content: center; gap: 36px; margin: 22px 0 4px; }
+  html body .tr-root.tr-workbench-page .tr-pill { display: grid; justify-items: center; gap: 8px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ds-ink); font-size: 15px; }
+  html body .tr-root.tr-workbench-page .tr-pill-icon { display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid var(--ds-line); border-radius: 50%; background: var(--ds-surface); color: var(--ds-ink); }
+  html body .tr-root.tr-workbench-page .tr-pill[aria-expanded="true"] { box-shadow: none; }
+  html body .tr-root.tr-workbench-page .tr-pill[aria-expanded="true"] .tr-pill-icon { border-color: var(--ds-line-strong); box-shadow: inset 0 0 0 1px var(--ds-line-strong); }
+  html body .tr-root.tr-workbench-page .tr-pill:focus-visible { outline: none; }
+  html body .tr-root.tr-workbench-page .tr-pill:focus-visible .tr-pill-icon { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+  html body .tr-root.tr-workbench-page .tr-hs-panel { order: 3; }
+
+  /* 4. "Try" suggestions, centred, then the note about results */
+  html body .tr-root.tr-workbench-page .tr-workbench-starters { order: 4; margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  html body .tr-root.tr-workbench-page .tr-workbench-starters > .word-section-label { margin: 0 2px 0 0; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ds-ink-3); }
+  html body .tr-root.tr-workbench-page .tr-workbench-starters > .word-section-label::after { content: ":"; }
+  html body .tr-root.tr-workbench-page .tr-workbench-starters > .tr-suggestions { display: contents; }
+  html body .tr-root.tr-workbench-page .tr-recent-block { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+  html body .tr-root.tr-workbench-page .tr-recent-block > .tr-suggestions { display: contents; }
+  html body .tr-root.tr-workbench-page .tr-recent-block > .word-section-label { margin: 0 2px 0 0; font-size: 15px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ds-ink-3); }
+  html body .tr-root.tr-workbench-page .tr-recent-block > .word-section-label::after { content: ":"; }
+  html body .tr-root.tr-workbench-page .tr-suggestion { min-height: 40px; padding: 6px 16px; border: 1px solid var(--ds-line); border-radius: 999px; background: transparent; color: var(--ds-ink-2); font-size: 15px; }
+  html body .tr-root.tr-workbench-page .tr-notice-details { order: 5; margin-top: 18px; }
+}
+/* Desktop: the History and Saved pills keep their look, now with a small icon. */
+@media (min-width: 768px) {
+  /* The title lines up with the workbench below it instead of touching the tool rail. */
+  html body .tr-root.tr-workbench-page .tool-heading { margin: 0; padding: 20px clamp(16px, 3vw, 38px) 4px; }
+  .tr-workbench-page .tr-pill { display: inline-flex; align-items: center; gap: 8px; }
+  .tr-workbench-page .tr-pill-icon svg { width: 18px; height: 18px; }
+}
