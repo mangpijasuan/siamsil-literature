@@ -27,3 +27,5 @@
 /* The Bible reader's focus mode hides all navigation; the tab bar too. */
 html[data-bible-focus="true"] .tab-bar { display: none; }
 html[data-bible-focus="true"] body:has(.tab-bar) { padding-bottom: 0 !important; }
+/* Narrow phones: labels fit in full ("Workspace" was cut to "Worksp…"). */
+@media (max-width: 420px) { .tab-bar { padding-left: 2px; padding-right: 2px; } .tab-bar-item { padding-left: 0; padding-right: 0; } .tab-bar-label { font-size: 10.5px; letter-spacing: 0; } }
