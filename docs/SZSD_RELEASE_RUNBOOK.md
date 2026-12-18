@@ -35,6 +35,8 @@ python3 ml_pipeline/scripts/szsd_release.py audit --workbook "$WB" --json szsd-a
 
 The audit prints counts only: senses and headwords, and for each workbook layer how many are rights-cleared and how many would be eligible. Its JSON lists each layer's `source_file` name, `sense_count` and `batch_sha256`. Pass `--approvals "$APPROVALS"` once the approvals file exists (step 3).
 
+A layer may show `"rights_pinned_to_other_file": true`. Path A attestations name one workbook file by SHA-256, so a layer whose rights record is pinned to an older file is **not** covered for outside-AI and paid use by that attestation. Its rows are still shown if the display gate clears them, but the API labels them not-allowed for those uses until you record an attestation for the new file in `data/rights.json`.
+
 ### 2. Record your approvals
 
 Create `$APPROVALS`, one line for each layer you approve (the values come from the audit JSON):
