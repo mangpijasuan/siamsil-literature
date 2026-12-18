@@ -83,6 +83,13 @@ services:
       SIAMSIL_API_URL: http://api:8000
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.siamsil.org}
       SIAMSIL_SITE_URL: ${SIAMSIL_SITE_URL:-https://siamsil.org}
+      # Server runtime only. Leave unset until the owner approves activation and edge controls.
+      SIAMSIL_SONGS_PREVIEW_FILE: ${SIAMSIL_SONGS_PREVIEW_FILE:-}
+      SIAMSIL_SONGS_REVIEWED_FILE: ${SIAMSIL_SONGS_REVIEWED_FILE:-}
+      SIAMSIL_SONGS_FILE_SHA256: ${SIAMSIL_SONGS_FILE_SHA256:-}
+      SIAMSIL_SONGS_PREVIEW_PUBLIC_APPROVED: ${SIAMSIL_SONGS_PREVIEW_PUBLIC_APPROVED:-false}
+    volumes:
+      - siamsil_songs:/var/lib/siamsil/songs:ro
     depends_on:
       api:
         condition: service_healthy
@@ -93,3 +100,4 @@ services:
 volumes:
   siamsil_postgres:
   siamsil_data:
+  siamsil_songs:

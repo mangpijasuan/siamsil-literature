@@ -1,25 +1,21 @@
-import { readFile } from "node:fs/promises";
+import { readMountedSongs } from "@/lib/song-catalog";
 import { NextResponse } from "next/server";
 import { songPreview, type SongRecord } from "@/lib/song-preview";
 
 export const dynamic = "force-dynamic";
-const headers = { "Cache-Control": "no-store" };
+const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive" };
 
 /** Read a private catalog on the server only. The preview is opt-in and is never bundled. */
 async function readCatalog(): Promise<SongRecord[] | null> {
-  const previewFile = process.env.SIAMSIL_SONGS_PREVIEW_FILE;
-  if (previewFile) {
-    const text = await readFile(previewFile, "utf8");
-    return text.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line) as SongRecord)
-      .filter(song => song.kind === "song");
-  }
+  const mounted = await readMountedSongs(process.env);
+  if (mounted) return mounted;
   const endpoint = process.env.SIAMSIL_SONGS_API_URL;
   if (!endpoint) return null;
   const url = new URL(endpoint);
   if (url.protocol !== "https:") throw new Error("HTTPS required");
   const response = await fetch(url, {
     headers: process.env.SIAMSIL_SONGS_API_TOKEN ? { Authorization: `Bearer ${process.env.SIAMSIL_SONGS_API_TOKEN}` } : {},
-    cache: "no-store", signal: AbortSignal.timeout(10000),
+    cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error("Catalog unavailable");
   const payload: unknown = await response.json();
