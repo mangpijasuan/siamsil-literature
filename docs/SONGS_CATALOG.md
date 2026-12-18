@@ -1,6 +1,6 @@
 # Siamsil Songs: private catalog workflow
 
-Status: **tooling and workflow. No song is approved, no catalog service is deployed, and no lyrics are in this repository.** It builds on the merged reader (PR #108, `/songs` and `/api/songs`) and the private extraction scripts in `siamsil-data` (PR #12: `scripts/extract_galhiam_songs.py`, `scripts/export_approved_songs.py`, `songs/IMPORT_GUIDE.md`).
+Status: **tooling and workflow; production activation is not verified, and no lyrics are in this repository.** The historical extraction and textual review counts below describe the November run, not the current owner's display permission. It builds on the merged reader (PR #108, `/songs` and `/api/songs`) and the private extraction scripts in `siamsil-data` (PR #12: `scripts/extract_galhiam_songs.py`, `scripts/export_approved_songs.py`, `songs/IMPORT_GUIDE.md`).
 
 ## Rights position (read first)
 
@@ -10,8 +10,8 @@ Status: **tooling and workflow. No song is approved, no catalog service is deplo
 
 - Lyrics stay **outside every git checkout**. The tool refuses to read or write a lyrics file inside the checkout. The review sheet and every report contain **no lyrics**.
 - Text is verbatim: line breaks, spacing, spelling and punctuation are not corrected.
-- **Nothing is approved automatically.** A song becomes `approved` only when the owner's sheet says `approve` **and** `permission verified = yes`. `approve` without permission becomes `held`.
-- Only approved songs reach the catalog. A deploy, a catalog service and the production setting `SIAMSIL_SONGS_API_URL` are separate owner decisions.
+- **Textual accuracy is not approved automatically.** A song becomes `approved` only when the owner's sheet says `approve` **and** `permission verified = yes`. `approve` without permission becomes `held`.
+- Approved-only mode serves only songs with owner textual approval and permission evidence. The separately authorized unreviewed preview is described below. Deployment remains a separate owner decision.
 
 ## Steps (`ml_pipeline/scripts/songbook_catalog.py`)
 
@@ -54,10 +54,10 @@ The merged reader reads `SIAMSIL_SONGS_API_URL` (HTTPS only) and optional `SIAMS
 
 ## Remaining blockers and decisions (for the owner)
 
-1. **No song is approved.** The reader shows an empty state until the owner reviews the sheet.
-2. **Per-song display permission** must be confirmed by the owner for each approved song.
-3. **Catalog service:** an access-controlled HTTPS service (or protected static endpoint) does not exist; hosting it is an owner decision, as is setting the production environment variables.
-4. **Bulk exposure.** `/api/songs` returns the whole approved catalog in one response. With `redistribute: not_permitted`, the owner should decide whether that is acceptable or whether to split it into a list endpoint plus one-song-at-a-time reads with rate limits. That is a separate reviewed change.
+1. **Textual review.** The historical extraction had zero textual approvals. Approved-only mode requires the owner review sheet; separately authorized preview mode preserves the unreviewed label.
+2. **Display permission.** The owner's December 8 confirmation for all Galhiam Labu songs is recorded in the private data repository (`songs/OWNER_DISPLAY_CONFIRMATION_2026-12-08.md`, PR #27). This does not establish textual accuracy or permission to redistribute. The approved-only workflow still records individual permission evidence.
+3. **Catalog service:** the private mount below is an alternative to hosting the HTTPS catalog service. Production provisioning and activation remain owner decisions.
+4. **Bulk exposure.** The current reader returns a metadata-only list and individual song detail (PR #251). Rate limits and grant terms still need operational verification before activation.
 5. **Credits.** The PDF text has no author credits; the owner supplies them or leaves them empty.
 6. **Unnumbered songs and number gaps** need the owner's confirmation against the printed book.
 
@@ -67,9 +67,49 @@ The merged reader reads `SIAMSIL_SONGS_API_URL` (HTTPS only) and optional `SIAMS
 |---|---|
 | Structuring, review sheet, owner apply-review and export (`songbook_catalog.py`, 18 tests, synthetic data) | Built — development only |
 | `/songs` reader (merged #108) with a synthetic catalog | Verified locally |
-| Approved song catalog | Not built (no song approved) |
-| Catalog service in production | Not built |
+| Approved song catalog | Not verified; the historical extraction had zero textual approvals |
+| Catalog source in production | Activation not verified |
 
 ## Owner-requested unreviewed preview
 
 The owner requested seeing the songs before completing textual review and confirmed display permission for all songs. The optional `SIAMSIL_SONGS_PREVIEW_FILE` points to the private structured JSONL outside the checkout and outside the web root. Each preview is labelled unreviewed; it must never be represented as textually approved. The browser receives a metadata-only list and fetches one song at a time. Search covers titles, numbers and authors, not lyrics. This reduces bulk exposure but does not prevent scraping or guarantee compliance with the grant's terms; confirm those terms and apply appropriate access controls and rate limits before public deployment. Approved and unreviewed catalogs must not be mixed without reliable review status. Do not store lyrics in git, logs, public artifacts, or static assets. Leaving the preview path unset preserves the existing catalog source. Deploying requires a securely mounted file, confirmed rights terms, proxy configuration, production access and operational verification.
+
+## Coolify: private mounted catalog
+
+The Compose definition now provides a dedicated named volume, `siamsil_songs`, mounted **read-only** on the web container at `/var/lib/siamsil/songs`. No data is copied into the image, added to Git, placed in the frontend's public directory, sent to CI or included in the public data bundle. The volume is empty by default; all song file environment variables are unset and preview activation is false by default. The existing HTTPS source remains supported for deployments that already configure it; do not configure it alongside a mounted source.
+
+### Owner-operated provisioning and activation
+
+1. On a trusted owner-controlled machine, run the extraction and structuring commands above (or reuse an existing structured file after verifying its provenance and integrity). Do not run private content through agent sessions, CI, public hosting, or external AI services. Keep the file outside the checkout. For approved-only mode, run the owner review workflow and use `reviewed.jsonl` from `apply-review` — not the stripped public JSON export. Preview mode uses `draft.jsonl`, with every unreviewed song labelled as such. Neither mode includes index, rejected, or held records.
+2. After reviewing the code and deploying the inactive configuration to an authorized environment, locate the actual project-scoped volume on the trusted Docker host. For example, obtain the matching web container ID using Coolify and run:
+   
+   ```bash
+   docker inspect --format '{{range .Mounts}}{{if eq .Destination "/var/lib/siamsil/songs"}}{{.Name}} {{.RW}}{{end}}{{end}}' WEB_CONTAINER_ID
+   ```
+   
+   Verify this returns the intended `siamsil_songs` volume with `false` for read-write. Do not guess the volume name or overwrite an unrelated volume. Securely provision the selected JSONL directly into the volume using an owner-controlled host process with read access for the unprivileged web container user and no unnecessary host permissions. Prefer an immutable filename for each release. Back up privately. No lyrics should appear in command output or logs.
+3. Compute the SHA-256 of the exact mounted bytes on the trusted host (e.g. `sha256sum /secure/draft.jsonl`, or `shasum -a 256 /secure/draft.jsonl` on macOS); verify after copying. Use the digest for the runtime setting. Do not use a hash of the original PDF, a different export, or an unverified file.
+4. Before exposing preview or reviewed content, confirm the grant's display-only terms and approve activation; configure and test edge rate controls for `/api/songs` on both public domains. Do not rely on the separate Python API rate limiter to protect this Next.js route. Single-song delivery does not prevent scraping. Use private staging first. Keep the data release workflow paused.
+5. For owner-authorized **unreviewed preview**, set these Coolify **runtime** variables, then redeploy:
+   
+   ```dotenv
+   SIAMSIL_SONGS_PREVIEW_FILE=/var/lib/siamsil/songs/draft.jsonl
+   SIAMSIL_SONGS_REVIEWED_FILE=
+   SIAMSIL_SONGS_FILE_SHA256=REPLACE_WITH_ACTUAL_64_HEX_DIGEST
+   SIAMSIL_SONGS_PREVIEW_PUBLIC_APPROVED=true
+   ```
+   
+   For **approved-only** mode instead:
+   
+   ```dotenv
+   SIAMSIL_SONGS_PREVIEW_FILE=
+   SIAMSIL_SONGS_REVIEWED_FILE=/var/lib/siamsil/songs/reviewed.jsonl
+   SIAMSIL_SONGS_FILE_SHA256=REPLACE_WITH_ACTUAL_64_HEX_DIGEST
+   SIAMSIL_SONGS_PREVIEW_PUBLIC_APPROVED=false
+   ```
+   
+   No `NEXT_PUBLIC_` variables or build secrets are needed. Leave any HTTPS catalog URL unset when using the mount. The loader checks the production mount location, SHA-256, size and JSONL records; conflicting sources, corrupt data or missing approval evidence fail closed. The preview flag is separate operational authorization, not a textual review.
+6. Verify the `/songs` UI on desktop and mobile using the selected catalog (owner only for private staging). Check count against the selected eligible records, title and number search, one-song detail, stanza breaks and the unreviewed label; use a known rejected ID to verify it returns 404. Check that the list omits lyrics, no-store headers are present, no private notes or approval identities are returned, and edge rate controls work. Never paste lyrics into CI or issue logs. Verify dictionary, Bible and Translate still work.
+7. Rollback/disable: clear both song file paths and the pin, set preview approval false, ensure no remote catalog URL is configured, and redeploy. Confirm the reader exposes no songs. Retain the volume securely for owner review; do not delete data automatically.
+
+Production mount and edge behavior need validation on the deployment host. The automated tests use only invented placeholder text.
