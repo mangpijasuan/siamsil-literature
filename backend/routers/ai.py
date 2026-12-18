@@ -65,6 +65,7 @@ def ask(request: AskRequest):
                 "verified": top["verified"],
                 "verification_status": top["verification_status"],
                 "source": top["source"],
+                "permissions": top["permissions"],
             }
         )
     for pair in corpus[:3]:
@@ -75,6 +76,7 @@ def ask(request: AskRequest):
                 "zomi": pair["zomi"],
                 "verified": False,
                 "label": pair["label"],
+                "permissions": pair["permissions"],
             }
         )
     for verse in verses:
@@ -86,6 +88,7 @@ def ask(request: AskRequest):
                 "zomi": verse["zomi"],
                 "source": verse["source"],
                 "label": "Bible",
+                "permissions": verse["permissions"],
             }
         )
 

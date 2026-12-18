@@ -9,6 +9,11 @@ from typing import Any
 
 from settings import get_settings
 
+try:
+    from services import source_rights
+except ModuleNotFoundError:  # scripts that put backend/services itself on sys.path
+    import source_rights  # type: ignore[no-redef]
+
 # Only versions whose display right is cleared in data/rights.json are served.
 VISIBLE_DISPLAY_STATUSES = {"cleared"}
 # Zomi is ctd; databases imported before 2026-10-27 label it zom until they are rebuilt.
@@ -45,15 +50,19 @@ class BibleVersions:
 
     def versions(self) -> list[dict[str, Any]]:
         with self.connect() as con:
+            # rights_source links a version to data/rights.json; databases built before it existed have none.
+            has_rights = any(col[1] == "rights_source" for col in con.execute("PRAGMA table_info(versions)"))
             rows = con.execute(
-                """
+                f"""
                 SELECT id, abbreviation, name, name_local, description, language_iso, language_name,
-                       copyright, source_name, source_language_iso, display_status, book_count, verse_count
+                       copyright, source_name, source_language_iso, display_status, book_count, verse_count,
+                       {"rights_source" if has_rights else "NULL AS rights_source"}
                 FROM versions ORDER BY sort_order
                 """
             ).fetchall()
         return [
-            {**row, "language_iso": LEGACY_LANGUAGE_ISO.get(row["language_iso"], row["language_iso"])}
+            {**row, "language_iso": LEGACY_LANGUAGE_ISO.get(row["language_iso"], row["language_iso"]),
+             "permissions": source_rights.permissions(row["rights_source"])}
             for row in map(dict, rows)
             if row["display_status"] in VISIBLE_DISPLAY_STATUSES
         ]

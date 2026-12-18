@@ -152,6 +152,16 @@
             ],
             "title": "Label"
           },
+          "permissions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Permissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reference": {
             "anyOf": [
               {
@@ -605,6 +615,27 @@
               }
             ],
             "title": "Name Local"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Permissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rights_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Source"
           },
           "source_language_iso": {
             "anyOf": [
@@ -1160,6 +1191,16 @@
               }
             ],
             "title": "Part Of Speech Full"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Permissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "pronunciation": {
             "anyOf": [
@@ -2141,6 +2182,38 @@
         "title": "PermissionOut",
         "type": "object"
       },
+      "Permissions": {
+        "additionalProperties": true,
+        "description": "What a client may do with a result, from Siamsil's rights register (services/source_rights.py). False when a\nuse is not cleared or the result cannot be traced to one register entry.",
+        "properties": {
+          "commercial_inference": {
+            "default": false,
+            "description": "May be served through a paid product or API.",
+            "title": "Commercial Inference",
+            "type": "boolean"
+          },
+          "external_llm": {
+            "default": false,
+            "description": "May be sent to a third-party AI provider (LLM or embedding API).",
+            "title": "External Llm",
+            "type": "boolean"
+          },
+          "rights_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The data/rights.json source the result comes from.",
+            "title": "Rights Source"
+          }
+        },
+        "title": "Permissions",
+        "type": "object"
+      },
       "Platform": {
         "enum": [
           "youtube",
@@ -2667,6 +2740,16 @@
               }
             ],
             "title": "Part Of Speech"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Permissions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "quality_flags": {
             "items": {

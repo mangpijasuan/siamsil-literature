@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from services import source_rights
 from services.bible_versions import BibleVersions
 
 # Words that ask for the Bible rather than name a book or a search term.
@@ -127,7 +128,10 @@ class BibleLookup:
         place = f"{chapter}:{verse}"
         reference = f"{local} {place} ({name} {place})" if local and local != name else f"{name} {place}"
         source = zomi["name"] + (f" · {english['name']}" if english else "")
+        # A verse shown in two versions may be passed on only as far as both versions allow.
+        permissions = source_rights.combined([zomi["permissions"], *([english["permissions"]] if english else [])])
         return {"reference": reference, "zomi": text(zomi), "english": text(english), "source": source,
+                "permissions": permissions,
                 "book_id": book_id, "book_name": name, "book_local": local, "testament": book.get("testament", ""),
                 "chapter": chapter, "verse": verse}
 

@@ -16,6 +16,27 @@ PROJECT_ROOT = BACKEND_ROOT.parent
 DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE = 120
 
 
+PARTNER_ENTRY = re.compile(r"^([a-z0-9][a-z0-9-]{0,39}):([0-9a-f]{64}):([0-9]{1,6})$")
+
+
+def parse_partner_keys(text: str) -> dict[str, tuple[str, int]]:
+    """`name:sha256:per_minute,...` -> {sha256: (name, per_minute)}. Raises ValueError on a malformed entry."""
+    partners: dict[str, tuple[str, int]] = {}
+    names: set[str] = set()
+    for raw in (part.strip() for part in text.split(",")):
+        if not raw:
+            continue
+        match = PARTNER_ENTRY.match(raw)
+        if not match:
+            raise ValueError("SIAMSIL_PARTNER_KEYS entries are name:sha256-of-key:requests-per-minute")
+        name, digest, per_minute = match.group(1), match.group(2), int(match.group(3))
+        if not 1 <= per_minute <= 100_000 or name in names or digest in partners:
+            raise ValueError(f"SIAMSIL_PARTNER_KEYS: invalid or repeated entry for {name}")
+        names.add(name)
+        partners[digest] = (name, per_minute)
+    return partners
+
+
 class Settings(BaseSettings):
     """Validated runtime configuration loaded from SIAMSIL_* variables."""
 
@@ -63,6 +84,10 @@ class Settings(BaseSettings):
     # Limits are per process. Behind a proxy, set uvicorn's FORWARDED_ALLOW_IPS so the
     # client address is the real client, not the proxy, before enabling.
     rate_limit_per_minute: int = Field(default=0, ge=0, le=10_000)
+    # Applications built on the Siamsil API (for example ZomiGPT) send their key in the X-Siamsil-Key header and get
+    # their own per-minute allowance instead of sharing one visitor's. Comma-separated `name:sha256:per_minute`
+    # entries; only the SHA-256 of each key is stored here (make one with backend/scripts/partner_key.py).
+    partner_keys: SecretStr | None = None
 
     # The system that answers /translate. Rolling back a model is a change to this value.
     translation_system: Literal["retrieval"] = "retrieval"
@@ -110,6 +135,13 @@ class Settings(BaseSettings):
         allowed = ("postgresql://", "postgresql+psycopg://")
         if not value.startswith(allowed):
             raise ValueError("database_url must use PostgreSQL with the psycopg driver")
+        return value
+
+    @field_validator("partner_keys")
+    @classmethod
+    def validate_partner_keys(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None:
+            parse_partner_keys(value.get_secret_value())
         return value
 
     @model_validator(mode="after")

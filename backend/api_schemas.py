@@ -9,6 +9,15 @@ class ApiModel(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class Permissions(ApiModel):
+    """What a client may do with a result, from Siamsil's rights register (services/source_rights.py). False when a
+    use is not cleared or the result cannot be traced to one register entry."""
+
+    rights_source: str | None = Field(default=None, description="The data/rights.json source the result comes from.")
+    external_llm: bool = Field(default=False, description="May be sent to a third-party AI provider (LLM or embedding API).")
+    commercial_inference: bool = Field(default=False, description="May be served through a paid product or API.")
+
+
 class TranslateMatch(ApiModel):
     source: str
     english: str
@@ -26,6 +35,7 @@ class TranslateMatch(ApiModel):
     model: str | None = None
     id: int | None = None
     part_of_speech: str | None = None
+    permissions: Permissions | None = None
 
 
 class DictionaryEntry(ApiModel):
@@ -52,6 +62,7 @@ class DictionaryEntry(ApiModel):
     letter: str | None = None
     version: str | None = None
     examples: list[TranslateMatch] = Field(default_factory=list)
+    permissions: Permissions | None = None
 
 
 class DictionarySearchResponse(ApiModel):
@@ -163,6 +174,8 @@ class BibleVersionInfo(ApiModel):
     display_status: str
     book_count: int
     verse_count: int
+    rights_source: str | None = None
+    permissions: Permissions | None = None
 
 
 class BibleVersionsResponse(ApiModel):
@@ -321,6 +334,7 @@ class AskSource(ApiModel):
     source: str | None = None
     label: str | None = None
     reference: str | None = None
+    permissions: Permissions | None = None
 
 
 class AskResponse(ApiModel):

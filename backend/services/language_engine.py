@@ -12,9 +12,10 @@ from typing import Any
 from settings import get_settings
 
 try:
-    from services import rights
+    from services import rights, source_rights
 except ModuleNotFoundError:  # scripts that put backend/services itself on sys.path
     import rights  # type: ignore[no-redef]
+    import source_rights  # type: ignore[no-redef]
 
 FTS_UNSAFE = re.compile(r'["\'*:^(){}[\]~-]')
 
@@ -439,6 +440,8 @@ class LanguageEngine:
             "suggested_correction": data["suggested_correction"] or None,
             "letter": data["letter"],
             "version": data["version"],
+            # What a client may do with this entry (sending it to an outside AI, serving it in a paid product).
+            "permissions": source_rights.for_dictionary(data["source"]),
         }
 
     def _present_pair(self, row: sqlite3.Row, *, exact: bool) -> dict[str, Any]:
@@ -457,6 +460,7 @@ class LanguageEngine:
             "verified": bool(row["verified"]),
             "dataset_split": row["dataset_split"],
             "exact": exact,
+            "permissions": source_rights.for_result("parallel_corpus", row["id"]),
             "label": (
                 "Machine-translated example, approved by Zomi reviewers"
                 if row["verified"]
