@@ -17,7 +17,7 @@ self.addEventListener("install", function (event) {
         await pages.put(R.PRECACHE_PAGES[i], response);
         var files = R.staticFilesIn(html);
         await Promise.all(files.map(function (file) { return statics.add(file).catch(function () {}); }));
-      } catch (error) { /* offline during install: the page will be saved on its next visit */ }
+      } catch { /* offline during install: the page will be saved on its next visit */ }
     }
     await self.skipWaiting();
   })());
@@ -62,7 +62,7 @@ async function page(request) {
     if (!saved) return await live;
     // With a saved copy, a very slow network falls back to it after a while (and the live copy still updates it).
     return await Promise.race([live, new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, NETWORK_TIMEOUT_MS); })]);
-  } catch (error) {
+  } catch {
     if (saved) return saved;
     var offline = await cache.match("/offline");
     return offline || new Response("<h1>You're offline</h1><p>Siamsil will load when you're back online.</p>", { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
