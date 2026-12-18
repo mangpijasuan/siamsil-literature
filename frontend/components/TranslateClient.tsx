@@ -363,8 +363,14 @@ export default function TranslateClient({
         </form>
 
         <div className="tr-hs" role="group" aria-label="Your translations on this device">
-          <button type="button" className="tr-pill" aria-expanded={panel === "history"} aria-controls={panel === "history" ? "tr-hs-panel" : undefined} onClick={() => setPanel(panel === "history" ? null : "history")}>History</button>
-          <button type="button" className="tr-pill" aria-expanded={panel === "saved"} aria-controls={panel === "saved" ? "tr-hs-panel" : undefined} onClick={() => setPanel(panel === "saved" ? null : "saved")}>Saved</button>
+          <button type="button" className="tr-pill" aria-expanded={panel === "history"} aria-controls={panel === "history" ? "tr-hs-panel" : undefined} onClick={() => setPanel(panel === "history" ? null : "history")}>
+            <span className="tr-pill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4.5V9H8" /><path d="M12 7.5V12l3 2" /></svg></span>
+            <span className="tr-pill-label">History{recent.length > 0 ? ` (${recent.length})` : ""}</span>
+          </button>
+          <button type="button" className="tr-pill" aria-expanded={panel === "saved"} aria-controls={panel === "saved" ? "tr-hs-panel" : undefined} onClick={() => setPanel(panel === "saved" ? null : "saved")}>
+            <span className="tr-pill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1Z" /></svg></span>
+            <span className="tr-pill-label">Saved{saved.items.length > 0 ? ` (${saved.items.length})` : ""}</span>
+          </button>
         </div>
         {panel && (
           <section className="tr-hs-panel" id="tr-hs-panel" aria-label={panel === "history" ? "History" : "Saved translations"}>
