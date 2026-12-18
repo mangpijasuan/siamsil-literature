@@ -51,6 +51,21 @@ SOURCE_LAYER_RIGHTS: dict[str, str] = {
 AI_DRAFT_STATUS = "AI Draft (Pending Review)"
 
 
+def rights_pin(source_entry: dict[str, Any] | None) -> str | None:
+    """The workbook SHA-256 a register source's provenance is pinned to (Path A: "sha256 pins the exact file the
+    attestation covers", docs/RIGHTS_POLICY.md), or None when the record is not pinned to a file."""
+    provenance = (source_entry or {}).get("provenance")
+    pin = provenance.get("sha256") if isinstance(provenance, dict) else None
+    return str(pin) if pin else None
+
+
+def rights_cover_workbook(source_entry: dict[str, Any] | None, workbook_sha256: str) -> bool:
+    """False when the source's provenance is pinned to a different workbook file than the one being released: the
+    owner's attestation was for that file, not this one. True when it matches, or when the record is not pinned."""
+    pin = rights_pin(source_entry)
+    return pin is None or pin == workbook_sha256
+
+
 def file_sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -298,8 +313,16 @@ def evaluate_records(
                 else ["map Source File layer to data/rights.json before clearance"]
             )
         )
+        pinned_elsewhere = bool(source_entry) and not rights_cover_workbook(source_entry, workbook_sha256)
+        if pinned_elsewhere:
+            needed_evidence = [*needed_evidence, (
+                "the rights record for this layer is pinned to a different workbook file "
+                f"(sha256 {rights_pin(source_entry)[:12]}…); record an owner attestation for this workbook before its "
+                "external_llm and commercial_inference permissions apply to it"
+            )]
         layers_out[layer_name] = {
             "rights_key": rights_key,
+            "rights_pinned_to_other_file": pinned_elsewhere,
             "rights_allowed": decision.allowed,
             "rights_status": decision.status,
             "rights_path": decision.path,

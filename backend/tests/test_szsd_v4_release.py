@@ -209,6 +209,47 @@ class SzsdV4ReleaseTests(unittest.TestCase):
         self.assertEqual(report.eligible_senses, 0)
         self.assertEqual(len(report.approval_errors), 2)
 
+    def _approval_for_curated_sense(self) -> Path:
+        return self._write_approvals([{
+            "approval": "owner_sole", "approver": "O01", "approved_at_utc": "2026-12-19T09:00:00Z",
+            "workbook_sha256": self.wb_sha, "scope": "sense", "sense_id": "SZSD-000001",
+        }])
+
+    def _build_rights_sources(self, rights_sources: dict) -> tuple[dict, str | None]:
+        db = self.root / f"pin_{abs(hash(json.dumps(rights_sources, sort_keys=True)))}.sqlite"
+        con = build_language_db.connect(db)
+        build_language_db.create_schema(con)
+        stats = build_language_db.ingest_szsd_v4(
+            con, self.workbook, "2026-12-19T09:00:00+00:00", rights_sources=rights_sources,
+            approvals_path=self._approval_for_curated_sense(),
+        )
+        con.close()
+        check = sqlite3.connect(db)
+        stored = check.execute("SELECT rights_source FROM dictionary_entries").fetchone()
+        check.close()
+        return stats, stored[0] if stored else None
+
+    def test_a_layer_pinned_to_a_different_workbook_file_gets_no_rights_source(self) -> None:
+        # The owner's attestation names one workbook file by SHA-256. For another file (v1.0 after v4) the rows are
+        # still shown if the display gate clears them, but they are labelled not-allowed for outside AI and paid use.
+        stats, stored = self._build_rights_sources(self.rights_sources)
+        self.assertEqual(stored, "szsd_curated_modern", "the pin matches this workbook")
+        self.assertEqual(stats["rights_pinned_to_other_file"], {})
+
+        other = {**self.rights_sources, "szsd_curated_modern": _cleared_path_a_source("0" * 64)}
+        stats, stored = self._build_rights_sources(other)
+        self.assertEqual(stats["ingested"], 1, "display is unchanged")
+        self.assertIsNone(stored)
+        self.assertEqual(stats["rights_pinned_to_other_file"], {"szsd_curated_modern": 1})
+
+        # and the audit says so, so the owner sees it before approving
+        report = szsd_release.evaluate_workbook(self.workbook, rights_sources=other, approvals_path=self._approval_for_curated_sense())
+        layer = report.layers["Curated Modern (Reviewed)"]
+        self.assertTrue(layer["rights_pinned_to_other_file"])
+        self.assertTrue(any("pinned to a different workbook file" in item for item in layer["evidence_needed"]))
+        ok = szsd_release.evaluate_workbook(self.workbook, rights_sources=self.rights_sources, approvals_path=self._approval_for_curated_sense())
+        self.assertFalse(ok.layers["Curated Modern (Reviewed)"]["rights_pinned_to_other_file"])
+
     def test_staging_build_and_public_dictionary_api_serve_only_eligible_entries(self) -> None:
         approvals = self._write_approvals([
             {

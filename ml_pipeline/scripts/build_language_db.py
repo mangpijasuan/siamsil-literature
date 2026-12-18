@@ -517,7 +517,15 @@ def ingest_szsd_v4(
     rows_out: list[tuple] = []
     fts_out: list[tuple] = []
     label = szsd_source_label(path)
+    register_entries = {key: rights_sources.get(key) for key in set(szsd_release.SOURCE_LAYER_RIGHTS.values())}
+    not_covered: dict[str, int] = {}
     for next_id, record in enumerate(report.eligible_records, start=1):
+        layer_key = szsd_release.SOURCE_LAYER_RIGHTS.get(str(record.raw.get("Source File") or ""))
+        # A layer whose rights record is pinned to a different workbook file (the owner's attestation was for that
+        # file) keeps no rights_source: the API then denies sending it to outside AI or paid use (default deny).
+        if layer_key and not szsd_release.rights_cover_workbook(register_entries.get(layer_key), report.workbook_sha256):
+            not_covered[layer_key] = not_covered.get(layer_key, 0) + 1
+            layer_key = None
         zomi = szsd_release.zomi_of(record) or None
         burmese = " ; ".join(text for language, _, text in record.equivalents if language == "my") or None
         word = normalize_text(record.headword)
@@ -526,7 +534,7 @@ def ingest_szsd_v4(
             label, record.record_id, 1.0, "verified", 0, None, word[:1].upper(), DATASET_VERSION,
             created_at, zomi, record.definition_en, burmese, None, None,
             # Each row keeps the rights source of its own workbook layer, so API permissions are per entry.
-            szsd_release.SOURCE_LAYER_RIGHTS.get(str(record.raw.get("Source File") or "")),
+            layer_key,
         ))
         fts_out.append((word, zomi or "", record.part_of_speech or ""))
 
@@ -550,6 +558,7 @@ def ingest_szsd_v4(
         "source_headwords": report.total_headwords,
         "ingested": len(rows_out),
         "eligible_headwords": report.eligible_headwords,
+        "rights_pinned_to_other_file": not_covered,
         "excluded_counts": report.excluded_counts,
         "workbook_sha256": report.workbook_sha256,
     }
@@ -1377,6 +1386,10 @@ def main() -> None:
             sys.exit(f"Nothing was built: {error}")
         print(f"  eligible senses: {dict_stats.get('ingested', 0):,} / {dict_stats.get('source_rows', 0):,} "
               f"({dict_stats.get('eligible_headwords', 0):,} headwords); excluded: {dict_stats.get('excluded_counts')}")
+        if dict_stats.get("rights_pinned_to_other_file"):
+            print("  NOTE: these rights records are pinned to a different workbook file, so their rows are labelled "
+                  "not-allowed for outside AI and paid use until the owner attests this workbook: "
+                  f"{dict_stats['rights_pinned_to_other_file']}")
     else:
         print("Ingesting the Zomi Standard Dictionary…")
         dict_stats = ingest_master_dictionary(con, dictionary_xlsx, created_at)
