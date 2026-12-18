@@ -73,8 +73,8 @@ Agreed order, 2026-10-25. Each step lists what must be true before it counts as 
 - [x] Zero high-severity production dependency audit in CI.
 - [x] Frontend unit tests in CI: translate direction and Bible preferences, references, saved data.
 - [-] Browser checks: `frontend/scripts/translate.e2e.mjs` (24 checks) runs by hand against a live app; it is not yet in CI.
-- [ ] Accessibility pass (keyboard, screen reader, contrast, focus order) on the Release 1 pages.
-- [ ] Consistent loading, empty, offline, and retry states on the Release 1 pages.
+- [-] Accessibility pass (keyboard, screen reader, contrast, focus order) on the Release 1 pages. Automated axe checks (WCAG 2.1 AA and best practice) pass on 25 public routes in Light and Dark at desktop and phone widths, and on the site search, error and offline states (#302, #305, #307, #309). Still needed: a manual keyboard and screen-reader pass.
+- [x] Consistent loading, empty, offline, and retry states on the Release 1 pages: one shared notice, skeleton and Try again on every public page (#302); offline reading of visited pages, an offline banner and an Available offline page (#309).
 - [ ] Secret scanning and data validation in CI.
 - [-] Deployment: Dockerfiles, local Compose, and `backend/railway.toml` exist. No staging or production environment is documented as live.
 - [ ] Backup and restore procedure for PostgreSQL and the language database release.
