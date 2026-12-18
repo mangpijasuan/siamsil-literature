@@ -189,6 +189,7 @@ class EligibilityReport:
     layers: dict[str, dict[str, Any]]
     ai_draft_scope: dict[str, Any]
     approval_errors: list[str]
+    skipped_counts: dict[str, int] = field(default_factory=dict)
 
     def summary_dict(self) -> dict[str, Any]:
         return {
@@ -198,6 +199,7 @@ class EligibilityReport:
             "eligible_senses": self.eligible_senses,
             "eligible_headwords": self.eligible_headwords,
             "excluded_counts": self.excluded_counts,
+            "skipped_counts": self.skipped_counts,
             "approval_errors": self.approval_errors,
             "ai_draft_scope": self.ai_draft_scope,
             "layers": self.layers,
@@ -218,7 +220,7 @@ def evaluate_workbook(
     approvals = load_owner_approvals(
         approvals_path, workbook_sha256=sha, records=records, owner_codes=owner_codes
     )
-    return evaluate_records(
+    report = evaluate_records(
         records,
         workbook_sha256=sha,
         rights_sources=rights_sources,
@@ -226,6 +228,8 @@ def evaluate_workbook(
         approval_errors=approvals.rejected_reasons,
         use=use,
     )
+    report.skipped_counts = read.skipped
+    return report
 
 
 def evaluate_records(

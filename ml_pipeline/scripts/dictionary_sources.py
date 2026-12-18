@@ -103,13 +103,26 @@ def split_alternatives(text: str | None) -> list[str]:
     return [part.strip() for part in (text or "").split(";") if part.strip()]
 
 
-def _sheet_rows(path: Path, sheet: str, header_row: int) -> Iterable[dict[str, Any]]:
+def _sheet_rows(
+    path: Path, sheet: str, header_row: int, *,
+    column_aliases: dict[str, str] | None = None,
+    required_columns: tuple[str, ...] = (),
+) -> Iterable[dict[str, Any]]:
     import openpyxl
 
     workbook = openpyxl.load_workbook(path, read_only=True, data_only=True)
     try:
         rows = workbook[sheet].iter_rows(min_row=header_row, values_only=True)
-        header = [str(h).strip() if h is not None else "" for h in next(rows)]
+        header = [str(h).strip() if h is not None else "" for h in next(rows, ())]
+        if column_aliases:
+            header = [column_aliases.get(name, name) for name in header]
+        if required_columns:
+            missing = [name for name in required_columns if name not in header]
+            ambiguous = [name for name in required_columns if header.count(name) > 1]
+            if missing:
+                raise ValueError(f"{sheet}: missing required columns: {', '.join(missing)}")
+            if ambiguous:
+                raise ValueError(f"{sheet}: ambiguous required columns: {', '.join(ambiguous)}")
         for row in rows:
             if any(cell is not None and str(cell).strip() for cell in row):
                 yield {name: cell for name, cell in zip(header, row) if name}
@@ -188,7 +201,13 @@ def read_szsd_workbook(path: Path) -> SourceRead:
     records: list[SourceRecord] = []
     skipped: dict[str, int] = {}
     seen_ids: set[str] = set()
-    for row in _sheet_rows(path, "Master Dictionary", 1):
+    # v1.0 changed only the cleaned Zomi column label. Canonicalize that
+    # exact header to the existing key; never infer alternatives from the text.
+    for row in _sheet_rows(
+        path, "Master Dictionary", 1,
+        column_aliases={"Siamsil Zomi Standard Dictionary (Cleaned)": "Standard Zomi (Tedim Clean)"},
+        required_columns=("Entry ID", "Headword", "Standard Zomi (Tedim Clean)", "Source File"),
+    ):
         record_id = clean(row.get("Entry ID"))
         headword = clean(row.get("Headword"))
         zomi = clean(row.get("Standard Zomi (Tedim Clean)"))
@@ -213,6 +232,8 @@ def read_szsd_workbook(path: Path) -> SourceRead:
             equivalents=equivalents,
             raw={key: row.get(key) for key in SZSD_KEEP if key in row},
         ))
+    if not records:
+        raise ValueError("SZSD Master Dictionary contains no usable senses; check required fields")
     return SourceRead(records, skipped)
 
 
