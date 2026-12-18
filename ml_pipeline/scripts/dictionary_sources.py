@@ -178,6 +178,22 @@ SZSD_KEEP = (
 )
 
 
+# The SZSD Zomi column has had two headings: v4 "Standard Zomi (Tedim Clean)", and v1.0 "Siamsil Zomi Standard Dictionary
+# (Cleaned...)" (owner's workbook, 2026-12-18). Both are the cleaned Standard Zomi; the reader treats them the same and
+# keeps the canonical v4 name inside `raw` so nothing downstream changes.
+SZSD_ZOMI_CANONICAL = "Standard Zomi (Tedim Clean)"
+SZSD_ZOMI_V1_PREFIX = "Siamsil Zomi Standard Dictionary (Clean"
+SZSD_REQUIRED = ("Entry ID", "Headword")
+
+
+def szsd_zomi_column(header: Iterable[str]) -> str | None:
+    """The heading of the Zomi column in an SZSD workbook, or None when it has none we recognise."""
+    names = [str(name) for name in header]
+    if SZSD_ZOMI_CANONICAL in names:
+        return SZSD_ZOMI_CANONICAL
+    return next((name for name in names if name.startswith(SZSD_ZOMI_V1_PREFIX)), None)
+
+
 def read_szsd_workbook(path: Path) -> SourceRead:
     """Read the owner's 75K successor without inferring that its rows are approved or rights-cleared.
 
@@ -188,10 +204,23 @@ def read_szsd_workbook(path: Path) -> SourceRead:
     records: list[SourceRecord] = []
     skipped: dict[str, int] = {}
     seen_ids: set[str] = set()
+    zomi_column: str | None = None
+    checked = False
     for row in _sheet_rows(path, "Master Dictionary", 1):
+        if not checked:
+            # A renamed or missing column must stop the read with a clear message, not make every row look empty.
+            zomi_column = szsd_zomi_column(row)
+            missing = [name for name in SZSD_REQUIRED if name not in row] + ([] if zomi_column else ["a Standard Zomi column"])
+            if missing:
+                raise ValueError(
+                    "SZSD workbook 'Master Dictionary' is missing " + ", ".join(missing)
+                    + ". Column headings found: " + "; ".join(repr(str(name)) for name in row)
+                )
+            checked = True
         record_id = clean(row.get("Entry ID"))
         headword = clean(row.get("Headword"))
-        zomi = clean(row.get("Standard Zomi (Tedim Clean)"))
+        zomi = clean(row.get(zomi_column))
+        row = {**row, SZSD_ZOMI_CANONICAL: row.get(zomi_column)}
         if not record_id or not headword or not zomi:
             skipped["missing_required_field"] = skipped.get("missing_required_field", 0) + 1
             continue

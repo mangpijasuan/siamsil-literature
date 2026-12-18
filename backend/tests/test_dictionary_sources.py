@@ -96,6 +96,37 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate SZSD Entry ID"):
             read_szsd_workbook(path)
 
+    def _szsd_workbook(self, zomi_heading: str | None, name: str = "szsd_v1.xlsx") -> Path:
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Master Dictionary"
+        headings = ["Entry ID", "Headword", "Part of speech", "Sense number", "Simple English definition",
+                    zomi_heading, "Original Zomi", "Status", "Rules / Fixes Applied", "Burmese (reference only)",
+                    "Source File", "Source Reference"]
+        ws.append([h for h in headings if h is not None])
+        row = ["SZSD-000001", "example", "n.", 1, "A test."]
+        if zomi_heading is not None:
+            row.append("ZOMI_A")
+        row += ["ZOMI_OLD", "Approved (Native Reviewed)", "cleaned", "MY_A", "Curated Modern (Reviewed)", "row 1"]
+        ws.append(row)
+        path = self.dir / name
+        wb.save(path)
+        return path
+
+    def test_szsd_v1_workbook_with_the_renamed_zomi_column_reads_like_v4(self) -> None:
+        # v1.0 (2026-12-18) calls the column "Siamsil Zomi Standard Dictionary (Cleaned…)"; the content is the same.
+        for heading in ("Standard Zomi (Tedim Clean)", "Siamsil Zomi Standard Dictionary (Cleaned Zomi)",
+                        "Siamsil Zomi Standard Dictionary (Cleaned)"):
+            record = read_szsd_workbook(self._szsd_workbook(heading, f"szsd_{abs(hash(heading))}.xlsx")).records[0]
+            self.assertEqual(record.equivalents, [("ctd", "equivalent", "ZOMI_A"), ("my", "equivalent", "MY_A")], heading)
+            self.assertEqual(record.raw["Standard Zomi (Tedim Clean)"], "ZOMI_A", "canonical name kept in raw")
+            self.assertEqual(record.raw["Source File"], "Curated Modern (Reviewed)")
+
+    def test_szsd_workbook_without_a_zomi_column_stops_with_a_clear_message(self) -> None:
+        path = self._szsd_workbook(None, "szsd_missing.xlsx")
+        with self.assertRaisesRegex(ValueError, r"missing a Standard Zomi column.*Column headings found: 'Entry ID'"):
+            read_szsd_workbook(path)
+
     def test_learners_json_reads_senses_examples_and_phrases(self) -> None:
         path = self.dir / "learners.json"
         path.write_text(json.dumps({"entries": [{
