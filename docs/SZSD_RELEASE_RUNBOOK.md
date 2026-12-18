@@ -1,6 +1,6 @@
 # SZSD release runbook: from a new dictionary master to the live site
 
-Status: operator procedure, written 2026-12-19 for SZSD v1.0 (which replaces v4, owner decision 2026-12-18) and reusable for later versions: replace the version in the file names. It describes steps the **owner** runs on the computer that holds the private `siamsil-data` repository. Nothing here is automated, and no step publishes anything by itself.
+Status: operator procedure, written 2026-12-18 for SZSD v1.0 (which replaces v4, owner decision 2026-12-18) and reusable for later versions: replace the version in the file names. It describes steps the **owner** runs on the computer that holds the private `siamsil-data` repository. Nothing here is automated, and no step publishes anything by itself.
 
 Read first: [DICTIONARY.md](DICTIONARY.md), [DATA_RELEASES.md](DATA_RELEASES.md), [DEPLOY.md](DEPLOY.md) §2, [DATA_RIGHTS.md](DATA_RIGHTS.md), [GOVERNANCE.md](GOVERNANCE.md).
 
@@ -99,7 +99,7 @@ python3 backend/scripts/release_manifest.py dist/siamsil-data.tar.gz \
   --approved-by "<your name>" --approved-at YYYY-MM-DDTHH:MM:SS
 ```
 
-Add `--quality-report` and `--eval-set` as in the previous release. It prints the manifest's own SHA-256 (**MANIFEST_SHA**). Only a person supplies `--approved-by`; it is your recorded release approval.
+Add `--quality-report` and `--removals` as in the previous release, and `--eval-set` only for a finished evaluation set (a `.jsonl`). A folder holding only an untranslated `*.sources.csv` list has no finished set: leave `--eval-set` out, and the manifest records that none is included. It prints the manifest's own SHA-256 (**MANIFEST_SHA**). Only a person supplies `--approved-by`; it is your recorded release approval.
 
 ### 8. Upload to the private bucket
 
@@ -118,9 +118,10 @@ In Coolify, change these settings on the `api` service **together**, then redepl
 SIAMSIL_DATA_BUNDLE_S3_KEY=releases/sha256-<BUNDLE_SHA>/siamsil-data.tar.gz
 SIAMSIL_DATA_BUNDLE_SHA256=<BUNDLE_SHA>
 SIAMSIL_DATA_RELEASE_MANIFEST_SHA256=<MANIFEST_SHA>
+SIAMSIL_DATA_RELEASE_MANIFEST_KEY=releases/sha256-<BUNDLE_SHA>/release.json
 ```
 
-If you set `SIAMSIL_RIGHTS_SHA256` (and `SIAMSIL_DATA_RELEASE_MANIFEST_KEY`), update them too. On start the API verifies the manifest, every unpacked file and the rights register before replacing anything. If any check fails it installs nothing (a failed start is reported, not silently ignored; see [DATA_RELEASES.md](DATA_RELEASES.md)).
+Before changing anything, copy the current values of all four settings (they are your rollback values). **`SIAMSIL_DATA_RELEASE_MANIFEST_KEY` must change with the other three whenever it is set**: if it still names the previous release's folder, the API cannot find the new manifest, logs `fetch_data: cannot download the release manifest (HTTP 404)` and restarts in a loop (first seen on the v1.0 release). If you also set `SIAMSIL_RIGHTS_SHA256`, update it too. On start the API verifies the manifest, every unpacked file and the rights register before replacing anything. If any check fails it installs nothing (a failed start is reported, not silently ignored; see [DATA_RELEASES.md](DATA_RELEASES.md)).
 
 ### 10. Verify
 
@@ -132,7 +133,7 @@ On siamsil.org, search "water": entries should name the new version, and API res
 
 ## Rollback
 
-Restore the previous release's three values (key, bundle SHA-256, manifest SHA-256) together and redeploy the API; repeat step 10. Do not delete the previous release's folder, and do not leave the newer manifest's hash in place with an older bundle: the API refuses to start.
+Restore the previous release's four values (key, bundle SHA-256, manifest SHA-256, manifest key) together and redeploy the API; repeat step 10. Do not delete the previous release's folder, and do not leave the newer manifest's hash in place with an older bundle: the API refuses to start.
 
 ## Release ledger
 
