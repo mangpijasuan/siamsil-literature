@@ -8,6 +8,7 @@ from services.bible_lookup import BibleLookup, as_bible_verse
 from services.bible_versions import get_bible_versions
 from services.data_loader import get_store
 from services.language_engine import get_engine
+from services.result_ranking import approved_first
 
 router = APIRouter(prefix="/search", tags=["search"], dependencies=[Depends(rate_limited("search"))])
 
@@ -27,6 +28,7 @@ def unified_search(q: str = Query(..., min_length=1, max_length=200), limit: int
     return {
         "query": q,
         "dictionary": dictionary,
-        "translations": corpus,
+        # Sentences approved by Zomi reviewers before unreviewed machine translations.
+        "translations": approved_first(corpus),
         "bible": bible,
     }
