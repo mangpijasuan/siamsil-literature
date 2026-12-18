@@ -441,7 +441,7 @@ class LanguageEngine:
             "letter": data["letter"],
             "version": data["version"],
             # What a client may do with this entry (sending it to an outside AI, serving it in a paid product).
-            "permissions": source_rights.for_dictionary(data["source"]),
+            "permissions": source_rights.for_dictionary(data["source"], data.get("rights_source")),
         }
 
     def _present_pair(self, row: sqlite3.Row, *, exact: bool) -> dict[str, Any]:

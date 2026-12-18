@@ -283,7 +283,10 @@ def create_schema(con: sqlite3.Connection) -> None:
             definition_en TEXT,
             burmese TEXT,
             domain TEXT,
-            usage_tier TEXT
+            usage_tier TEXT,
+            -- The data/rights.json source this row comes from, when the source label alone cannot say (SZSD rows
+            -- come from several layers with different rights). Read by backend/services/source_rights.py.
+            rights_source TEXT
         );
 
         CREATE INDEX idx_dict_normalized ON dictionary_entries(normalized_word);
@@ -480,6 +483,16 @@ def ingest_translation_master(con: sqlite3.Connection, path: Path, created_at: s
 
 
 SZSD_V4_SOURCE = "Siamsil Zomi Standard Dictionary (SZSD v4)"
+# The owner's current SZSD master (owner decision 2026-12-18: v1.0 replaces v4; same layout, new numbering).
+SZSD_DEFAULT_WORKBOOK = "Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v1.0.xlsx"
+_SZSD_VERSION = re.compile(r"-v(\d[0-9A-Za-z.]*?)\.xlsx$", re.IGNORECASE)
+
+
+def szsd_source_label(path: Path) -> str:
+    """The dictionary's name as shown with each entry, with the version taken from the workbook's file name
+    (`...-v1.0.xlsx` -> "Siamsil Zomi Standard Dictionary (SZSD v1.0)"), so a new version needs no code change."""
+    match = _SZSD_VERSION.search(path.name)
+    return f"Siamsil Zomi Standard Dictionary (SZSD v{match.group(1)})" if match else "Siamsil Zomi Standard Dictionary (SZSD)"
 
 
 def ingest_szsd_v4(
@@ -503,14 +516,17 @@ def ingest_szsd_v4(
 
     rows_out: list[tuple] = []
     fts_out: list[tuple] = []
+    label = szsd_source_label(path)
     for next_id, record in enumerate(report.eligible_records, start=1):
         zomi = szsd_release.zomi_of(record) or None
         burmese = " ; ".join(text for language, _, text in record.equivalents if language == "my") or None
         word = normalize_text(record.headword)
         rows_out.append((
             next_id, word, normalize_word(word), "en", None, record.part_of_speech, None, zomi, None, None,
-            SZSD_V4_SOURCE, record.record_id, 1.0, "verified", 0, None, word[:1].upper(), DATASET_VERSION,
+            label, record.record_id, 1.0, "verified", 0, None, word[:1].upper(), DATASET_VERSION,
             created_at, zomi, record.definition_en, burmese, None, None,
+            # Each row keeps the rights source of its own workbook layer, so API permissions are per entry.
+            szsd_release.SOURCE_LAYER_RIGHTS.get(str(record.raw.get("Source File") or "")),
         ))
         fts_out.append((word, zomi or "", record.part_of_speech or ""))
 
@@ -522,8 +538,8 @@ def ingest_szsd_v4(
                 part_of_speech_full, definition, pronunciation, usage_notes, source,
                 source_reference, confidence, verification_status, flagged,
                 suggested_correction, letter, version, created_at,
-                zomi, definition_en, burmese, domain, usage_tier
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                zomi, definition_en, burmese, domain, usage_tier, rights_source
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             rows_out,
         )
@@ -1187,13 +1203,13 @@ def main() -> None:
         choices=("50k", "standard", "szsd75k"),
         default="50k",
         help="which dictionary the app shows: 50K Translation Master (default), Zomi Standard Dictionary, "
-        "or the rights- and approval-gated SZSD 75K v4 successor (szsd75k)",
+        "or the rights- and approval-gated SZSD master (szsd75k; v1.0 replaces v4)",
     )
     parser.add_argument(
         "--szsd-workbook",
         type=Path,
         default=None,
-        help="path to the private SZSD 75K v4 workbook (used with --dictionary szsd75k)",
+        help=f"path to the private SZSD workbook (used with --dictionary szsd75k; default dictionary/szsd/master/{SZSD_DEFAULT_WORKBOOK})",
     )
     parser.add_argument(
         "--szsd-approvals",
@@ -1308,7 +1324,7 @@ def main() -> None:
             dictionary_key = "dictionary_50k" if args.dictionary == "50k" else "dictionary_master"
             if args.dictionary == "szsd75k":
                 dictionary_xlsx = args.szsd_workbook or (
-                    repo.root / "dictionary" / "szsd" / "master" / "Siamsil_SZSD_Master_Dictionary_75K_Zomi_Clean-v4.xlsx"
+                    repo.root / "dictionary" / "szsd" / "master" / SZSD_DEFAULT_WORKBOOK
                 )
             else:
                 dictionary_xlsx = repo.verified(dictionary_key)
@@ -1348,7 +1364,7 @@ def main() -> None:
         if args.szsd_approvals is not None and not args.szsd_approvals.exists():
             sys.exit(f"SZSD approvals file not found: {args.szsd_approvals}")
         rights_sources = json.loads(args.rights.read_text(encoding="utf-8"))["sources"]
-        print("Ingesting rights- and approval-gated SZSD 75K v4 dictionary…")
+        print(f"Ingesting the rights- and approval-gated {szsd_source_label(dictionary_xlsx)} from {dictionary_xlsx.name}…")
         try:
             dict_stats = ingest_szsd_v4(
                 con,
