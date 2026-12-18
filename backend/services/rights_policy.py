@@ -629,6 +629,48 @@ def record_attestation(register: dict, source_id: str, attestation: str, by: str
     return new
 
 
+def record_repin(register: dict, source_id: str, file: str, sha256: str, by: str, on: str, note: str = "") -> dict:
+    """A new register with a Path A source's provenance moved to a new file (for example a new workbook version).
+    Nothing stays cleared by the move: the attestations become pending and must be re-recorded by the owner
+    (attest), and each use decided again (decide), so a record never claims more than the owner attested for the
+    file it is pinned to."""
+    if not OWNER_CODE.match(by):
+        raise ValueError("a re-pin is the owner's: --by must be an owner roster code (O01, ...)")
+    if not DATE.match(on):
+        raise ValueError("--on must be a YYYY-MM-DD date")
+    if not SHA256.match(sha256):
+        raise ValueError("--sha256 must be the file's 64-character SHA-256")
+    new = copy.deepcopy(register)
+    source = new["sources"].get(source_id)
+    if not isinstance(source, dict) or source.get("origin") != "owner_original":
+        raise ValueError(f"{source_id} is not marked origin: owner_original")
+    provenance = source.setdefault("provenance", {})
+    previous = str(provenance.get("sha256", ""))
+    pending = list(provenance.get("attestations_pending") or [])
+    for attestation in provenance.get("attestations") or []:
+        if attestation not in pending:
+            pending.append(attestation)
+    provenance["attestations"] = []
+    provenance["attestations_pending"] = pending
+    provenance["sha256"] = sha256
+    provenance["file"] = file
+    history = source.setdefault("history", [])
+    date = max(on, str(history[-1].get("date", ""))) if history else on
+    detail = f" ({note})" if note else ""
+    history.append({"date": date, "status": "unchanged",
+                    "note": f"provenance re-pinned by {by} from {previous[:8] or 'no file'} to {sha256[:8]}{detail}; "
+                            "attestations pending, uses need deciding again"})
+    for use, entry in list((source.get("uses") or {}).items()):
+        history.append({"date": date, "status": "needs_review", "use": use,
+                        "note": f"{use}: decision on the previous file withdrawn by the re-pin; decide again",
+                        "previous": entry})
+        del source["uses"][use]
+    for column in set(LEGACY_COLUMN.values()):
+        if column in source:
+            source[column] = "needs_review"
+    return new
+
+
 # --- command line --------------------------------------------------------------------------------------------
 
 def _print_report(rows: list[Eligibility]) -> None:
@@ -649,7 +691,7 @@ def _print_report(rows: list[Eligibility]) -> None:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("validate", "check", "report", "decide", "attest"):
+    for name in ("validate", "check", "report", "decide", "attest", "repin"):
         command = sub.add_parser(name)
         command.add_argument("--rights", type=Path, default=DEFAULT_RIGHTS)
     check = sub.choices["check"]
@@ -682,6 +724,13 @@ def main(argv: list[str] | None = None) -> None:
     attest.add_argument("attestation", choices=OWNER_ATTESTATIONS)
     attest.add_argument("--by", required=True, help="owner roster code (O01, ...)")
     attest.add_argument("--on", default=_dt.date.today().isoformat())
+    repin = sub.choices["repin"]
+    repin.add_argument("source")
+    repin.add_argument("--file", required=True, help="the new file, for example 'siamsil-data: dictionary/szsd/master/<name>.xlsx'")
+    repin.add_argument("--sha256", required=True, help="SHA-256 of that file")
+    repin.add_argument("--by", required=True, help="owner roster code (O01, ...)")
+    repin.add_argument("--on", default=_dt.date.today().isoformat())
+    repin.add_argument("--note", default="", help="what changed, for the history line")
     args = parser.parse_args(argv)
 
     register = load_register(args.rights)
@@ -702,6 +751,15 @@ def main(argv: list[str] | None = None) -> None:
         print(f"{'ALLOWED' if decision.allowed else 'DENIED'}: {args.source} / {args.use} "
               f"({decision.status}{path}) {decision.reason}")
         sys.exit(0 if decision.allowed else 1)
+
+    if args.command == "repin":
+        try:
+            new = record_repin(register, args.source, args.file, args.sha256, args.by, args.on, args.note)
+        except ValueError as error:
+            sys.exit(str(error))
+        Path(args.rights).write_text(json.dumps(new, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"recorded: {args.source} re-pinned to {args.sha256[:8]}; attestations pending (run attest, then decide)")
+        return
 
     if args.command == "attest":
         try:

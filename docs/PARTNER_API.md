@@ -34,8 +34,8 @@ Where the decisions stood on 2026-12-17 (run `python3 ml_pipeline/scripts/rights
 | Essential 3000, the owner's 48 curated modern senses (`szsd_curated_modern`), World English Bible | Parallel corpus (blocked), Zomi Standard Dictionary, 50K Translation Master, SZSD v4 release, AI-drafted dictionary entries, the owner's Zomi headwords (not yet decided), Haokip–Lind 2011, Bible Society versions (TDB, TB77, FCL, HCL06), KJV, Judson, daily-use phrases |
 
 SZSD v4 rows mix workbook layers with different rights under one label, and the language database does not keep the
-layer per row, so they are judged as the release (`szsd_75k_v4`). The 48 curated senses will show `true` once the layer
-is kept per row.
+layer per row, so they are judged as the release (`szsd_75k_v4`). Since v1.0 each row keeps its layer; a layer whose register record is pinned to a different workbook file than the one released is
+labelled not-allowed (`false`) until the owner re-attests that file (`rights_policy.py repin`).
 
 ## Partner API keys
 

@@ -377,6 +377,32 @@ class DecideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rp.record_attestation(self.register, "bible", "no_third_party_content", "O01", "2026-12-01")
 
+    def test_repin_moves_the_file_and_clears_nothing_until_the_owner_decides_again(self) -> None:
+        source = self.register["sources"]["mine"]
+        source["provenance"]["attestations"] = ["sole_author", "no_third_party_content"]
+        new_sha = "a" * 64
+        repinned = rp.record_repin(self.register, "mine", "siamsil-data: new.xlsx", new_sha, "O01", "2026-12-18", "v1.0")
+        provenance = repinned["sources"]["mine"]["provenance"]
+        self.assertEqual(provenance["sha256"], new_sha)
+        self.assertEqual(provenance["attestations"], [])
+        self.assertEqual(provenance["attestations_pending"], ["sole_author", "no_third_party_content"])
+        self.assertTrue(any("re-pinned" in h["note"] for h in repinned["sources"]["mine"]["history"]))
+        self.assertFalse(repinned["sources"]["mine"].get("uses"))
+        self.assertEqual([p for p in rp.validate_rights(repinned["sources"]) if p.startswith("mine.")], [])
+        with self.assertRaises(ValueError):
+            rp.record_decision(repinned, "mine", "train", owner(decided_on="2026-12-18"))
+        again = rp.record_attestation(repinned, "mine", "sole_author", "O01", "2026-12-18")
+        again = rp.record_attestation(again, "mine", "no_third_party_content", "O01", "2026-12-18")
+        rp.record_decision(again, "mine", "train", owner(decided_on="2026-12-18"))
+
+    def test_repin_is_the_owners_and_needs_a_real_hash(self) -> None:
+        with self.assertRaises(ValueError):
+            rp.record_repin(self.register, "mine", "f.xlsx", "a" * 64, "R02", "2026-12-18")
+        with self.assertRaises(ValueError):
+            rp.record_repin(self.register, "mine", "f.xlsx", "not-a-hash", "O01", "2026-12-18")
+        with self.assertRaises(ValueError):
+            rp.record_repin(self.register, "bible", "f.xlsx", "a" * 64, "O01", "2026-12-18")
+
 
 class RegisterTests(unittest.TestCase):
     """The real register: consistent, and nothing newly cleared by this change."""
