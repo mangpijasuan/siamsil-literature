@@ -153,6 +153,13 @@ python3 ml_pipeline/scripts/rights_policy.py decide bible_web retrieval --path o
   --evidence "Public-domain dedication, copr.htm in the eBible.org engwebu download, received 2026-10-17"
 ```
 
+When a new file version replaces the one a Path A record is pinned to (for example a new workbook), the owner moves the pin with `repin`, then re-attests and decides each use again; nothing stays cleared by the move, and the earlier decisions are kept in `history`:
+
+```bash
+python3 ml_pipeline/scripts/rights_policy.py repin szsd_curated_modern --by O01 \
+  --file "siamsil-data: dictionary/szsd/master/<new workbook>.xlsx" --sha256 <sha256 of that file> --note "SZSD v1.0, 167 senses"
+```
+
 `decide` replaces the per-use entry, changes the legacy column with it, and appends a dated `history` line that keeps the previous status. Add `--dry-run` to see the result without writing. Record the decision in DATA_RIGHTS.md in the same change; the git history is the audit log.
 
 ## Eligible now (2026-11-19)
