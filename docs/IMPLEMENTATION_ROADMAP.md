@@ -118,7 +118,7 @@ Agreed order, 2026-10-25. Each step lists what must be true before it counts as 
 - [x] Direction respected end to end (#21); the UI selector uses `?dir=` and defaults to English → Zomi.
 - [x] Machine-generated corpus Zomi is labeled. Pairs approved by reviewers are labeled as approved; rejected pairs are hidden, even on exact match.
 - [x] Corpus review decisions survive every database rebuild (#24).
-- [ ] Rank human-approved and editorial content above unreviewed corpus results everywhere results are merged.
+- [x] Rank human-approved and editorial content above unreviewed corpus results everywhere results are merged: Translate, unified search and Siamsil AI order results human-approved, then reference text (unreviewed dictionary entries, Bible, workbook phrases), then unreviewed machine-translated sentences, keeping closeness order within each tier (`backend/services/result_ranking.py`). Siamsil AI now reports each corpus sentence's own review status.
 - [~] Model-backed translation: only after step 6 passes.
 
 ### Basic Siamsil AI

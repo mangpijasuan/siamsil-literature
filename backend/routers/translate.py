@@ -15,7 +15,7 @@ from api_schemas import (
 )
 from database import get_session_factory
 from rate_limit import rate_limited
-from services import source_rights, user_suggestions
+from services import result_ranking, source_rights, user_suggestions
 from services.bible_lookup import BibleLookup
 from services.bible_versions import get_bible_versions
 from services.data_loader import get_store
@@ -137,6 +137,8 @@ def search_matches(
     # Sentences and verses together, closest first: exact matches, then the shortest text searched.
     searched = "zomi" if direction == "ctd-en" else "english"
     results.extend(sorted([*corpus, *verses], key=lambda item: (not item.get("exact"), len(item[searched] or ""))))
+    # Human-approved first, then reference text, then unreviewed machine-translated sentences (stable within each).
+    results = result_ranking.approved_first(results)
 
     return {
         "query": q,

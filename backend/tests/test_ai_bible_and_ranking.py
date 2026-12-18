@@ -162,10 +162,12 @@ class BibleLookupTests(unittest.TestCase):
                 body = TestClient(app).get("/api/v1/translate/search", params={"q": "the", "direction": "en-ctd"}).json()
         shown = [(r["source"], r["english"]) for r in body["results"]]
         self.assertNotIn(("bible", "the legacy verse"), shown)
-        # The short corpus sentence comes before the longer verse.
-        self.assertEqual(shown, [("parallel_corpus", "the road is closed"),
-                                 ("bible", "In the beginning was the word. Poetry line")])
-        verse = body["results"][1]
+        # Published Bible text ranks above an unreviewed machine-translated sentence, even a shorter one
+        # (services/result_ranking.py, Release 1); within each tier the closest stays first.
+        self.assertEqual(shown, [("bible", "In the beginning was the word. Poetry line"),
+                                 ("parallel_corpus", "the road is closed")])
+        self.assertFalse(body["results"][1]["verified"], "the corpus fixture is unreviewed")
+        verse = body["results"][0]
         self.assertEqual((verse["label"], verse["verified"], verse["reference"]),
                          ("Bible: Zomi Test · English Test", False, "Fixture Jhn 1:1 (John 1:1)"))
 

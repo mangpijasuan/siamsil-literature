@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from api_schemas import AskResponse
 from rate_limit import rate_limited
+from services import result_ranking
 from services.bible_lookup import BibleLookup
 from services.bible_versions import get_bible_versions
 from services.language_engine import entry_zomi, get_engine
@@ -52,6 +53,14 @@ def ask(request: AskRequest):
     # A named passage is answered from the Bible alone; a word or phrase also gets the dictionary and corpus.
     dictionary = [] if found == "reference" else engine.search_dictionary(lookup, limit=5)
     corpus = [] if intent == "bible" else engine.search_parallel(lookup, limit=5, uses=("display", "retrieval"))
+    # Sentences approved by Zomi reviewers are offered before unreviewed machine translations.
+    corpus = result_ranking.approved_first(corpus)
+    shown_corpus = corpus[:3]
+    any_approved = any(pair.get("verified") is True for pair in shown_corpus)
+    examples_note = (
+        "machine-translated; only those marked approved were checked by Zomi reviewers"
+        if any_approved else "machine-translated and unverified"
+    )
 
     sources: list[dict] = []
     if dictionary:
@@ -68,13 +77,14 @@ def ask(request: AskRequest):
                 "permissions": top["permissions"],
             }
         )
-    for pair in corpus[:3]:
+    for pair in shown_corpus:
         sources.append(
             {
                 "type": "parallel_corpus",
                 "english": pair["english"],
                 "zomi": pair["zomi"],
-                "verified": False,
+                # The pair's own review status: approved by Zomi reviewers, or not.
+                "verified": pair.get("verified") is True,
                 "label": pair["label"],
                 "permissions": pair["permissions"],
             }
@@ -91,6 +101,9 @@ def ask(request: AskRequest):
                 "permissions": verse["permissions"],
             }
         )
+
+    # Human-approved sources first, then reference text, then unreviewed machine translations.
+    sources = result_ranking.approved_first(sources, source_key="type")
 
     if not sources:
         answer = (
@@ -110,14 +123,14 @@ def ask(request: AskRequest):
             f"This is a {status} from {top['source']}."
         )
         if corpus:
-            answer += " Related sentence examples below are machine-translated and unverified."
+            answer += f" Related sentence examples below are {examples_note}."
         confidence = "high" if top["verified"] else "medium"
     else:
         answer = (
             "No dictionary headword matched. Showing the closest sentence examples from the "
-            "machine-translated corpus. These are unverified."
+            f"corpus. They are {examples_note}."
         )
-        confidence = "low"
+        confidence = "medium" if any_approved else "low"
 
     return {
         "mode": "retrieval",
