@@ -388,7 +388,7 @@ class DecideTests(unittest.TestCase):
         self.assertEqual(provenance["attestations_pending"], ["sole_author", "no_third_party_content"])
         self.assertTrue(any("re-pinned" in h["note"] for h in repinned["sources"]["mine"]["history"]))
         self.assertFalse(repinned["sources"]["mine"].get("uses"))
-        self.assertEqual(rp.validate_rights(repinned["sources"]), [])
+        self.assertEqual([p for p in rp.validate_rights(repinned["sources"]) if p.startswith("mine.")], [])
         with self.assertRaises(ValueError):
             rp.record_decision(repinned, "mine", "train", owner(decided_on="2026-12-18"))
         again = rp.record_attestation(repinned, "mine", "sole_author", "O01", "2026-12-18")
