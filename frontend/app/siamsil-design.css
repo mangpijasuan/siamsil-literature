@@ -5,8 +5,8 @@
 
 :root {
   /* Stable brand colors used by the landing page and shared public shell. */
-  --si-brand-navy: #183153;
-  --si-brand-gold: #d4af37;
+  --si-brand-navy: #132a54;
+  --si-brand-gold: #d5a023;
   --si-brand-gold-light: #f4ce65;
   --si-font-ui: var(--font-inter), system-ui, sans-serif;
   --si-radius-control: 10px;
@@ -186,7 +186,10 @@ html body .sr-home .sr-more { color: var(--ds-gold-ink); }
 .literature-lockup .literature-emblem { display: block; width: var(--literature-emblem-size); height: var(--literature-emblem-size); flex: none; object-fit: contain; }
 .literature-lockup .literature-wordmark { display: block; font-family: var(--font-playfair), Georgia, serif; font-size: var(--literature-type-size); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
 .literature-lockup-white, html[data-app-theme="dark"] .literature-lockup-auto { color: #fff; }
-.literature-lockup-white .literature-emblem, html[data-app-theme="dark"] .literature-lockup-auto .literature-emblem { filter: brightness(0) invert(1); }
+/* The S mark has two colors: BrandWordmark picks the file for the surface, so no filter may recolor it. */
+html .literature-lockup .siamsil-emblem { filter: none; width: calc(var(--literature-emblem-size) * 1.35); height: calc(var(--literature-emblem-size) * 1.35); }
+.literature-lockup .siamsil-emblem-dark, html[data-app-theme="dark"] .literature-lockup .siamsil-emblem-light { display: none; }
+html[data-app-theme="dark"] .literature-lockup .siamsil-emblem-dark { display: block; }
 @media (max-width: 767px) { .literature-lockup { --literature-emblem-size: 18px; --literature-type-size: 22px; gap: 9px; } }
 
 /* ── Tap targets: standalone links and the search clear button are at least 32px tall ── */
@@ -264,7 +267,7 @@ html body input[type="search"]:not(:is(.dict-search-form,.shell-topbar-search,.s
 .dict-az-letter { min-height: 24px; min-width: 24px; display: inline-flex; align-items: center; justify-content: center; }
 
 /* ── Shell refinement: grouped rail, deeper rail than top bar, pinned Workspace & account ───────────────────────
-   Rail #0D1B30 sits a step deeper than the top bar #132642; active item is gold #D4AF37 with navy #0F213A text. */
+   Rail #0D1B30 sits a step deeper than the top bar #132642; active item is gold #d5a023 with navy #0F213A text. */
 :root { --rail-bg: #1b1b1b; --topbar-bg: #262626; --rail-line: rgba(255, 255, 255, .11); --rail-ink-faint: rgba(255, 255, 255, .6); --active-ink: #212121; }
 html[data-app-theme="dark"] { --rail-bg: #0c1626; --topbar-bg: #16243a; }
 body .shell-topbar { background: var(--topbar-bg) !important; }

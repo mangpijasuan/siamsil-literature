@@ -155,7 +155,7 @@ export default function SuggestionsWorkspace() {
   if (ended) {
     return (
       <main className="studio-plain" role="alert">
-        <BrandWordmark />
+        <BrandWordmark variant="auto" />
         <h1>Session ended</h1>
         <p>Your session has ended, and nothing from it remains on this page.</p>
         <p><a className="studio-button" href="/studio/login">Sign in again</a></p>

@@ -11,14 +11,14 @@
 .literature-header .public-dropdown-grouped { min-width: 240px; }
 .literature-header .public-dropdown-group { padding: 10px 12px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c9d0da; }
 .literature-header .public-dropdown-all { border-top: 1px solid rgba(255, 255, 255, .22); margin-top: 6px; padding-top: 6px; }
-.literature-header .public-dropdown > button.is-current { text-decoration: underline; text-decoration-color: #d4af37; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.literature-header .public-dropdown > button.is-current { text-decoration: underline; text-decoration-color: #d5a023; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .literature-nav-item { display: contents; }
 
 /* Phone menu: the same groups, then the site pages and My Workspace. */
 .literature-header .public-mobile-group { display: grid; }
 .literature-header .public-mobile-group + .public-mobile-group { border-top: 1px solid rgba(255, 255, 255, .22); margin-top: 6px; padding-top: 6px; }
 .literature-header .public-mobile-group-title { margin: 8px 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c9d0da; }
-.literature-header .public-mobile-menu a[aria-current="page"] { text-decoration: underline; text-decoration-color: #d4af37; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.literature-header .public-mobile-menu a[aria-current="page"] { text-decoration: underline; text-decoration-color: #d5a023; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .literature-header .public-mobile-menu:not([hidden]) { max-height: calc(100vh - 80px); overflow-y: auto; }
 
 @media (min-width: 768px) { .literature-header .public-actions { display: flex; align-items: center; gap: 10px; } }
@@ -33,21 +33,21 @@ html[data-bible-focus="true"] .literature-header :is(.literature-nav, .public-st
 
 /* ── One page header for content pages (owner's choice: a full-width French Navy band). Built by components/PageBand.tsx.
    Inside the band the colour tokens are flipped (see monochrome.css), so search boxes, tabs and buttons read correctly in
-   both themes. White on #183153 is 12:1; the gold kicker #f4ce65 is 8:1; the summary #e0e4ea is 10:1. ── */
-.page-band { position: relative; width: 100%; background: #183153; color: #ffffff; border-bottom: 3px solid #d4af37; padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 56px) clamp(28px, 4vw, 48px); }
+   both themes. White on #132a54 is 14:1; the gold kicker #f4ce65 is 9:1; the summary #e0e4ea is 11:1. ── */
+.page-band { position: relative; width: 100%; background: #132a54; color: #ffffff; border-bottom: 3px solid #d5a023; padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 56px) clamp(28px, 4vw, 48px); }
 .page-band-inner { max-width: 1120px; margin: 0 auto; display: grid; gap: 12px; justify-items: start; }
 .page-band-back { color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 32px; display: inline-flex; align-items: center; }
 .page-band-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #f4ce65; }
 html:not(:has(.studio-root)) main .page-band .page-band-title { margin: 0; color: #ffffff; font-size: clamp(32px, 4.6vw, 56px); line-height: 1.08; max-width: 18em; text-wrap: balance; }
 .page-band-intro { margin: 0; max-width: 44em; font-size: clamp(15px, 1.4vw, 18px); line-height: 1.65; color: #e0e4ea; }
 .page-band-extra { width: 100%; margin-top: 6px; display: grid; gap: 12px; justify-items: start; }
-.page-band-note { margin: 0; padding: 8px 12px; border-left: 3px solid #d4af37; background: rgba(255, 255, 255, .08); color: #e0e4ea; font-size: 14px; line-height: 1.5; max-width: 44em; }
+.page-band-note { margin: 0; padding: 8px 12px; border-left: 3px solid #d5a023; background: rgba(255, 255, 255, .08); color: #e0e4ea; font-size: 14px; line-height: 1.5; max-width: 44em; }
 .page-band :is(a, button, input):focus-visible { outline: 3px solid #f4ce65; outline-offset: 2px; }
 /* Controls that moved into the band */
 .page-band .library-search { width: min(640px, 100%); margin: 0; }
 .page-band .testament-tabs { width: min(560px, 100%); margin: 0; background: rgba(255, 255, 255, .1); }
 .page-band .testament-tab { color: #e0e4ea; }
-.page-band .testament-tab.active { background: #ffffff; color: #183153; }
+.page-band .testament-tab.active { background: #ffffff; color: #132a54; }
 .page-band .svc-actions { margin: 0; }
 .page-band .literature-action { color: #ffffff; text-decoration: underline; text-underline-offset: 4px; margin: 0; }
 /* The reading pages' article starts right under the band. */
@@ -60,7 +60,7 @@ html:not(:has(.studio-root)) main :is(h1, h2):not(.sl-ledger-title):not(:is(.ws-
   font-weight: 700;
   letter-spacing: -.015em;
 }
-.page-band .svc-primary { background: #d4af37; color: #111214 !important; border-color: #d4af37; }
+.page-band .svc-primary { background: #d5a023; color: #111214 !important; border-color: #d5a023; }
 .page-band .svc-secondary { color: #ffffff !important; border-color: rgba(255, 255, 255, .7); background: transparent; }
 /* Figures inside a band (Library): gold serif numbers over white labels, divided by thin lines; part of the band, not overlapping its edge. */
 .page-band-stats { display: flex; flex-wrap: wrap; margin: 4px 0 0; padding: 0; }

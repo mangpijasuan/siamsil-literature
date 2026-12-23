@@ -132,7 +132,7 @@ html:has(.studio-root) { scroll-padding-top: 84px; }
 .studio-diff-table thead th { background: var(--ds-surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .studio-diff-table tbody th { width: 22%; font-weight: 700; }
 .studio-diff-removed { text-decoration: line-through; background: rgba(224, 0, 0, .14); border-radius: 3px; padding: 0 2px; }
-.studio-diff-added { text-decoration: underline; text-decoration-thickness: 2px; background: rgba(212, 175, 55, .22); border-radius: 3px; padding: 0 2px; }
+.studio-diff-added { text-decoration: underline; text-decoration-thickness: 2px; background: rgba(213, 160, 35, .22); border-radius: 3px; padding: 0 2px; }
 .studio-diff-empty { color: var(--ds-ink-3); font-style: italic; }
 @media (max-width: 640px) { .studio-edit-pair { grid-template-columns: 1fr; } .studio-diff-table { font-size: 13px; } .studio-diff-table tbody th { width: 28%; } }
 @media (forced-colors: active) { .studio-diff-removed, .studio-diff-added { background: none; forced-color-adjust: auto; } }
