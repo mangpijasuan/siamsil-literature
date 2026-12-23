@@ -22,7 +22,7 @@ Do not rename deployments, paths, data files or existing language services.
 Landing page: keep Dictionary, Translate, Bible, Daily Verse and Word of the Day
 data loading unchanged. Add an editorial section linking Publisher and Bookstore
 with distinct calls to action to write and discover. Do not invent books, sales,
-authors, reviews or availability. Use French Navy #183153 and Gold #D4AF37,
+authors, reviews or availability. Use French Navy #132a54 and Gold #d5a023,
 standard light first, existing wordmark, mobile-friendly cards and accessible
 focus states. Introduce navigation links only once those destinations work.
 Do not promise refunds, royalties, or purchase access before those systems exist.

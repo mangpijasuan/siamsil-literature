@@ -27,15 +27,15 @@
 .cmdk-results ul { list-style: none; margin: 0; padding: 0; }
 .cmdk-section { margin: 12px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ds-ink-3); }
 .cmdk-row { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 10px; border-radius: 9px; cursor: pointer; }
-.cmdk-row.is-active { background: var(--ds-surface-2); box-shadow: inset 3px 0 0 var(--si-brand-gold, #d4af37); }
+.cmdk-row.is-active { background: var(--ds-surface-2); box-shadow: inset 3px 0 0 var(--si-brand-gold, #d5a023); }
 .cmdk-row-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .cmdk-row-title { font-size: 15px; font-weight: 600; color: var(--ds-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-row-detail { font-size: 13px; color: var(--ds-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cmdk-arrow { color: var(--ds-ink-3); font-weight: 400; }
-.cmdk-row mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--si-brand-gold, #d4af37); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.cmdk-row mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--si-brand-gold, #d5a023); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .cmdk-badge { flex: none; padding: 2px 8px; border: 1px solid var(--ds-line); border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--ds-ink-2); }
-.cmdk-badge.is-verified { border-color: transparent; background: #183153; color: #ffffff; }
-html[data-app-theme="dark"] .cmdk-badge.is-verified { background: #d4af37; color: #111214; }
+.cmdk-badge.is-verified { border-color: transparent; background: #132a54; color: #ffffff; }
+html[data-app-theme="dark"] .cmdk-badge.is-verified { background: #d5a023; color: #111214; }
 .cmdk-action .cmdk-row-title { font-weight: 500; }
 .cmdk-go { flex: none; color: var(--ds-ink-3); font-size: 14px; }
 .cmdk-note { margin: 10px 10px 4px; font-size: 13.5px; line-height: 1.5; color: var(--ds-ink-2); }
