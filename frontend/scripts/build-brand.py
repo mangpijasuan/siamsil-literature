@@ -76,7 +76,8 @@ def books(size: int, share: float = 0.84) -> Image.Image:
 def main() -> None:
     white, navy = lockup("siamsil-s-emblem-reversed.svg", WHITE), lockup("siamsil-s-emblem.svg", NAVY)
     mark = icon()
-    for name, svg in [("siamsil-lockup-white.svg", white), ("siamsil-lockup-navy.svg", navy), ("siamsil-mark.svg", mark)]:
+    for name, svg in [("siamsil-lockup-white.svg", white), ("siamsil-lockup-navy.svg", navy), ("siamsil-mark.svg", mark),
+                      ("church-manager/brand.svg", white)]:  # Church Hub is self-contained, so it keeps its own copy
         (PUBLIC / name).write_text(svg, encoding="utf-8")
     render(white, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup.png", optimize=True)
     render(navy, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup-light.png", optimize=True)
