@@ -20,6 +20,7 @@ NS = "http://www.w3.org/2000/svg"
 LOCKUP_WIDTH = 1555
 LOCKUP_HEIGHT = 280
 WORDMARK_SCALE = 1.35
+WORD_WIDTH = 620  # SIAMSIL Literature in the link preview
 
 
 def drawing(name: str, color: str | None = None) -> str:
@@ -82,18 +83,18 @@ def main() -> None:
         (PUBLIC / name).write_text(svg, encoding="utf-8")
     render(white, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup.png", optimize=True)
     render(navy, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup-light.png", optimize=True)
-    # The link preview is Literature's: books and quill beside the SIAMSIL lettering.
+    # The link preview is Literature's logo as in the site header: books and quill, then the two lines of text raised a little
+    # above the foot of the books (6px for a 56px logo).
     og = Image.new("RGB", (1280, 672), ICON_NAVY)
     art = Image.open(PUBLIC / "literature-books-quill-transparent.png").convert("RGBA")
     art = art.crop(art.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
     art = art.resize((round(art.width * 420 / art.height), 420), Image.LANCZOS)
-    word_svg = (f'<svg xmlns="{NS}" viewBox="575 280 900 114">{drawing("siamsil-wordmark.svg", WHITE)}</svg>')
-    word = render(word_svg, 1800, 228)
+    word = render((PUBLIC / "siamsil-literature-wordmark.svg").read_text(encoding="utf-8"), WORD_WIDTH, round(WORD_WIDTH * 306 / 793))
     word = word.crop(word.getchannel("A").getbbox())
-    word = word.resize((640, round(word.height * 640 / word.width)), Image.LANCZOS)
-    left = (og.width - art.width - 70 - word.width) // 2
-    og.paste(art, (left, (og.height - art.height) // 2), art)
-    og.paste(word, (left + art.width + 70, (og.height - word.height) // 2), word)
+    left = (og.width - art.width - 80 - word.width) // 2
+    top = (og.height - art.height) // 2
+    og.paste(art, (left, top), art)
+    og.paste(word, (left + art.width + 80, top + art.height - round(420 * 6 / 56) - word.height), word)
     og.save(PUBLIC / "logo-og.png", optimize=True)
     books(512).save(PUBLIC / "logo.png", optimize=True)
     frames = [books(size, 0.96 if size <= 32 else 0.88) for size in (16, 32, 48, 64)]
