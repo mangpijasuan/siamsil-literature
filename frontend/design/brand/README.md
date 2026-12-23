@@ -12,6 +12,7 @@ The S files are a trace of the owner's flat image and are placeholders until a d
 |---|---|
 | `public/siamsil-s-emblem.svg` | S mark in navy and gold, for light surfaces |
 | `public/siamsil-s-emblem-reversed.svg` | S mark in white and gold, for navy or dark surfaces |
+| `public/siamsil-literature-wordmark.svg` | SIAMSIL Literature as in the site header (outlines of Playfair Display), for the link preview |
 | `public/siamsil-wordmark.svg` | Angular SIAMSIL letterforms |
 | `public/siamsil-lockup-white.svg` | Horizontal transparent logo for navy or dark surfaces |
 | `public/siamsil-lockup-navy.svg` | Horizontal transparent logo for light surfaces |
@@ -27,6 +28,6 @@ With Python Pillow and the frontend's optional `sharp` dependency installed, run
 python3 scripts/build-brand.py
 ```
 
-The script generates both vector lockups, the S app-icon vector, `public/logo-lockup.png` and `public/logo-lockup-light.png` from the S and the wordmark, and Church Hub's copy of the S, `public/church-manager/brand.svg`. Church Hub writes the name as plain text in its own font (owner's choice). From the books and quill it generates the 1280 × 672 link preview `public/logo-og.png`, the 512 × 512 `public/logo.png`, and `app/favicon.ico` at 16, 32, 48 and 64 pixels.
+The script generates both vector lockups, the S app-icon vector, `public/logo-lockup.png` and `public/logo-lockup-light.png` from the S and the wordmark, and Church Hub's copy of the S, `public/church-manager/brand.svg`. Church Hub writes the name as plain text in its own font (owner's choice). From the books and quill it generates the 1280 × 672 link preview with the header's lettering `public/logo-og.png`, the 512 × 512 `public/logo.png`, and `app/favicon.ico` at 16, 32, 48 and 64 pixels.
 
 The older source PNGs and old wordmark files are retained for historical reference, but are no longer used by the header or generated assets. Update the vector masters, not generated files, when the owner approves a future brand revision.

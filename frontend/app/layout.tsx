@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: "Siamsil Literature — Language, books and knowledge",
     description: SITE_DESCRIPTION,
-    ...(SITE_URL ? { images: [{ url: "/logo-og.png", alt: "Siamsil" }] } : {}),
+    ...(SITE_URL ? { images: [{ url: "/logo-og.png", alt: "Siamsil Literature" }] } : {}),
   },
   twitter: { card: "summary", title: "Siamsil Literature — Language, books and knowledge", description: SITE_DESCRIPTION },
   keywords: [
