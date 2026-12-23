@@ -87,8 +87,12 @@ html body .sr-home .sr-feature-title, html body .sr-home .sr-section-title { fon
 .literature-lockup .literature-siamsil-text { font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-weight: 700; font-size: 18px; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
 .literature-lockup .literature-stacked-subtitle { display: flex; justify-content: space-between; width: 0; min-width: 100%; font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-weight: 400; font-size: 12px; line-height: 1.1; }
 @media (max-width: 390px) { .literature-lockup .literature-siamsil-text { font-size: 16px; } .literature-lockup .literature-stacked-subtitle { font-size: 11px; } }
-/* The foot of "Literature" is level with the foot of the books (the image has no margin, so its baseline is its bottom edge). */
-.literature-lockup:has(.literature-stacked-wordmark) { align-items: flex-end; align-items: last baseline; }
+/* The text sits a little above the foot of the books, but below their centre (owner's choice). It is lined up with the foot first
+   (the image has no margin, so its baseline is its bottom edge), then raised by --wordmark-raise. */
+.literature-lockup:has(.literature-stacked-wordmark) { --wordmark-raise: 2px; align-items: flex-end; align-items: last baseline; }
+.literature-header .literature-lockup:has(.literature-stacked-wordmark) { --wordmark-raise: 6px; }
+@media (max-width: 767px) { .literature-header .literature-lockup:has(.literature-stacked-wordmark) { --wordmark-raise: 4px; } }
+.literature-lockup .literature-stacked-wordmark { position: relative; bottom: var(--wordmark-raise); }
 /* The books-and-quill mark: a margin-free image at about 3x its displayed size (public/logo-books-quill-192.png), shown at its
    natural shape (height set, width follows) and never scaled with transform, so it stays sharp on phones. */
 .literature-lockup .literature-books-logo { width: auto; height: 36px; object-fit: contain; background: transparent; filter: none; }
