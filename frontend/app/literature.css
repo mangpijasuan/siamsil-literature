@@ -84,9 +84,11 @@ html body .sr-home .sr-feature-title, html body .sr-home .sr-section-title { fon
 .literature-lockup .literature-wordmark { font-family: var(--font-inter), Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: -.02em; }
 /* Text wordmark: "Siamsil" in the headline serif, "Literature" smaller underneath, both the same width (justified). */
 .literature-lockup .literature-stacked-wordmark { display: inline-grid; justify-items: stretch; row-gap: 2px; line-height: 1; color: inherit; }
-.literature-lockup .literature-siamsil-text { font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-weight: 700; font-size: 20px; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
-.literature-lockup .literature-stacked-subtitle { display: flex; justify-content: space-between; width: 0; min-width: 100%; font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-weight: 400; font-size: 12.5px; line-height: 1.1; }
+.literature-lockup .literature-siamsil-text { font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-weight: 700; font-size: 18px; letter-spacing: .06em; line-height: 1; text-transform: uppercase; }
+.literature-lockup .literature-stacked-subtitle { display: flex; justify-content: space-between; width: 0; min-width: 100%; font-family: var(--font-playfair), Georgia, "Times New Roman", serif; font-weight: 400; font-size: 12px; line-height: 1.1; }
 @media (max-width: 390px) { .literature-lockup .literature-siamsil-text { font-size: 16px; } .literature-lockup .literature-stacked-subtitle { font-size: 11px; } }
+/* The foot of "Literature" is level with the foot of the books (the image has no margin, so its baseline is its bottom edge). */
+.literature-lockup:has(.literature-stacked-wordmark) { align-items: flex-end; align-items: last baseline; }
 /* The books-and-quill mark: a margin-free image at about 3x its displayed size (public/logo-books-quill-192.png), shown at its
    natural shape (height set, width follows) and never scaled with transform, so it stays sharp on phones. */
 .literature-lockup .literature-books-logo { width: auto; height: 36px; object-fit: contain; background: transparent; filter: none; }
