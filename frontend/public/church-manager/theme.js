@@ -13,7 +13,7 @@
     const root = document.documentElement;
     root.setAttribute('data-app-theme', mode);
     root.style.colorScheme = mode;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#0B1626' : '#183153');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#0B1626' : '#132a54');
   }
   apply();
   window.addEventListener('storage', event => {
