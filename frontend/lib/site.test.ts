@@ -78,5 +78,6 @@ test("the company page is the site's root and Literature's home has its own addr
   const data = JSON.parse(companyJsonLd("https://example.org"));
   assert.equal(data.name, "Siamsil Technologies");
   assert.equal(data.url, "https://example.org/");
+  assert.equal(data.email, "info@siamsil.org");
   assert.ok(!companyJsonLd("https://example.org").includes("<"));
 });
