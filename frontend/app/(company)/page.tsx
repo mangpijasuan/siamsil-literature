@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import SiamsilLettering from "@/components/SiamsilLettering";
+import CompanyWordmark from "@/components/CompanyWordmark";
 import { COMPANY_DESCRIPTION, COMPANY_EMAIL, COMPANY_NAME, COMPANY_TAGLINE, SITE_URL, companyJsonLd, websiteJsonLd } from "@/lib/site";
 import styles from "./company.module.css";
 
@@ -45,7 +45,7 @@ export default function CompanyPage() {
     <a className="skip-to-content" href="#products">Skip to products</a>
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Image src="/siamsil-s-emblem-reversed.svg" alt="" width={44} height={44} priority unoptimized /><span><SiamsilLettering className={styles.lettering} /><small>Technologies</small></span></Link>
+        <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Image src="/siamsil-s-emblem-reversed.svg" alt="" width={54} height={54} priority unoptimized /><CompanyWordmark className={styles.wordmark} /></Link>
         <nav aria-label="Main"><Link href="/literature">Literature</Link><a href="#products">Products</a><a href="#services">Services</a></nav>
       </div>
     </header>
