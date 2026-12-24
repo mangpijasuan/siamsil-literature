@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import {
@@ -80,4 +81,11 @@ test("the company page is the site's root and Literature's home has its own addr
   assert.equal(data.url, "https://example.org/");
   assert.equal(data.email, "info@siamsil.org");
   assert.ok(!companyJsonLd("https://example.org").includes("<"));
+});
+
+test("the company page draws the same lettering as the master logo file", () => {
+  const letters = (file: string) => / d="([^"]+)"/.exec(readFileSync(new URL(file, import.meta.url), "utf8"))?.[1];
+  const master = letters("../public/siamsil-technologies-wordmark.svg");
+  assert.ok(master);
+  assert.equal(letters("../components/CompanyWordmark.tsx"), master);
 });

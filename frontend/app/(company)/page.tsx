@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: "/siamsil-mark.svg", type: "image/svg+xml" }] },
   openGraph: {
     type: "website", siteName: COMPANY_NAME, title: COMPANY_NAME, description: COMPANY_DESCRIPTION,
-    ...(SITE_URL ? { images: [{ url: "/company-og.png", alt: COMPANY_NAME }] } : {}),
+    ...(SITE_URL ? { images: [{ url: "/siamsil-technologies-og.png", alt: COMPANY_NAME }] } : {}),
   },
   twitter: { card: "summary", title: COMPANY_NAME, description: COMPANY_DESCRIPTION },
 };
