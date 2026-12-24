@@ -79,7 +79,7 @@ def main() -> None:
     mark = icon()
     for name, svg in [("siamsil-lockup-white.svg", white), ("siamsil-lockup-navy.svg", navy), ("siamsil-mark.svg", mark),
                       # Church Hub is self-contained, so it keeps its own copy of the S. Its name is plain text beside it.
-                      ("church-manager/brand.svg", (PUBLIC / "siamsil-s-emblem-reversed.svg").read_text(encoding="utf-8"))]:
+                      ("church-manager/siamsil-s.svg", (PUBLIC / "siamsil-s-emblem-reversed.svg").read_text(encoding="utf-8"))]:
         (PUBLIC / name).write_text(svg, encoding="utf-8")
     render(white, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup.png", optimize=True)
     render(navy, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup-light.png", optimize=True)
