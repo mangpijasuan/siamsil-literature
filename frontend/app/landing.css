@@ -17,17 +17,14 @@ html[data-app-theme="dark"] .sl-home {
 .sl-home :is(a, button, input, select, pre, [tabindex]):focus-visible { outline: 3px solid var(--ds-ink); outline-offset: 2px; }
 
 /* ── Labels: mono, capitals, a short rule ───────────────────────────────────────────────────────────────────────── */
-.sl-kicker, .sl-badge, .sl-ledger-title { font-family: var(--sl-mono); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ds-ink-2); }
+.sl-kicker, .sl-ledger-title { font-family: var(--sl-mono); font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ds-ink-2); }
 .sl-kicker { margin: 0 0 12px; display: inline-flex; align-items: center; gap: 12px; }
 .sl-kicker:before { content: ""; width: 28px; height: 2px; background: var(--si-brand-gold); }
 
 /* ── Hero ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 .sl-hero { background: var(--ds-bg); color: var(--ds-ink); border-bottom: 1px solid var(--ds-line); padding: clamp(40px, 6vw, 88px) clamp(14px, 2.5vw, 38px) clamp(36px, 5vw, 64px); }
 .sl-hero-grid { max-width: 1240px; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, .6fr); gap: clamp(28px, 5vw, 80px); align-items: end; }
-.sl-hero-main { display: grid; gap: 20px; justify-items: start; min-width: 0; }
-.sl-badge { display: inline-flex; align-items: center; gap: 10px; margin: 0; padding: 6px 12px; border: 1px solid var(--ds-ink); border-radius: 2px; color: var(--ds-ink); }
-.sl-badge code { font-weight: 700; text-transform: none; letter-spacing: .04em; } /* the code stays lower-case: it is ISO 639-3 `ctd` */
-.sl-badge-dot { width: 7px; height: 7px; background: var(--ds-ink); }
+.sl-hero-main { display: grid; gap: 20px; justify-items: start; min-width: 0; } /* the code stays lower-case: it is ISO 639-3 `ctd` */
 .sl-title { margin: 0; max-width: 11em; font-family: var(--sl-display); font-weight: 700; letter-spacing: -.028em; line-height: 1.03; font-size: clamp(40px, 6.6vw, 84px); color: var(--ds-ink); text-wrap: balance; }
 .sl-title em { font-style: normal; text-decoration: underline; text-decoration-thickness: .055em; text-underline-offset: .13em; text-decoration-skip-ink: none; }
 .sl-lede { margin: 0; max-width: 34em; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.7; color: var(--ds-ink-2); }
@@ -130,7 +127,7 @@ html body .sr-home .sl-try .sr-search svg { margin: 0; color: inherit; }
 .sl-home .literature-plan-pro { border-top-color: var(--ds-ink); }
 .sl-home .literature-publishing-icon, .sl-home .sr-daily-icon { background: transparent; border: 1px solid var(--ds-ink); color: var(--ds-ink); border-radius: 4px; }
 .sl-home .sr-daily-quote { border-left-color: var(--ds-ink); }
-.sl-home .sr-status, .sl-home .literature-stat, .sl-home .literature-status { background: transparent; color: var(--ds-ink); border: 1px solid var(--ds-ink-3); border-radius: 2px; }
+.sl-home .sr-status, .sl-home .literature-status { background: transparent; color: var(--ds-ink); border: 1px solid var(--ds-ink-3); border-radius: 2px; }
 .sl-home .sr-free-list li:before { content: "✓"; background: none; border-radius: 0; width: auto; height: auto; top: 0; color: var(--ds-ink); font-weight: 700; font-size: 14px; line-height: 1.5; }
 .sl-home .sr-footer { background: var(--ds-surface-2); color: var(--ds-ink); border-top: 2px solid var(--ds-ink); }
 .sl-home .sr-footer :is(p, a, h2, span, nav a, .sr-footer-account-note) { color: var(--ds-ink-2); }

@@ -41,7 +41,6 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) footer img { filter: graysca
 /* Gold buttons take dark ink for their text (7.9:1 on var(--si-brand-gold)). */
 html:not(:has(.studio-root)) :is(.public-header .public-start, .side-panel-account-actions .side-panel-signup, .ws-button:not(.ws-button-quiet), .shell-account-actions .shell-signup, .tr-submit) { color: #111214 !important; }
 /* Dark header panels (workspace, page headers) keep light text in both modes. */
-html:not(:has(.studio-root)) .ws-header :is(.ws-lede, .ws-lede strong) { color: #e6e6e6; }
 html:not(:has(.studio-root)) .testament-tab:not(.active) { color: rgba(255, 255, 255, .78); }
 html:not(:has(.studio-root)) .section-link { color: var(--ds-ink-2); }
 html[data-bible-theme="dark"]:not(:has(.studio-root)) .sb-group-title, html[data-app-theme="dark"]:not(:has(.studio-root)) .sb-group-title { color: #b3b3b3; }
@@ -61,9 +60,6 @@ html:not(:has(.studio-root)) :is(.sl-hero, .library-hero, .literature-page-hero,
 }
 html:not(:has(.studio-root)) :is(.sl-hero, .page-band) { border-bottom: 3px solid var(--si-brand-gold); }
 html:not(:has(.studio-root)) .sl-hero .sl-title em { text-decoration-color: var(--si-brand-gold); }
-html:not(:has(.studio-root)) .sl-hero .sl-badge { border-color: var(--si-brand-gold); }
-html:not(:has(.studio-root)) .sl-hero .sl-badge code { color: var(--si-brand-gold-light); }
-html:not(:has(.studio-root)) .sl-hero .sl-badge-dot { background: #ef4444; }
 html:not(:has(.studio-root)) .sl-hero .sl-ledger { border-top-color: var(--si-brand-gold); }
 html:not(:has(.studio-root)) .sl-hero .sl-ledger-title { color: var(--si-brand-gold-light); }
 html:not(:has(.studio-root)) :is(.sl-hero, .sl-involved) .sl-btn-primary { background: var(--si-brand-gold); color: #111214 !important; border-color: var(--si-brand-gold); }
@@ -82,18 +78,15 @@ html:not(:has(.studio-root)) :is(.ws-header, .page-header) h1 { color: #ffffff; 
 
 /* ── Header: deep navy in both themes (owner's choice, #0f1a2b, darker than the #132a54 page bands), white text, a gold rule
    underneath; menus open one step lighter (#16243a). Covers the public header and the app top bar. White on #0f1a2b is 17:1. The gold Sign-up button keeps its dark ink (set above, !important). */
-html:not(:has(.studio-root)) .public-header,
-html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar { background: var(--si-header-navy) !important; background-image: none !important; color: #ffffff; border-bottom: 4px solid var(--si-brand-gold) !important; }
-html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar::after { display: none; }
+html:not(:has(.studio-root)) .public-header { background: var(--si-header-navy) !important; background-image: none !important; color: #ffffff; border-bottom: 4px solid var(--si-brand-gold) !important; }
 html:not(:has(.studio-root)) body .literature-header :is(a, .public-dropdown > button, .public-mobile-toggle, .literature-nav, .literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
 html:not(:has(.studio-root)) body .literature-header :is(a[aria-current="page"], .public-dropdown > button[aria-expanded="true"]) { color: #ffffff; text-decoration: underline; text-decoration-color: var(--si-brand-gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 html:not(:has(.studio-root)) body .literature-header .public-signin, html:not(:has(.studio-root)) body .literature-header .public-mobile-toggle { border-color: rgba(255, 255, 255, .7); background: transparent; }
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list, .public-mobile-menu:not([hidden])) { background: var(--si-header-menu); border-color: rgba(255, 255, 255, .35); }
 html:not(:has(.studio-root)) body .literature-header :is(.public-dropdown-list a:hover, .public-mobile-menu a:hover) { background: rgba(255, 255, 255, .14); }
-html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible, html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar :is(a, button):focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 2px; }
+html:not(:has(.studio-root)) body .literature-header :is(a, button):focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 2px; }
 /* Header images go white, except the books-and-quill logo, which keeps its own colours (inverting it made it grey and blurred). */
 html:not(:has(.studio-root)) :is(.literature-header, body:not(:has(.sb-root)) .shell-topbar) :is(.literature-emblem, img):not(.literature-books-logo) { filter: grayscale(1) invert(1) brightness(1.05); }
-html:not(:has(.studio-root)) body:not(:has(.sb-root)) .shell-topbar :is(.literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
 
 /* ── Pricing plans: colour in the cards. Free is the available plan (gold), Starter is navy-edged, Pro is the highlighted navy card. ── */
 html:not(:has(.studio-root)) .literature-plan { border-top: 4px solid var(--si-brand-navy); }
@@ -121,24 +114,10 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.literature-header, .she
 
 /* Navigation uses the same readable sans-serif as the landing page body. */
 html:not(:has(.studio-root)) :is(.desktop-sidebar, .mobile-drawer, .public-mobile-menu, .literature-nav) { font-family: var(--font-inter), system-ui, sans-serif; }
-html:not([data-app-theme="dark"]):not(:has(.studio-root)) body:has(:is(.learning-page, .courses-page, .citizenship-page)) .shell-topbar .literature-wordmark { color: var(--ds-ink) !important; }
-html:not([data-bible-theme="dark"]):not(:has(.studio-root)) body:has(.sb-root) .shell-topbar .literature-wordmark { color: #272727 !important; }
 
 /* Shared keyboard and touch foundations for the public site and app shell. */
 .skip-to-content { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 12px 16px; background: #132a54; color: #fff; border: 2px solid #d5a023; border-radius: 6px; transform: translateY(-160%); }
 .skip-to-content:focus { transform: translateY(0); outline: 3px solid #d5a023; outline-offset: 2px; }
-@media (max-width: 1023px) {
-  body .mobile-drawer .side-panel-nav .side-panel-item { min-height: 44px; }
-}
-
-/* ── Top bar: one colour on every page. Dictionary, Translate, Workspace, Learn and SI each had a rule forcing a white bar and
-   dark title text; those are replaced by the same navy bar and white text as everywhere else. The Bible reader keeps its own
-   reading themes (light, sepia, dark). ── */
-html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar { background: var(--si-header-navy) !important; border-bottom: 4px solid #d5a023 !important; }
-html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn, .literature-lockup, .literature-wordmark, .shell-brand-mobile, .shell-brand-mobile *) { color: #ffffff !important; }
-html:root:not(:has(.studio-root)) body:has(:is(.dict-root, .tr-workbench-page, .ws, .learning-page, .courses-page, .citizenship-page, .si-workspace)) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn) { border-color: rgba(255, 255, 255, .7) !important; }
-/* The workspace header is a navy band: give its text room (it had no side padding, so the title touched the edge). */
-html:not(:has(.studio-root)) .ws-header { padding: 20px clamp(16px, 3vw, 28px) 16px; border-radius: 12px; margin-bottom: 14px; }
 
 /* Products and Services pages (services.css hard-codes a light page): follow the deep-navy Dark theme. */
 html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-page { background: var(--ds-bg); color: var(--ds-ink); }
@@ -147,5 +126,3 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.svc-card p, .svc-card s
 html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.svc-number, .svc-section-head .svc-eyebrow) { color: var(--ds-ink-3); }
 html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-tag { border-color: var(--ds-line); color: var(--ds-ink-2); }
 html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.svc-link, .svc-end a) { color: var(--si-brand-gold); }
-html[data-app-theme="dark"]:not(:has(.studio-root)) .svc-feature { background: var(--si-brand-navy); border: 1px solid var(--ds-line); }
-html:not(:has(.studio-root)) .svc-feature .svc-primary { background: var(--si-brand-gold); color: #111214 !important; }
