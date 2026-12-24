@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Services moved onto the company page.
+      { source: "/services", destination: "/#services", permanent: false },
       // Old paths → SEO-friendly URLs
       { source: "/dictionary", destination: "/zomidictionary", permanent: true },
       { source: "/dictionary/:path*", destination: "/zomidictionary/:path*", permanent: true },

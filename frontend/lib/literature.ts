@@ -1,5 +1,5 @@
 /** Public discovery routes use the website shell, not the personal app rail. */
-export const PUBLIC_WEBSITE_ROUTES = ["/literature", "/signin", "/signup", "/products", "/services", "/resources", "/about", "/help", "/zomi-language", "/publisher", "/bookstore", "/pricing"] as const;
+export const PUBLIC_WEBSITE_ROUTES = ["/literature", "/signin", "/signup", "/products", "/resources", "/about", "/help", "/zomi-language", "/publisher", "/bookstore", "/pricing"] as const;
 
 export function isWebsiteRoute(path: string): boolean {
   return PUBLIC_WEBSITE_ROUTES.some((route) => route === path);
@@ -69,7 +69,7 @@ export function isToolPath(path: string): boolean {
 export const RESOURCE_LINKS = [
   { label: "Resources & sources", href: "/resources" },
   { label: "About Zomi", href: "/zomi-language" },
-  { label: "Services", href: "/services" },
+  { label: "Services", href: "/#services" },
   { label: "Plans & pricing", href: "/pricing" },
   { label: "Help", href: "/help" },
 ] as const;
