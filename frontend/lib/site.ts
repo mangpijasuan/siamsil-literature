@@ -32,12 +32,17 @@ export function siteUrl(value: string | undefined | null): string | null {
 export const SITE_URL = siteUrl(process.env.SIAMSIL_SITE_URL);
 
 export const SITE_NAME = "Siamsil";
+export const COMPANY_NAME = "Siamsil Technologies";
+export const COMPANY_TAGLINE = "One Platform. Every Business.";
+export const COMPANY_DESCRIPTION =
+  "Siamsil Technologies builds Siamsil Literature, the digital home for the Zomi language, and Foody, ordering and kitchen tools for independent restaurants.";
 export const SITE_DESCRIPTION =
   "Siamsil Literature: Zomi dictionary, translation, Bible, learning and digital libraries, with publishing and a bookstore in development.";
 
 /** Pages worth indexing. Profile is device-local and personal, so it is left out. */
 export const PUBLIC_PAGES: { path: string; changeFrequency: ChangeFrequency; priority: number }[] = [
-  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/", changeFrequency: "monthly", priority: 1 },
+  { path: "/literature", changeFrequency: "weekly", priority: 1 },
   { path: "/zomidictionary", changeFrequency: "weekly", priority: 0.9 },
   { path: "/zomitranslate", changeFrequency: "weekly", priority: 0.9 },
   { path: "/bible", changeFrequency: "monthly", priority: 0.8 },
@@ -119,6 +124,19 @@ export function websiteJsonLd(site: string): string {
       target: { "@type": "EntryPoint", urlTemplate: `${site}/zomidictionary?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** schema.org description of the company, for the page at the site's root. Escaped like websiteJsonLd. */
+export function companyJsonLd(site: string): string {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: COMPANY_NAME,
+    url: `${site}/`,
+    logo: `${site}/siamsil-mark.svg`,
+    description: COMPANY_DESCRIPTION,
   };
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

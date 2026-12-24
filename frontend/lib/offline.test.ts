@@ -47,7 +47,7 @@ test("build files are saved once; images and fonts are refreshed in the backgrou
 });
 
 test("the Offline page, Home and Workspace are saved at install, and at most 80 pages are kept", () => {
-  assert.deepEqual([...rules.PRECACHE_PAGES], ["/offline", "/", "/workspace"]);
+  assert.deepEqual([...rules.PRECACHE_PAGES], ["/offline", "/literature", "/workspace"]);
   assert.equal(rules.MAX_PAGES, 80);
   assert.deepEqual([...rules.staticFilesIn('<script src="/_next/static/chunks/a.js"></script><link href="/_next/static/css/b.css"><script src="/_next/static/chunks/a.js">')], ["/_next/static/chunks/a.js", "/_next/static/css/b.css"]);
   assert.equal(rules.titleOf("<title>Matthew 5 — Zomi Bible (TDB) | Siamsil</title>"), "Matthew 5 — Zomi Bible (TDB)");

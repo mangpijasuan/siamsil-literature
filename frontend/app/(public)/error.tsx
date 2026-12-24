@@ -15,7 +15,7 @@ export default function PublicError({ error, retry }: { error: unknown; retry: (
         tone="error"
         title="This page couldn't be shown"
         onRetry={retry}
-        actions={<><Link href="/">Go to the home page</Link><Link href="/zomidictionary">Open the Dictionary</Link></>}
+        actions={<><Link href="/literature">Go to the home page</Link><Link href="/zomidictionary">Open the Dictionary</Link></>}
       >
         <p>The problem is on our side, not yours. Try again, or use another part of Siamsil in the meantime.</p>
         {digest ? <p className="status-notice-hint">Reference: {digest}</p> : null}

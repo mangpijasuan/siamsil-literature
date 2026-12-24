@@ -17,7 +17,7 @@ export default function NotFound() {
             tone="empty"
             title="Page not found"
             className="status-notice-404"
-            actions={<><Link href="/">Home</Link><Link href="/zomidictionary">Dictionary</Link><Link href="/bible">Bible</Link><Link href="/library">Library</Link></>}
+            actions={<><Link href="/literature">Home</Link><Link href="/zomidictionary">Dictionary</Link><Link href="/bible">Bible</Link><Link href="/library">Library</Link></>}
           >
             <p>The link may be old or mistyped. Search the Dictionary, or go to one of these pages.</p>
             <form action="/zomidictionary" className="page-state-search" role="search">

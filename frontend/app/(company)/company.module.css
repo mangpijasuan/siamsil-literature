@@ -1,0 +1,58 @@
+/* The company page. Its own styles, on the shared color tokens, so Literature's page rules do not reach it. */
+.page { min-height: 100vh; display: flex; flex-direction: column; background: var(--ds-bg); color: var(--ds-ink); font-family: var(--font-inter), system-ui, sans-serif; }
+.page main { flex: 1; }
+/* The site's headings are serif (Literature's look); the company uses the regular font. */
+.page :is(h1, h2, h3) { font-family: inherit !important; }
+.inner { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
+.page a:focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 3px; }
+.header { background: #0f1a2b; border-bottom: 3px solid var(--si-brand-gold); color: #fff; }
+.header .inner { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.header a { color: #fff; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand span { font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1.05; }
+.brand small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500; letter-spacing: .06em; color: #c9d0da; }
+.header nav { display: flex; gap: 4px; }
+.header nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 16px; font-weight: 500; border-radius: 8px; }
+.header nav a:hover { background: rgba(255, 255, 255, .1); }
+.hero { background: var(--si-brand-navy); color: #fff; }
+.hero .inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 64px; padding-block: 88px; }
+.hero h1 { margin: 0; max-width: 15ch; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; color: #fff; text-wrap: balance; }
+.hero p { margin: 20px 0 32px; max-width: 46ch; font-size: 19px; line-height: 1.55; color: #e0e4ea; }
+.heroMark img { display: block; width: clamp(200px, 26vw, 300px); height: auto; }
+.primary, .secondary { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; border-radius: 10px; font-size: 16px; font-weight: 600; text-decoration: none; }
+.page .primary { background: var(--si-brand-gold); color: #111214; }
+.page .primary:hover { background: #e2b64a; }
+.page .secondary { border: 1.5px solid currentColor; color: var(--ds-ink); }
+.products { max-width: 1120px; margin: 0 auto; padding: 72px 24px 88px; scroll-margin-top: 16px; }
+.products h2 { margin: 0 0 28px; font-size: 32px; font-weight: 700; letter-spacing: -.02em; color: var(--ds-ink); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.card { display: flex; flex-direction: column; align-items: flex-start; padding: 32px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); scroll-margin-top: 16px; }
+.card h3 { margin: 0 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -.015em; color: var(--ds-ink); }
+.card p { margin: 0; max-width: 52ch; font-size: 17px; line-height: 1.55; color: var(--ds-ink-2); }
+.card .secondary { margin-top: 24px; }
+.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 40px; }
+.books { flex: none; width: 230px; height: auto; }
+.card .status { margin-bottom: 10px; font-size: 14px; font-weight: 600; color: var(--ds-ink-3); }
+.card .live { color: #1e6642; }
+:global(html[data-app-theme="dark"]) .card .live { color: #8fd6ac; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 24px; }
+.actions ul { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; padding: 0; list-style: none; }
+.actions li a { min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--ds-ink); text-decoration: underline; text-decoration-color: var(--si-brand-gold); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.footer { background: #0f1a2b; color: #c9d0da; }
+.footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 28px; }
+.footer p { margin: 0; font-size: 15px; color: #c9d0da; }
+@media (max-width: 760px) {
+  .inner { padding-inline: 20px; }
+  .header .inner { flex-wrap: wrap; gap: 4px 16px; padding-block: 14px 6px; }
+  .header nav { width: 100%; margin-inline: -14px; }
+  .hero .inner { grid-template-columns: 1fr; padding-block: 52px; }
+  .heroMark { display: none; }
+  .hero p { font-size: 18px; }
+  .products { padding: 48px 20px 60px; }
+  .grid { grid-template-columns: 1fr; }
+  .card { padding: 24px; }
+  .wide { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .books { width: 150px; }
+}
+/* No tab bar on this page, so no space is kept for one below the footer. */
+:global(body):has(.page) { padding-bottom: 0 !important; }

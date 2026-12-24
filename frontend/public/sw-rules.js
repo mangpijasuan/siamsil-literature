@@ -7,7 +7,7 @@
   /** How many visited pages are kept for offline reading; the oldest go first. */
   var MAX_PAGES = 80;
   /** Pages saved when the service worker installs, so they work offline from the first visit. */
-  var PRECACHE_PAGES = ["/offline", "/", "/workspace"];
+  var PRECACHE_PAGES = ["/offline", "/literature", "/workspace"];
   /** The owner's private Studio and anything account-related are never stored. */
   var PRIVATE_PREFIXES = ["/studio", "/signin", "/signup", "/profile"];
 
