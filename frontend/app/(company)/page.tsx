@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import SiamsilLettering from "@/components/SiamsilLettering";
 import { COMPANY_DESCRIPTION, COMPANY_EMAIL, COMPANY_NAME, COMPANY_TAGLINE, SITE_URL, companyJsonLd, websiteJsonLd } from "@/lib/site";
 import styles from "./company.module.css";
 
@@ -19,6 +20,13 @@ export const metadata: Metadata = {
 
 const LITERATURE_LINKS = [["Dictionary", "/zomidictionary"], ["Bible", "/bible"], ["Translate", "/zomitranslate"], ["Library", "/library"]] as const;
 
+// Web Services prices are the founder's decision; change them only on the founder's word.
+const WEB_SERVICES = [
+  { name: "Starter website", price: "$750", unit: "one time", items: ["Up to 5 pages", "Works on phones, tablets and computers", "Contact button and map"] },
+  { name: "Business website", price: "$1,500", unit: "one time", items: ["Up to 10 pages", "Everything in Starter", "Contact form, photo gallery and events or news"] },
+  { name: "Care plan", price: "$49", unit: "per month", items: ["Hosting and backups", "Security updates", "Small text and photo changes"] },
+] as const;
+
 const SERVICES = [
   { title: "Website design and development", text: "Accessible, responsive websites for organizations, churches and businesses." },
   { title: "Custom web applications", text: "Purpose-built dashboards, management systems and operational workflows." },
@@ -27,10 +35,6 @@ const SERVICES = [
   { title: "Church and community technology", text: "Digital tools for membership, communication, events and accountable donation records." },
   { title: "Maintenance and modernization", text: "Accessibility, security and performance work on existing websites and software." },
 ] as const;
-
-function Mark({ size }: { size: number }) {
-  return <Image src="/siamsil-s-emblem-reversed.svg" alt="" width={size} height={size} priority unoptimized />;
-}
 
 export default function CompanyPage() {
   return <div className={styles.page}>
@@ -41,7 +45,7 @@ export default function CompanyPage() {
     <a className="skip-to-content" href="#products">Skip to products</a>
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Mark size={40} /><span>SIAMSIL<small>Technologies</small></span></Link>
+        <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Image src="/siamsil-s-emblem-reversed.svg" alt="" width={44} height={44} priority unoptimized /><span><SiamsilLettering className={styles.lettering} /><small>Technologies</small></span></Link>
         <nav aria-label="Main"><Link href="/literature">Literature</Link><a href="#products">Products</a><a href="#services">Services</a></nav>
       </div>
     </header>
@@ -51,13 +55,12 @@ export default function CompanyPage() {
           <div>
             <h1 id="company-title">Practical software for communities and local businesses.</h1>
             <p>Siamsil Technologies makes tools for the Zomi language, independent restaurants and churches.</p>
-            <a className={styles.primary} href="#products">See our products</a>
+            <a className={styles.primary} href="#products">See products</a>
           </div>
-          <div className={styles.heroMark} aria-hidden="true"><Mark size={300} /></div>
         </div>
       </section>
       <section id="products" className={styles.products} aria-labelledby="products-title">
-        <h2 id="products-title">Our products</h2>
+        <h2 id="products-title">Products</h2>
         <div className={styles.grid}>
           <article className={`${styles.card} ${styles.wide}`}>
             <Image className={styles.books} src="/literature-books-quill-transparent.png" alt="" width={1425} height={1104} unoptimized />
@@ -71,10 +74,12 @@ export default function CompanyPage() {
               </div>
             </div>
           </article>
+          {/* Not a Siamsil product: a separate service on the Siamsil API, with its own terms (see /products). */}
           <article className={styles.card}>
-            <p className={styles.status}>Coming soon</p>
-            <h3>Foody</h3>
-            <p>Online ordering, point of sale and a kitchen screen for independent restaurants.</p>
+            <p className={styles.status}>Separate service, built on the Siamsil API</p>
+            <h3>ZomiGPT</h3>
+            <p>An AI chat app for Zomi that uses Siamsil&apos;s dictionary and language data.</p>
+            <a className={styles.secondary} href="https://zomigpt.com" target="_blank" rel="noopener noreferrer">Open ZomiGPT<span className="sr-only"> (opens a new tab)</span></a>
           </article>
           <article className={styles.card}>
             <p className={styles.status}>Preview with sample data</p>
@@ -82,13 +87,26 @@ export default function CompanyPage() {
             <p>Members, attendance, giving and events for churches. Records stay in your own browser.</p>
             <a className={styles.secondary} href="/church-manager/index.html">Try the preview</a>
           </article>
+          <article className={styles.card}>
+            <p className={styles.status}>Coming soon</p>
+            <h3>Restaurant Ordering System</h3>
+            <p>Online ordering, point of sale and a kitchen screen for independent restaurants.</p>
+          </article>
         </div>
       </section>
       <section id="services" className={styles.services} aria-labelledby="services-title">
         <div className={styles.inner}>
           <h2 id="services-title">Services</h2>
           <p>The kinds of work we can take on for businesses, churches and communities. Tell us what you need.</p>
-          <ul>{SERVICES.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ul>
+          <h3 className={styles.group}>Web Services</h3>
+          <div className={styles.prices}>{WEB_SERVICES.map(({ name, price, unit, items }) => <article key={name}>
+            <h4>{name}</h4>
+            <p className={styles.price}><span>From</span> <strong>{price}</strong> <span>{unit}</span></p>
+            <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
+          </article>)}</div>
+          <p className={styles.note}>You get a written quote before any work starts. Domain names are paid separately.</p>
+          <h3 className={styles.group}>What we can build</h3>
+          <ul className={styles.list}>{SERVICES.map(({ title, text }) => <li key={title}><h4>{title}</h4><p>{text}</p></li>)}</ul>
           <div className={styles.contact}><a className={styles.primary} href={`mailto:${COMPANY_EMAIL}`}>Contact us</a><p>Or write to <strong>{COMPANY_EMAIL}</strong></p></div>
         </div>
       </section>
