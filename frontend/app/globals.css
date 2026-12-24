@@ -27,7 +27,9 @@
   --radius-xl: 20px;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Tailwind's base layer already clears margins and padding. Repeating that here, outside a layer, would beat every Tailwind
+   spacing class (px-5, mx-auto, space-y-8 …) and switch them all off. */
+*, *::before, *::after { box-sizing: border-box; }
 html { height: 100%; scroll-behavior: smooth; }
 
 body {

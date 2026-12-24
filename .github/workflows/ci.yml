@@ -134,3 +134,8 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8001
           SIAMSIL_API_URL: http://127.0.0.1:8001
+          SIAMSIL_SITE_URL: https://siamsil.org
+
+      # Every public page in Chromium: accessibility, layout, titles, headers, weight. Uses the runner's own Chrome.
+      - name: Check every page in a browser
+        run: npm run check:site

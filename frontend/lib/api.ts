@@ -212,14 +212,17 @@ export function suggestDictionaryWords(query: string, limit = 6): Promise<Dictio
   );
 }
 
-/** Stored English–Zomi matches. With a direction, only the side translated from is searched. */
+/** Stored English–Zomi matches. With a direction, only the side translated from is searched. A page rendered on the server
+ *  passes the visitor's address (lib/client-address.ts), so the API's limit counts visitors and not this server. */
 export function searchTranslate(
   query: string,
   direction?: "en-ctd" | "ctd-en",
+  visitorAddress?: string,
 ): Promise<TranslationSearchResponse> {
   return expectData(
     apiClient().GET("/api/v1/translate/search", {
       params: { query: direction ? { q: query, direction } : { q: query } },
+      ...(visitorAddress ? { headers: { "X-Forwarded-For": visitorAddress } } : {}),
     }),
     "/api/v1/translate/search",
   );
