@@ -20,6 +20,13 @@ export const metadata: Metadata = {
 
 const LITERATURE_LINKS = [["Dictionary", "/zomidictionary"], ["Bible", "/bible"], ["Translate", "/zomitranslate"], ["Library", "/library"]] as const;
 
+// Web Services prices are the founder's decision; change them only on the founder's word.
+const WEB_SERVICES = [
+  { name: "Starter website", price: "$750", unit: "one time", items: ["Up to 5 pages", "Works on phones, tablets and computers", "Contact button and map"] },
+  { name: "Business website", price: "$1,500", unit: "one time", items: ["Up to 10 pages", "Everything in Starter", "Contact form, photo gallery and events or news"] },
+  { name: "Care plan", price: "$49", unit: "per month", items: ["Hosting and backups", "Security updates", "Small text and photo changes"] },
+] as const;
+
 const SERVICES = [
   { title: "Website design and development", text: "Accessible, responsive websites for organizations, churches and businesses." },
   { title: "Custom web applications", text: "Purpose-built dashboards, management systems and operational workflows." },
@@ -84,7 +91,15 @@ export default function CompanyPage() {
         <div className={styles.inner}>
           <h2 id="services-title">Services</h2>
           <p>The kinds of work we can take on for businesses, churches and communities. Tell us what you need.</p>
-          <ul>{SERVICES.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ul>
+          <h3 className={styles.group}>Web Services</h3>
+          <div className={styles.prices}>{WEB_SERVICES.map(({ name, price, unit, items }) => <article key={name}>
+            <h4>{name}</h4>
+            <p className={styles.price}><span>From</span> <strong>{price}</strong> <span>{unit}</span></p>
+            <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
+          </article>)}</div>
+          <p className={styles.note}>You get a written quote before any work starts. Domain names are paid separately.</p>
+          <h3 className={styles.group}>What we can build</h3>
+          <ul className={styles.list}>{SERVICES.map(({ title, text }) => <li key={title}><h4>{title}</h4><p>{text}</p></li>)}</ul>
           <div className={styles.contact}><a className={styles.primary} href={`mailto:${COMPANY_EMAIL}`}>Contact us</a><p>Or write to <strong>{COMPANY_EMAIL}</strong></p></div>
         </div>
       </section>

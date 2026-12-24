@@ -2,7 +2,7 @@
 .page { min-height: 100vh; display: flex; flex-direction: column; background: var(--ds-bg); color: var(--ds-ink); font-family: var(--font-inter), system-ui, sans-serif; }
 .page main { flex: 1; }
 /* The site's headings are serif (Literature's look); the company uses the regular font. */
-.page :is(h1, h2, h3) { font-family: inherit !important; }
+.page :is(h1, h2, h3, h4) { font-family: inherit !important; }
 .inner { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
 .page a:focus-visible { outline: 3px solid var(--si-brand-gold-light); outline-offset: 3px; }
 .header { background: #0f1a2b; border-bottom: 3px solid var(--si-brand-gold); color: #fff; }
@@ -41,15 +41,26 @@
 .services { border-top: 1px solid var(--ds-line); background: var(--ds-surface-2); padding-block: 72px 80px; }
 .services h2 { margin: 0 0 12px; font-size: 32px; font-weight: 700; letter-spacing: -.02em; color: var(--ds-ink); }
 .services p { margin: 0; max-width: 60ch; font-size: 17px; line-height: 1.55; color: var(--ds-ink-2); }
-.services ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 40px; margin: 40px 0 0; padding: 0; list-style: none; }
-.services li { padding-top: 16px; border-top: 2px solid var(--si-brand-gold); }
-.services h3 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--ds-ink); }
+.services .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 40px; margin: 0; padding: 0; list-style: none; }
+.services .list li { padding-top: 16px; border-top: 2px solid var(--si-brand-gold); }
+.services h4 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; font-weight: 700; color: var(--ds-ink); }
+.services .group { margin: 48px 0 20px; font-size: 24px; font-weight: 700; letter-spacing: -.015em; color: var(--ds-ink); }
+.prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.prices article { padding: 28px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); }
+.services .price { margin: 4px 0 16px; font-size: 16px; }
+.price span { white-space: nowrap; }
+.price strong { font-size: 34px; font-weight: 700; letter-spacing: -.02em; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
+.prices ul { margin: 0; padding: 0 0 0 20px; list-style: disc; }
+.prices li { font-size: 16px; line-height: 1.5; color: var(--ds-ink-2); }
+.prices li + li { margin-top: 6px; }
+.prices li::marker { color: var(--si-brand-gold); }
+.services .note { max-width: none; margin-top: 16px; font-size: 16px; }
 .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 44px; }
 .contact strong { font-weight: 600; color: var(--ds-ink); user-select: all; }
 .footer { background: #0f1a2b; color: #c9d0da; }
 .footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 28px; }
 .footer p { margin: 0; font-size: 15px; color: #c9d0da; }
-@media (max-width: 960px) { .services ul { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 960px) { .services .list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) {
   .inner { padding-inline: 20px; }
   .header .inner { flex-wrap: wrap; gap: 4px 16px; padding-block: 14px 6px; }
@@ -62,7 +73,9 @@
   .wide { flex-direction: column; align-items: flex-start; gap: 20px; }
   .books { width: 150px; }
   .services { padding-block: 48px 56px; }
-  .services ul { grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
+  .services .list { grid-template-columns: 1fr; gap: 28px; }
+  .prices { grid-template-columns: 1fr; }
+  .services .group { margin-top: 40px; }
 }
 /* No tab bar on this page, so no space is kept for one below the footer. */
 :global(body):has(.page) { padding-bottom: 0 !important; }
