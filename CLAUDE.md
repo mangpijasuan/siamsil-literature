@@ -4,9 +4,14 @@ The digital home for the Zomi language and community.
 
 - Production master prompt: `docs/PRODUCTION_MASTER_BUILD_PROMPT.md`
 - Latest audit: `docs/AUDIT.md`
+- **Website and API work: read `docs/ENGINEERING_GUIDE.md` (one page) first.** Ready-made tasks: `docs/WORK_QUEUE.md`
 - Language data: `data/README.md`
 
 Current engineering target is **Release 1 — Language MVP**. Do not generate the entire platform in one pass. Never modify `data/raw/`. Never fabricate Zomi language data.
+
+## Everyday website work
+
+For pages, styles, layout, text, icons, speed or accessibility, the engineering guide and the files the task names are enough. The longer reading list below is only for the areas it names. Check with `npm run check` and `npm run check:site` in `frontend/`. When asked for "the next task", follow `docs/WORK_QUEUE.md`.
 
 ## Mandatory architecture context for Claude Code
 
