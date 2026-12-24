@@ -59,7 +59,7 @@ test("offline worker only intercepts Church Hub shell files and removes its own 
   runInNewContext(read("sw.js"), {
     URL,
     self: { registration: { scope }, clients: { claim: () => Promise.resolve() }, addEventListener: (name: string, cb: (event: WorkerEvent) => void) => handlers.set(name, cb) },
-    caches: { keys: () => Promise.resolve(["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0", "unrelated-app"]), delete: (name: string) => { removed.push(name); return Promise.resolve(true); } },
+    caches: { keys: () => Promise.resolve(["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0", "cmm-v2.4.0", "unrelated-app"]), delete: (name: string) => { removed.push(name); return Promise.resolve(true); } },
   });
   let intercepted = false;
   let activation: Promise<unknown> | undefined;
@@ -69,12 +69,12 @@ test("offline worker only intercepts Church Hub shell files and removes its own 
   assert.equal(intercepted, false);
   handlers.get("activate")?.(event(scope));
   await activation;
-  assert.deepEqual(removed, ["cmm-v2.1.0", "cmm-v2.2.0"]);
+  assert.deepEqual(removed, ["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0"]);
 });
 
 test("every file the page loads is in the offline shell under the same address", () => {
   const shell = read("sw.js").match(/const SHELL=\[(.*?)\]/)?.[1] ?? "";
   const loaded = [...read("index.html").matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|svg|webmanifest)(?:\?[^"]*)?)"/g)].map(match => match[1]);
-  assert.ok(loaded.includes("siamsil-s.svg"));
+  assert.ok(loaded.includes("siamsil-technologies.svg"));
   for (const file of loaded) assert.ok(shell.includes(`'${file}'`), file);
 });

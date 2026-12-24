@@ -20,6 +20,8 @@ NS = "http://www.w3.org/2000/svg"
 LOCKUP_WIDTH = 1555
 LOCKUP_HEIGHT = 280
 WORDMARK_SCALE = 1.35
+COMPANY_WIDTH = 820
+COMPANY_HEIGHT = 186
 WORD_WIDTH = 620  # SIAMSIL Literature in the link preview
 
 
@@ -42,6 +44,13 @@ def lockup(emblem_file: str, color: str) -> str:
             '<title>Siamsil</title>'
             f'<g transform="scale({280 / 780}) translate(-112 -121)">{emblem}</g>'
             f'<g transform="translate(340 {wordmark_y:g}) scale({WORDMARK_SCALE}) translate(-575 -280)">{wordmark}</g></svg>\n')
+
+
+def company_logo(emblem_file: str, color: str) -> str:
+    """The full Siamsil Technologies logo, in the proportions of the company page's header (S 54, words 44, gap 12)."""
+    return (f'<svg xmlns="{NS}" viewBox="0 0 {COMPANY_WIDTH} {COMPANY_HEIGHT}"><title>Siamsil Technologies</title>'
+            f'<g transform="scale({COMPANY_HEIGHT / 780:.5f}) translate(-112 -121)">{drawing(emblem_file)}</g>'
+            f'<g transform="translate(227 17.25)">{drawing("siamsil-technologies-wordmark.svg", color)}</g></svg>\n')
 
 
 def icon() -> str:
@@ -77,9 +86,12 @@ def books(size: int, share: float = 0.84) -> Image.Image:
 def main() -> None:
     white, navy = lockup("siamsil-s-emblem-reversed.svg", WHITE), lockup("siamsil-s-emblem.svg", NAVY)
     mark = icon()
+    company_white = company_logo("siamsil-s-emblem-reversed.svg", WHITE)
     for name, svg in [("siamsil-lockup-white.svg", white), ("siamsil-lockup-navy.svg", navy), ("siamsil-mark.svg", mark),
-                      # Church Hub is self-contained, so it keeps its own copy of the S. Its name is plain text beside it.
-                      ("church-manager/siamsil-s.svg", (PUBLIC / "siamsil-s-emblem-reversed.svg").read_text(encoding="utf-8"))]:
+                      ("siamsil-technologies-navy.svg", company_logo("siamsil-s-emblem.svg", NAVY)),
+                      ("siamsil-technologies-white.svg", company_white),
+                      # Church Hub is self-contained, so it keeps its own copy of the company logo.
+                      ("church-manager/siamsil-technologies.svg", company_white)]:
         (PUBLIC / name).write_text(svg, encoding="utf-8")
     render(white, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup.png", optimize=True)
     render(navy, LOCKUP_WIDTH, LOCKUP_HEIGHT).save(PUBLIC / "logo-lockup-light.png", optimize=True)
@@ -96,11 +108,11 @@ def main() -> None:
     og.paste(art, (left, top), art)
     og.paste(word, (left + art.width + 80, top + art.height - round(420 * 6 / 56) - word.height), word)
     og.save(PUBLIC / "logo-og.png", optimize=True)
-    # The company page's link picture: the S on navy.
+    # The company page's link picture: the full company logo on navy.
     company = Image.new("RGB", (1280, 672), ICON_NAVY)
-    emblem = render((PUBLIC / "siamsil-s-emblem-reversed.svg").read_text(encoding="utf-8"), 420, 420)
-    company.paste(emblem, ((company.width - 420) // 2, (company.height - 420) // 2), emblem)
-    company.save(PUBLIC / "company-og.png", optimize=True)
+    logo = render(company_white, 1000, round(1000 * COMPANY_HEIGHT / COMPANY_WIDTH))
+    company.paste(logo, ((company.width - logo.width) // 2, (company.height - logo.height) // 2), logo)
+    company.save(PUBLIC / "siamsil-technologies-og.png", optimize=True)
     books(512).save(PUBLIC / "logo.png", optimize=True)
     frames = [books(size, 0.96 if size <= 32 else 0.88) for size in (16, 32, 48, 64)]
     frames[-1].save(FRONTEND / "app" / "favicon.ico", sizes=[(n, n) for n in (16, 32, 48, 64)], append_images=frames[:-1])
