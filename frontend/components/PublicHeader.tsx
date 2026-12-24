@@ -66,7 +66,7 @@ export default function PublicHeader({ pathname, extra }: { pathname: string; ex
     if (event.key === "Escape" && mobileOpen) { setMobileOpen(false); mobileButton.current?.focus(); }
     if (event.key === "Escape" && open) { (open === "products" ? productButton : resourceButton).current?.focus(); setOpen(null); }
   }}>
-    <Link href="/literature" aria-label="Siamsil Literature home" className="public-brand" onClick={() => setOpen(null)}><BrandWordmark literatureLogo /></Link>
+    <Link href="/literature" className="public-brand" onClick={() => setOpen(null)}><BrandWordmark literatureLogo /></Link>
     <CommandBar />
     <button ref={mobileButton} type="button" className="public-mobile-toggle" aria-expanded={mobileOpen} aria-controls="public-mobile-menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? "Close" : "Menu"}</button>
     <nav className="literature-nav" aria-label="Main navigation" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null); }}>

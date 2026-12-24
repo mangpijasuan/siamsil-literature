@@ -1,5 +1,5 @@
 /** Public discovery routes use the website shell, not the personal app rail. */
-export const PUBLIC_WEBSITE_ROUTES = ["/literature", "/signin", "/signup", "/products", "/resources", "/about", "/help", "/zomi-language", "/publisher", "/bookstore", "/pricing"] as const;
+export const PUBLIC_WEBSITE_ROUTES = ["/literature", "/signin", "/signup", "/products", "/resources", "/about", "/help", "/zomi-language", "/publisher", "/bookstore", "/pricing", "/privacy", "/terms"] as const;
 
 export function isWebsiteRoute(path: string): boolean {
   return PUBLIC_WEBSITE_ROUTES.some((route) => route === path);

@@ -59,6 +59,7 @@
 .footer { background: #0f1a2b; color: #c9d0da; }
 .footer .inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 28px; }
 .footer p { margin: 0; font-size: 15px; color: #c9d0da; }
+.footer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } .card h3 + p:last-child { margin-bottom: 0; } .services .list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) {
   .inner { padding-inline: 20px; }
