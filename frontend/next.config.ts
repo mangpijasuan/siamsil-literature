@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+import { PUBLIC_HEADERS, PUBLIC_HEADERS_SOURCE } from "./lib/security-headers";
 
 // Rewrites are resolved at build time, so SIAMSIL_API_URL must be set in the build environment.
 const backendUrl =
@@ -11,12 +12,15 @@ const backendUrl =
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: false,
+  poweredByHeader: false,
   turbopack: {
     root: import.meta.dirname,
   },
+  // Later entries win for the same header, so the service worker keeps its own stricter policy.
   // The service worker must always be checked for updates, and may only run Siamsil's own scripts.
   async headers() {
     return [
+      { source: PUBLIC_HEADERS_SOURCE, headers: PUBLIC_HEADERS },
       {
         source: "/:file(sw.js|sw-rules.js)",
         headers: [
