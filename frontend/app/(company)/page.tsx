@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import SiamsilLettering from "@/components/SiamsilLettering";
 import { COMPANY_DESCRIPTION, COMPANY_EMAIL, COMPANY_NAME, COMPANY_TAGLINE, SITE_URL, companyJsonLd, websiteJsonLd } from "@/lib/site";
 import styles from "./company.module.css";
 
@@ -28,10 +29,6 @@ const SERVICES = [
   { title: "Maintenance and modernization", text: "Accessibility, security and performance work on existing websites and software." },
 ] as const;
 
-function Mark({ size }: { size: number }) {
-  return <Image src="/siamsil-s-emblem-reversed.svg" alt="" width={size} height={size} priority unoptimized />;
-}
-
 export default function CompanyPage() {
   return <div className={styles.page}>
     {SITE_URL && <>
@@ -41,7 +38,7 @@ export default function CompanyPage() {
     <a className="skip-to-content" href="#products">Skip to products</a>
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Mark size={40} /><span>SIAMSIL<small>Technologies</small></span></Link>
+        <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Image src="/siamsil-s-emblem-reversed.svg" alt="" width={44} height={44} priority unoptimized /><span><SiamsilLettering className={styles.lettering} /><small>Technologies</small></span></Link>
         <nav aria-label="Main"><Link href="/literature">Literature</Link><a href="#products">Products</a><a href="#services">Services</a></nav>
       </div>
     </header>
@@ -53,7 +50,6 @@ export default function CompanyPage() {
             <p>Siamsil Technologies makes tools for the Zomi language, independent restaurants and churches.</p>
             <a className={styles.primary} href="#products">See our products</a>
           </div>
-          <div className={styles.heroMark} aria-hidden="true"><Mark size={300} /></div>
         </div>
       </section>
       <section id="products" className={styles.products} aria-labelledby="products-title">

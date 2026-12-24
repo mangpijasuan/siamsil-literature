@@ -9,16 +9,16 @@
 .header .inner { min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .header a { color: #fff; text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.brand span { font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1.05; }
-.brand small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 500; letter-spacing: .06em; color: #c9d0da; }
+.brand span { line-height: 1.05; }
+.lettering { display: block; width: auto; height: 18px; }
+.brand small { display: block; margin-top: 6px; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: #c9d0da; }
 .header nav { display: flex; gap: 4px; }
 .header nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 16px; font-weight: 500; border-radius: 8px; }
 .header nav a:hover { background: rgba(255, 255, 255, .1); }
 .hero { background: var(--si-brand-navy); color: #fff; }
-.hero .inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 64px; padding-block: 88px; }
-.hero h1 { margin: 0; max-width: 15ch; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; color: #fff; text-wrap: balance; }
+.hero .inner { padding-block: 88px; }
+.hero h1 { margin: 0; max-width: 20ch; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; color: #fff; text-wrap: balance; }
 .hero p { margin: 20px 0 32px; max-width: 46ch; font-size: 19px; line-height: 1.55; color: #e0e4ea; }
-.heroMark img { display: block; width: clamp(200px, 26vw, 300px); height: auto; }
 .primary, .secondary { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; border-radius: 10px; font-size: 16px; font-weight: 600; text-decoration: none; }
 .page .primary { background: var(--si-brand-gold); color: #111214; }
 .page .primary:hover { background: #e2b64a; }
@@ -54,8 +54,7 @@
   .inner { padding-inline: 20px; }
   .header .inner { flex-wrap: wrap; gap: 4px 16px; padding-block: 14px 6px; }
   .header nav { width: 100%; margin-inline: -14px; }
-  .hero .inner { grid-template-columns: 1fr; padding-block: 52px; }
-  .heroMark { display: none; }
+  .hero .inner { padding-block: 52px; }
   .hero p { font-size: 18px; }
   .products { padding: 48px 20px 60px; }
   .grid { grid-template-columns: 1fr; }
