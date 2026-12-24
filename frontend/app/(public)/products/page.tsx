@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "../services/services.css";
+import "./products.css";
 import PageBand from "@/components/PageBand";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ const planned = [
 export default function ProductsPage() {
   return <div className="svc-page">
     <PageBand kicker="SIAMSIL · PRODUCTS" title="Language, knowledge, and intelligent tools." intro="Discover the Siamsil experiences you can use today and the applications we are developing for the future.">
-      <div className="svc-actions"><Link className="svc-primary" href="/zomidictionary">Open Dictionary</Link><Link className="svc-secondary" href="/services">Explore services</Link></div>
+      <div className="svc-actions"><Link className="svc-primary" href="/zomidictionary">Open Dictionary</Link><Link className="svc-secondary" href="/#services">Explore services</Link></div>
     </PageBand>
     <div className="svc-content">
       <div className="svc-section-head"><p className="svc-eyebrow">AVAILABLE EXPERIENCES</p><h2>Explore Siamsil</h2></div>

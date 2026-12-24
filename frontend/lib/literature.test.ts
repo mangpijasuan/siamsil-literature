@@ -3,10 +3,11 @@ import { test } from "node:test";
 import { isWebsiteRoute, LITERATURE_PLANS, PRODUCT_LINKS, RESOURCE_LINKS } from "./literature.ts";
 
 test("public information pages do not use personal app navigation", () => {
-  for (const route of ["/literature", "/products", "/services", "/resources", "/about", "/help", "/publisher", "/bookstore", "/pricing"]) assert.equal(isWebsiteRoute(route), true);
+  for (const route of ["/literature", "/products", "/resources", "/about", "/help", "/publisher", "/bookstore", "/pricing"]) assert.equal(isWebsiteRoute(route), true);
   for (const route of ["/workspace", "/library", "/songs", "/bible", "/bible/search", "/zomidictionary", "/zomitranslate", "/chat", "/studio"]) assert.equal(isWebsiteRoute(route), false);
   assert.ok(PRODUCT_LINKS.every(({ href }) => !isWebsiteRoute(href)));
-  assert.ok(RESOURCE_LINKS.every(({ href }) => isWebsiteRoute(href)));
+  // Services is a section of the company page (/), outside Literature's shell.
+  assert.ok(RESOURCE_LINKS.every(({ href }) => href === "/#services" || isWebsiteRoute(href)));
 });
 
 test("Songs & Hymns is discoverable and remains on the free plan", () => {

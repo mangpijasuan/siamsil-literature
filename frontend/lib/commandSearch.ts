@@ -18,7 +18,7 @@ const HINTS: Record<string, { hint: string; keywords?: string }> = {
   "/publisher": { hint: "Publish your writing (in development)", keywords: "author publish" },
   "/resources": { hint: "Where Siamsil's data comes from", keywords: "sources data provenance" },
   "/zomi-language": { hint: "About the Zomi language", keywords: "zomi language tedim" },
-  "/services": { hint: "Websites and software", keywords: "build website app" },
+  "/#services": { hint: "Websites and software", keywords: "build website app" },
   "/pricing": { hint: "Free and planned plans", keywords: "price plan subscription" },
   "/help": { hint: "Answers to common questions", keywords: "faq support" },
 };

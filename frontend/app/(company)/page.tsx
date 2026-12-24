@@ -19,6 +19,15 @@ export const metadata: Metadata = {
 
 const LITERATURE_LINKS = [["Dictionary", "/zomidictionary"], ["Bible", "/bible"], ["Translate", "/zomitranslate"], ["Library", "/library"]] as const;
 
+const SERVICES = [
+  { title: "Website design and development", text: "Accessible, responsive websites for organizations, churches and businesses." },
+  { title: "Custom web applications", text: "Purpose-built dashboards, management systems and operational workflows." },
+  { title: "Mobile app development", text: "iOS and Android application design and development using shared backend services." },
+  { title: "AI and automation", text: "Practical AI-assisted workflows with human oversight, privacy and cost controls." },
+  { title: "Church and community technology", text: "Digital tools for membership, communication, events and accountable donation records." },
+  { title: "Maintenance and modernization", text: "Accessibility, security and performance work on existing websites and software." },
+] as const;
+
 function Mark({ size }: { size: number }) {
   return <Image src="/siamsil-s-emblem-reversed.svg" alt="" width={size} height={size} priority unoptimized />;
 }
@@ -33,7 +42,7 @@ export default function CompanyPage() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brand} aria-label={`${COMPANY_NAME} home`}><Mark size={40} /><span>SIAMSIL<small>Technologies</small></span></Link>
-        <nav aria-label="Products"><Link href="/literature">Literature</Link><a href="#foody">Foody</a><a href="#church-hub">Church Hub</a></nav>
+        <nav aria-label="Main"><Link href="/literature">Literature</Link><a href="#products">Products</a><a href="#services">Services</a></nav>
       </div>
     </header>
     <main>
@@ -62,17 +71,24 @@ export default function CompanyPage() {
               </div>
             </div>
           </article>
-          <article id="foody" className={styles.card}>
+          <article className={styles.card}>
             <p className={styles.status}>Coming soon</p>
             <h3>Foody</h3>
             <p>Online ordering, point of sale and a kitchen screen for independent restaurants.</p>
           </article>
-          <article id="church-hub" className={styles.card}>
+          <article className={styles.card}>
             <p className={styles.status}>Preview with sample data</p>
             <h3>Church Hub</h3>
             <p>Members, attendance, giving and events for churches. Records stay in your own browser.</p>
             <a className={styles.secondary} href="/church-manager/index.html">Try the preview</a>
           </article>
+        </div>
+      </section>
+      <section id="services" className={styles.services} aria-labelledby="services-title">
+        <div className={styles.inner}>
+          <h2 id="services-title">Services</h2>
+          <p>The kinds of work we can take on for businesses, churches and communities. There is no request form on this site yet.</p>
+          <ul>{SERVICES.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ul>
         </div>
       </section>
     </main>
