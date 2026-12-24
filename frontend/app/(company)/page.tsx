@@ -69,7 +69,7 @@ export default function CompanyPage() {
           </article>
           <article className={styles.card}>
             <p className={styles.status}>Coming soon</p>
-            <h3>Foody</h3>
+            <h3>Restaurant Ordering System</h3>
             <p>Online ordering, point of sale and a kitchen screen for independent restaurants.</p>
           </article>
           <article className={styles.card}>

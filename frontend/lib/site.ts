@@ -37,7 +37,7 @@ export const COMPANY_NAME = "Siamsil Technologies";
 export const COMPANY_EMAIL = "info@siamsil.org";
 export const COMPANY_TAGLINE = "One Platform. Every Business.";
 export const COMPANY_DESCRIPTION =
-  "Siamsil Technologies builds Siamsil Literature, the digital home for the Zomi language, and Foody, ordering and kitchen tools for independent restaurants.";
+  "Siamsil Technologies builds Siamsil Literature, the digital home for the Zomi language, an ordering system for independent restaurants, and websites for businesses and churches.";
 export const SITE_DESCRIPTION =
   "Siamsil Literature: Zomi dictionary, translation, Bible, learning and digital libraries, with publishing and a bookstore in development.";
 
