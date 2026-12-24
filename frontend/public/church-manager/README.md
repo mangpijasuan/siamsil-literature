@@ -52,7 +52,7 @@ Church Member Manager is now **Church Hub**. The new **Discipleship** section ma
 - `app.js` — application logic
 - `learning.js` — Discipleship (classes, lessons, rosters, sessions)
 - `style.css` — layout and theme
-- `siamsil-theme.css`, `theme.js`, `brand.svg` — shared appearance and branded shell
+- `siamsil-theme.css`, `theme.js`, `siamsil-s.svg` — shared appearance and branded shell
 - `qr.js` — member QR codes
 - `manifest.webmanifest`, `sw.js`, `icon.svg` — installable app support
 
