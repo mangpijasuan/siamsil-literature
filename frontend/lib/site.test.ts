@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   PUBLIC_PAGES,
+  companyJsonLd,
   bibleChapterPath,
   forSitemapXml,
   robotsPolicy,
@@ -69,4 +70,13 @@ test("sitemap URLs are escaped for XML, so query strings keep the sitemap valid"
   assert.equal(entry.url, "https://siamsil.org/bible?v=tdb&amp;book=1&amp;chapter=1");
   assert.equal(entry.priority, 0.5);
   assert.equal(forSitemapXml([{ url: "https://siamsil.org/a'<b>\"" }])[0].url, "https://siamsil.org/a&apos;&lt;b&gt;&quot;");
+});
+
+test("the company page is the site's root and Literature's home has its own address", () => {
+  const paths = PUBLIC_PAGES.map(({ path }) => path);
+  assert.ok(paths.includes("/") && paths.includes("/literature"));
+  const data = JSON.parse(companyJsonLd("https://example.org"));
+  assert.equal(data.name, "Siamsil Technologies");
+  assert.equal(data.url, "https://example.org/");
+  assert.ok(!companyJsonLd("https://example.org").includes("<"));
 });

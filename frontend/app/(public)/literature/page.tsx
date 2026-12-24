@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconInfo, IconLibrary, IconMusic, IconTranslate } from "@/components/Icons";
 import HomeFooter from "@/components/HomeFooter";
@@ -7,10 +8,12 @@ import PublishingPreview from "@/components/PublishingPreview";
 import LiteraturePlans from "@/components/LiteraturePlans";
 import { getDailyVerse, getHealth, getWordOfDay } from "@/lib/api";
 import type { BibleVerse, DictionaryEntry } from "@/lib/api";
-import { SITE_URL, websiteJsonLd } from "@/lib/site";
-import "../siamsil-home.css";
-import "../home-reference.css";
-import "../landing.css";
+import "../../siamsil-home.css";
+import "../../home-reference.css";
+import "../../landing.css";
+
+// Literature's home page. The title, description and link picture are the site defaults in app/layout.tsx.
+export const metadata: Metadata = { alternates: { canonical: "/literature" } };
 
 const FEATURES = [
   { href: "/zomidictionary", title: "Dictionary", subtitle: "Look up English and Zomi words, with their source", Icon: IconBook },
@@ -90,7 +93,6 @@ export default async function Home() {
     { value: "Recorded", label: "Permission status for every source", live: false },
   ];
   return <div className="sr-home sl-home">
-    {SITE_URL && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd(SITE_URL) }} />}
     <section className="sl-hero" aria-labelledby="sr-title">
       <div className="sl-hero-grid">
         <div className="sl-hero-main">

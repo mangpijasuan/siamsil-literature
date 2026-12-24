@@ -20,6 +20,8 @@ The S files are a trace of the owner's flat image and are placeholders until a d
 
 Use navy `#132A54`, gold `#D5A023` and white `#FFFFFF`, in the logo and in the interface (the same values as Foody). Do not recolor the S with CSS filters; choose the file for the surface. Keep the emblem and wordmark proportions as supplied in the lockup; use the standalone emblem when space is limited. Do not add shadows, gradients, or a tagline to the master lockup.
 
+The company page at `/` uses the S and its own link picture, `public/company-og.png`; the script makes that too.
+
 ## Rebuild assets
 
 With Python Pillow and the frontend's optional `sharp` dependency installed, run from `frontend/`:

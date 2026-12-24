@@ -96,6 +96,11 @@ def main() -> None:
     og.paste(art, (left, top), art)
     og.paste(word, (left + art.width + 80, top + art.height - round(420 * 6 / 56) - word.height), word)
     og.save(PUBLIC / "logo-og.png", optimize=True)
+    # The company page's link picture: the S on navy.
+    company = Image.new("RGB", (1280, 672), ICON_NAVY)
+    emblem = render((PUBLIC / "siamsil-s-emblem-reversed.svg").read_text(encoding="utf-8"), 420, 420)
+    company.paste(emblem, ((company.width - 420) // 2, (company.height - 420) // 2), emblem)
+    company.save(PUBLIC / "company-og.png", optimize=True)
     books(512).save(PUBLIC / "logo.png", optimize=True)
     frames = [books(size, 0.96 if size <= 32 else 0.88) for size in (16, 32, 48, 64)]
     frames[-1].save(FRONTEND / "app" / "favicon.ico", sizes=[(n, n) for n in (16, 32, 48, 64)], append_images=frames[:-1])

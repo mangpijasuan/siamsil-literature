@@ -30,7 +30,8 @@ export const PAGE_INDEX: readonly PageResult[] = [
   ...RESOURCE_LINKS.map((link) => ({ ...link, ...(HINTS[link.href] ?? { hint: "" }) })),
   { label: "My Workspace", href: "/workspace", hint: "Saved words, translations and progress", keywords: "saved bookmarks history" },
   { label: "About Siamsil", href: "/about", hint: "What Siamsil is" },
-  { label: "Home", href: "/", hint: "Siamsil home page" },
+  { label: "Home", href: "/literature", hint: "Siamsil Literature home page" },
+  { label: "Siamsil Technologies", href: "/", hint: "The company and its products" },
 ];
 
 const normalize = (text: string) => text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim();

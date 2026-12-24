@@ -85,7 +85,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${googleSans.variable} ${jetbrainsMono.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${playfair.variable} ${googleSans.variable} ${jetbrainsMono.variable} h-full`} suppressHydrationWarning>
       <head>
         {/* Application appearance (Standard Light or Dark) applied while the page is parsed, before first paint, and before the
             Bible reading settings below, whose appearance follows it. Static script with no user input. */}
