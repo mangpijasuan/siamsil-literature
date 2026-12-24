@@ -33,6 +33,8 @@ export const SITE_URL = siteUrl(process.env.SIAMSIL_SITE_URL);
 
 export const SITE_NAME = "Siamsil";
 export const COMPANY_NAME = "Siamsil Technologies";
+/** The public contact address, shown on the company page. */
+export const COMPANY_EMAIL = "info@siamsil.org";
 export const COMPANY_TAGLINE = "One Platform. Every Business.";
 export const COMPANY_DESCRIPTION =
   "Siamsil Technologies builds Siamsil Literature, the digital home for the Zomi language, and Foody, ordering and kitchen tools for independent restaurants.";
@@ -135,6 +137,7 @@ export function companyJsonLd(site: string): string {
     name: COMPANY_NAME,
     url: `${site}/`,
     logo: `${site}/siamsil-mark.svg`,
+    email: COMPANY_EMAIL,
     description: COMPANY_DESCRIPTION,
   };
   return JSON.stringify(data).replace(/</g, "\\u003c");

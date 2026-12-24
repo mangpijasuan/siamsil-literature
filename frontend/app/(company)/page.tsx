@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { COMPANY_DESCRIPTION, COMPANY_NAME, COMPANY_TAGLINE, SITE_URL, companyJsonLd, websiteJsonLd } from "@/lib/site";
+import { COMPANY_DESCRIPTION, COMPANY_EMAIL, COMPANY_NAME, COMPANY_TAGLINE, SITE_URL, companyJsonLd, websiteJsonLd } from "@/lib/site";
 import styles from "./company.module.css";
 
 // The company's front page: who Siamsil Technologies is and the products that exist. Literature's own home is /literature.
@@ -87,8 +87,9 @@ export default function CompanyPage() {
       <section id="services" className={styles.services} aria-labelledby="services-title">
         <div className={styles.inner}>
           <h2 id="services-title">Services</h2>
-          <p>The kinds of work we can take on for businesses, churches and communities. There is no request form on this site yet.</p>
+          <p>The kinds of work we can take on for businesses, churches and communities. Tell us what you need.</p>
           <ul>{SERVICES.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ul>
+          <div className={styles.contact}><a className={styles.primary} href={`mailto:${COMPANY_EMAIL}`}>Contact us</a><p>Or write to <strong>{COMPANY_EMAIL}</strong></p></div>
         </div>
       </section>
     </main>
