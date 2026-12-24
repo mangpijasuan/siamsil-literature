@@ -55,12 +55,12 @@ export default function CompanyPage() {
           <div>
             <h1 id="company-title">Practical software for communities and local businesses.</h1>
             <p>Siamsil Technologies makes tools for the Zomi language, independent restaurants and churches.</p>
-            <a className={styles.primary} href="#products">See our products</a>
+            <a className={styles.primary} href="#products">See products</a>
           </div>
         </div>
       </section>
       <section id="products" className={styles.products} aria-labelledby="products-title">
-        <h2 id="products-title">Our products</h2>
+        <h2 id="products-title">Products</h2>
         <div className={styles.grid}>
           <article className={`${styles.card} ${styles.wide}`}>
             <Image className={styles.books} src="/literature-books-quill-transparent.png" alt="" width={1425} height={1104} unoptimized />
@@ -74,16 +74,23 @@ export default function CompanyPage() {
               </div>
             </div>
           </article>
+          {/* Not a Siamsil product: a separate service on the Siamsil API, with its own terms (see /products). */}
           <article className={styles.card}>
-            <p className={styles.status}>Coming soon</p>
-            <h3>Restaurant Ordering System</h3>
-            <p>Online ordering, point of sale and a kitchen screen for independent restaurants.</p>
+            <p className={styles.status}>Separate service, built on the Siamsil API</p>
+            <h3>ZomiGPT</h3>
+            <p>An AI chat app for Zomi that uses Siamsil&apos;s dictionary and language data.</p>
+            <a className={styles.secondary} href="https://zomigpt.com" target="_blank" rel="noopener noreferrer">Open ZomiGPT<span className="sr-only"> (opens a new tab)</span></a>
           </article>
           <article className={styles.card}>
             <p className={styles.status}>Preview with sample data</p>
             <h3>Church Hub</h3>
             <p>Members, attendance, giving and events for churches. Records stay in your own browser.</p>
             <a className={styles.secondary} href="/church-manager/index.html">Try the preview</a>
+          </article>
+          <article className={styles.card}>
+            <p className={styles.status}>Coming soon</p>
+            <h3>Restaurant Ordering System</h3>
+            <p>Online ordering, point of sale and a kitchen screen for independent restaurants.</p>
           </article>
         </div>
       </section>
