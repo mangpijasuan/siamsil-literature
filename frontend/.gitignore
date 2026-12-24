@@ -44,3 +44,6 @@ next-env.d.ts
 .open-next
 .wrangler
 .dev.vars
+
+# page pictures from npm run look:save
+/.look/

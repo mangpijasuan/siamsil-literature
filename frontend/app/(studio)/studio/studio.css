@@ -1,10 +1,8 @@
 /* Siamsil Studio: private owner review. Uses the shared design tokens; layout by available width (container queries). */
 .studio-root { min-height: 100vh; background: var(--ds-bg); color: var(--ds-ink); }
 .studio-plain { max-width: 520px; margin: 12vh auto; padding: 24px; display: grid; gap: 12px; justify-items: start; }
-.studio-plain .brand-wordmark { --wm-h: 28px; }
 .studio-shell { display: grid; grid-template-rows: auto 1fr; min-height: 100vh; }
 .studio-header { display: flex; align-items: center; gap: 16px; padding: 12px max(16px, env(safe-area-inset-left)); background: var(--ds-midnight); color: #fff; position: sticky; top: 0; z-index: 5; }
-.studio-header .brand-wordmark { --wm-h: 24px; }
 .studio-title { font-weight: 600; flex: 1; }
 .studio-private { font-weight: 400; opacity: .85; }
 .studio-header :is(a, button):focus-visible { outline: 3px solid var(--ds-gold-soft); outline-offset: 2px; }

@@ -104,7 +104,7 @@ html body .dict-root .dict-header .dict-search-form { min-height: 64px; padding:
 html body .dict-root .dict-header .dict-search-form:focus-within { outline: none; border-color: var(--ds-focus); box-shadow: 0 0 0 1px var(--ds-focus); }
 html body .dict-root .dict-header .dict-search-form .dict-search-input { font-size: 22px; font-weight: 400; color: var(--ds-ink); min-height: 48px; }
 html body .dict-root .dict-header .dict-search-form .dict-search-input::placeholder { color: var(--ds-ink-3); font-size: 22px; }
-html body .dict-root .dict-header .dict-search-icon, html body .dict-root .dict-header .dict-search-clear { color: var(--ds-ink-2); }
+html body .dict-root .dict-header .dict-search-clear { color: var(--ds-ink-2); }
 html body .dict-root .dict-primary-submit { min-height: 48px; padding: 8px 22px; border-radius: 999px; font-size: 15px; font-weight: 500; }
 html body .dict-root .dict-langs { min-height: 56px; padding: 0 20px; justify-content: space-between; margin: 0 auto; border: 0; border-radius: 20px; background: var(--ds-surface); color: var(--ds-ink); font-size: 17px; font-weight: 400; }
 html body .dict-root .dict-langs .dict-active-language { color: var(--ds-ink); font-weight: 500; }
@@ -172,17 +172,10 @@ html body .dict-root .dict-primary-submit:hover { background: var(--ds-surface-2
   .dict-root .dict-wotd { margin-top: 10px; }
   .dict-root .dict-alpha-strip-mobile .alpha-chip { min-width: 44px; min-height: 44px; }
 }
-/* Match the public light header without changing the dark theme or other tools. */
-html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar { background: #fff !important; border-bottom: 1px solid #dcdcdc; }
-html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn, .literature-lockup) { color: #272727 !important; }
-html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar :is(.shell-menu-btn, .shell-topbar-search-btn) { border-color: #909090; }
 /* Match the landing page's type and gently squared controls. */
 html body .dict-root, html body .dict-root :is(input, button, select, textarea),
 html body .dict-root .font-playfair { font-family: var(--si-font-ui); }
 html body .dict-root :is(.dict-search-form, .dict-langs, .dict-suggest, .dict-wotd, .dict-primary-submit) { border-radius: var(--si-radius-control); }
-
-/* The wordmark has its own color rule, so set it explicitly on the light header. */
-html:not([data-app-theme="dark"]) body:has(.dict-root) .shell-topbar .literature-wordmark { color: #272727 !important; }
 
 /* Let search results lead on phones, while keeping the index for browsing. */
 .dict-root .dict-result-translation { font-size: 14.5px; line-height: 1.45; color: var(--ds-ink-2); margin-top: 4px; overflow-wrap: anywhere; }

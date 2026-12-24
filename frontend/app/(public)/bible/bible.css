@@ -524,15 +524,6 @@ html:has(.sb-root) { scrollbar-gutter: stable; }
 html[data-bible-theme="dark"] .sb-sheet :is(.sb-book-en,.sb-version-lang,.sb-version-rights,.sb-picker-hint,.sb-book-count,.sb-muted) { color: #c4c4c4; }
 html[data-bible-theme="dark"] .sb-sheet .sb-version:hover:not(.is-unavailable) { background: #333; }
 html[data-bible-theme="dark"] .sb-sheet .sb-check { color: #b3b3b3; }
-@media (min-width: 1024px) {
-  body:has(.sb-root) .shell-account-actions { flex-shrink: 0; }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  html body:has(.sb-root) .shell-topbar .shell-topbar-search { display: none !important; }
-}
-@media (max-width: 390px) {
-  body:has(.sb-root) .shell-topbar .literature-lockup { --literature-type-size: 19px; --literature-emblem-size: 16px; }
-}
 
 .sb-fieldset { border: 0; margin: 0; padding: 0; }
 .sb-segments { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -607,13 +598,7 @@ html[data-bible-face="serif"] .sb-sample { font-family: Georgia, "Times New Roma
 }
 
 /* Focus keeps the chapter controls and a one-tap exit; the app shell returns on exit. */
-html[data-bible-focus="true"] .desktop-sidebar,
-html[data-bible-focus="true"] .mobile-drawer,
-html[data-bible-focus="true"] .mobile-drawer-backdrop,
-html[data-bible-focus="true"] .bottom-nav,
-html[data-bible-focus="true"] .shell-topbar-search,
-html[data-bible-focus="true"] .shell-topbar-search-btn,
-html[data-bible-focus="true"] .shell-menu-btn { display: none !important; }
+html[data-bible-focus="true"] .desktop-sidebar { display: none !important; }
 html[data-bible-focus="true"] .app-main { width: 100%; max-width: none; margin: 0; }
 html[data-bible-focus="true"] .sb-root { padding-bottom: 32px; }
 html[data-bible-focus="true"] .sb-float { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
