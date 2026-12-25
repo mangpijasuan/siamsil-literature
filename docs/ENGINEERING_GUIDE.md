@@ -15,7 +15,7 @@ Language data, translation quality, rights, reviews and releases have their own 
 | The owner's Studio (private) | `app/(studio)/`, `components/studio/`, `lib/studio/`; read `docs/OWNER_STUDIO_FRONTEND.md` first |
 | Calls to the API | `lib/api.ts` only, with types generated from the API |
 | Titles, sitemap, addresses, company facts | `lib/site.ts` |
-| Redirects, response headers | `next.config.ts`, `lib/security-headers.ts` |
+| Redirects, response headers | `next.config.ts`, `lib/security-headers.ts`, `lib/short-addresses.ts` |
 | Logos and link pictures | `design/brand/README.md`, `scripts/build-brand.py` |
 | API routes | `backend/routers/`; rules in `backend/services/`; settings in `backend/settings.py` |
 | Accounts and roles | `backend/identity/` |
@@ -89,6 +89,7 @@ For the API, from the repository root: `python -m unittest discover -s backend/t
 | Decision | Why |
 |---|---|
 | One app for the company page and Literature | One address, one deployment, shared header rules |
+| Short addresses such as `laisiangtho.siamsil.org` only redirect | One site for search engines, and people keep their saved items |
 | Church Hub stays separate, plain files | Church records stay on the church's own device; it must work offline |
 | Literature keeps the books-and-quill logo; the S is the company's | Owner's choice |
 | Playfair Display for Literature headings, Inter for the company page | Owner's choice |
