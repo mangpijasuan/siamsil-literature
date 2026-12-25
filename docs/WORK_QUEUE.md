@@ -48,5 +48,5 @@ Save pictures with `look:save` first. Keep every word of content.
 ## Owner decisions
 
 - [ ] **O1. Company name.** Church Hub shows "Siamsil Technologies, Inc." in its title, footer and printed statements; the rest of the site does not use "Inc." Confirm the registered name.
-- [ ] **O2. Privacy, terms and accessibility pages.** The site has none. A draft can be prepared from what the site really does; the owner approves the text before it is published.
+- [ ] **O2. Accessibility statement.** The privacy policy (`/privacy`) and terms (`/terms`) are published with the owner's approval. An accessibility statement is still missing; a draft can be prepared for approval.
 - [ ] **O3. HTTPS only.** Allow a header that tells browsers to use only HTTPS for siamsil.org. It is hard to undo quickly, so it starts with one day.
