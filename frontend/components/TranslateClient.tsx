@@ -15,6 +15,7 @@ import SpellingSuggestions from "@/components/SpellingSuggestions";
 import StatusNotice from "@/components/StatusNotice";
 import type { Problem } from "@/lib/problems";
 import { currentLiveDraft } from "@/lib/liveTranslate";
+import styles from "./TranslateClient.module.css";
 import {
   type Direction,
   isCurrentLookup,
@@ -22,6 +23,7 @@ import {
   detectDirection,
   isLongText,
   looksEnglish,
+  lookupWords,
   languageOptions,
   languages,
   matchProvenance,
@@ -30,6 +32,7 @@ import {
   selectLanguage,
   swapState,
   translateHref,
+  translationOf,
 } from "@/lib/translate";
 
 const MAX_LENGTH = 500;
@@ -148,14 +151,14 @@ export default function TranslateClient({
   const longLookup = !!localLong && text.trim() === localLong.text && selected === localLong.direction;
   const activeDraft = currentLiveDraft(autoDraft, text, detect ? detectDirection(text.trim(), selected).direction : selected, automaticAvailable, composing);
   const showAuto = !!activeDraft && !!mt.status?.available && !showLookup && !longLookup && !pending;
-  const primary = showLookup ? initialResults[0] ?? null : null;
+  const primary = showLookup ? translationOf(initialResults, query, direction) : null;
   const shown = languages(direction);
   const chosen = languages(selected);
   const primarySides = primary ? orientPair(primary, direction) : null;
   const definitions = showLookup && !isLongText(query) ? definitionGroups(initialResults) : [];
   const defined = new Set(definitions.flatMap((group) => group.items));
   // Dictionary entries shown in the Definitions card are not repeated under "Other matches".
-  const alternates = showLookup ? initialResults.slice(1).filter((match) => !defined.has(match)) : [];
+  const alternates = showLookup ? initialResults.filter((match) => match !== primary && !defined.has(match)) : [];
   const shownAlternates = showAll ? alternates : alternates.slice(0, VISIBLE_ALTERNATES);
 
   function submit(next: string, requested: Direction = selected) {
@@ -205,6 +208,9 @@ export default function TranslateClient({
   }
 
   const mtUnavailable = mt.loaded && !mt.status?.available;
+  // Without the model there is only the stored lookup, so a sentence can be offered word by word.
+  const missing = mtUnavailable ? (longLookup && localLong ? localLong : showLookup && !primary && !error ? { text: query, direction } : null) : null;
+  const missingWords = missing ? lookupWords(missing.text) : [];
   const hasAside = definitions.length > 0 || alternates.length > 0;
   const swapDisabled = pending || reverseDirection(selected) === selected;
 
@@ -231,16 +237,12 @@ export default function TranslateClient({
   );
 
   return (
-    <div className="tr-root tr-workbench-page">
+    <div className={`tr-root tr-workbench-page ${styles.page}`}>
       <h1 className="tool-heading">Siamsil Translate</h1>
 
       <div className="tr-body tr-workbench-body">
        <div className="tr-layout">
         <div className="tr-main">
-        <nav className="tr-modes" aria-label="Translate modes">
-          <span className="tr-mode is-active" aria-current="page">Text</span>
-          <Link className="tr-mode" href="/zomidictionary">Dictionary</Link>
-        </nav>
         <form className="tr-workbench" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
         <div className="tr-gbar" role="group" aria-label="Translation direction">
           {languageSide("source")}
@@ -317,6 +319,7 @@ export default function TranslateClient({
           )}
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
+            {mt.status?.available && <>
             <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} aria-describedby="tr-auto-notice" /> Translate as you type</label>
             <span className="tr-auto-note" id="tr-auto-notice">{hosted ? "Text is sent to Siamsil and the hosted provider after you pause when enabled." : "Text is sent to Siamsil after you pause when enabled."}</span>
             <details className="tr-options">
@@ -331,6 +334,7 @@ export default function TranslateClient({
               )}
               <p className="tr-model-note">Experimental translations may contain mistakes.</p>
             </details>
+            </>}
             <span className="tr-count">{text.length}/{MAX_LENGTH}</span>
             {text && (
               <button type="button" className="tr-clear" onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" disabled={pending}>
@@ -347,7 +351,14 @@ export default function TranslateClient({
             <div className="tr-panel-label">{showAuto && activeDraft ? languages(activeDraft.direction).target.name : chosen.target.name} · Translation</div>
             {pending ? <p className="tr-output-placeholder" role="status">Looking up {chosen.source.name} → {chosen.target.name}…</p> :
               showLookup && error ? <StatusNotice problem={error} compact /> :
-              longLookup && mtUnavailable ? <p className="tr-output-placeholder">Longer text is not stored or put in the page address, and the experimental machine translation is not available right now.</p> :
+              missing ? <div className={styles.missing}>
+                <p className={styles.missingTitle}>{missingWords.length > 1 ? "Sentence translation is not available right now" : "No exact translation found"}</p>
+                <p>{missingWords.length > 1 ? "Only words and short phrases already in Siamsil can be translated. You can look up each word in the dictionary:"
+                  : initialResults.length > 0 ? "Entries and examples that contain this text are listed on this page." : "Check the spelling, or try the dictionary."}</p>
+                {missingWords.length > 0 && <ul className={styles.words}>
+                  {missingWords.map((word) => <li key={word}><Link prefetch={false} lang={languages(missing.direction).source.code} href={`/zomidictionary?q=${encodeURIComponent(word)}&dir=${missing.direction}`}>{word}</Link></li>)}
+                </ul>}
+              </div> :
               primary && primarySides ? <>
                 <p className="tr-output-text" lang={shown.target.code}>{primarySides.target}</p>
                 <p className="tr-matched-source"><strong>Matched source:</strong> <span lang={shown.source.code}>{primarySides.source}</span></p>
@@ -355,7 +366,7 @@ export default function TranslateClient({
                 <div className="tr-output-actions"><button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name}`} title={copied ? "Copied" : "Copy"} onClick={() => copy(primarySides.target)}><IconCopy /></button></div>
               </> : showLookup && !mtUnavailable ? null :
               showLookup ? <p className="tr-output-placeholder">No stored translation for this text. Try a single word, check the spelling, or look in the dictionary.</p> :
-              showAuto ? null : <p className="tr-output-placeholder">{text.trim() ? (automaticAvailable ? "Waiting for typing to stop…" : "Select Translate to look up this text.") : "Your translation will appear here."}</p>}
+              showAuto ? null : <p className="tr-output-placeholder">{text.trim() ? (automaticAvailable ? "Waiting for typing to stop…" : "Select Translate to look up this text.") : mtUnavailable ? "Translates words and short phrases. Sentences are not available right now." : "Your translation will appear here."}</p>}
             {showAuto && activeDraft && <ExperimentalTranslation key={`${activeDraft.direction}:${activeDraft.text}`} query={activeDraft.text} direction={activeDraft.direction} automatic={automaticAvailable} />}
             {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} automatic={automaticAvailable} />}
           </section>
@@ -425,10 +436,10 @@ export default function TranslateClient({
 
         {hasAside && (
           <aside className="tr-aside" aria-label="Dictionary matches">
-            <h2 className="tr-aside-title">Dictionary</h2>
+            <h2 className="tr-aside-title">{definitions.length > 0 ? "Dictionary" : "Examples"}</h2>
             {definitions.length > 0 && (
               <section className="tr-defs" aria-labelledby="tr-defs-title">
-                <h3 id="tr-defs-title" className="tr-defs-title">Definitions of <strong lang={shown.source.code}>{query}</strong></h3>
+                <h3 id="tr-defs-title" className="tr-defs-title">{primary ? "Definitions of" : "Entries containing"} <strong lang={shown.source.code}>{query}</strong></h3>
                 <p className="tr-defs-from">From the Siamsil dictionary. Each entry keeps its source and review status.</p>
                 {definitions.map((group) => (
                   <div className="tr-defs-group" key={group.heading}>
@@ -451,8 +462,8 @@ export default function TranslateClient({
               </section>
             )}
             {alternates.length > 0 && (
-              <section className="tr-others" aria-label="Other matches">
-                <h3 className="tr-others-title">Other matches ({alternates.length})</h3>
+              <section className="tr-others" aria-label="Examples and other matches">
+                <h3 className="tr-others-title">Examples and other matches ({alternates.length})</h3>
                 <ul className="tr-alt-list">
                   {shownAlternates.map((match, index) => {
                     const sides = orientPair(match, direction);

@@ -10,6 +10,8 @@ import {
   isLongText,
   partOfSpeechName,
   looksEnglish,
+  lookupWords,
+  translationOf,
   splitSentences,
   languageOptions,
   languages,
@@ -183,4 +185,32 @@ test("detect language only switches on clear English, and otherwise keeps the ch
   assert.deepEqual(detectDirection("ZOMI_PLACEHOLDER", "ctd-en"), { direction: "ctd-en", detected: null });
   assert.deepEqual(detectDirection("water", "en-ctd"), { direction: "en-ctd", detected: null });
   assert.deepEqual(detectDirection("", "ctd-en"), { direction: "ctd-en", detected: null });
+});
+
+test("only a match for the text itself is its translation; text that contains it is an example", () => {
+  const verse = { english: "We thank you and praise your name.", zomi: "Z1" };
+  const watery = { english: "watery", zomi: "Z2" };
+  const water = { english: "Water", zomi: "Z3" };
+  assert.equal(translationOf([verse], "thank you", "en-ctd"), null);
+  assert.equal(translationOf([watery], "water", "en-ctd"), null);
+  assert.equal(translationOf([watery, water], " water? ", "en-ctd"), water);
+  assert.equal(translationOf([], "water", "en-ctd"), null);
+  assert.equal(translationOf([water], "  ", "en-ctd"), null);
+  const verb = { english: "to go (away)", zomi: "Z4" };
+  assert.equal(translationOf([verb], "go", "en-ctd"), verb);
+});
+
+test("a listed meaning counts, but a whole match comes first and a definition's commas do not", () => {
+  const listed = { english: "one", zomi: "Z5; Z6" };
+  const whole = { english: "two", zomi: "z6" };
+  const prose = { english: "three", zomi: "Z6, Z7 Z8" };
+  assert.equal(translationOf([prose, listed], "Z6", "ctd-en"), listed);
+  assert.equal(translationOf([listed, whole], "Z6", "ctd-en"), whole);
+  assert.equal(translationOf([prose], "Z6", "ctd-en"), null);
+});
+
+test("a sentence is split into separate words once each", () => {
+  assert.deepEqual(lookupWords("I am going. Am I? Don\u2019t!"), ["i", "am", "going", "don\u2019t"]);
+  assert.deepEqual(lookupWords(" ... 12 "), []);
+  assert.equal(lookupWords("a b c d", 2).length, 2);
 });

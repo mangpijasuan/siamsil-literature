@@ -12,6 +12,7 @@ import StatusNotice from "@/components/StatusNotice";
 import type { Problem } from "@/lib/problems";
 import { groupByPartOfSpeech } from "@/lib/translate";
 import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
+import styles from "./DictionaryShell.module.css";
 
 const EXAMPLE_WORDS = ["water", "house", "mother", "eat", "love"];
 // Completion follows the search direction: English headwords, or Zomi words as Zomi writers use them.
@@ -277,7 +278,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
   const showNoResults = !error && (query || activeLetter !== "All") && entries.length === 0;
 
   return (
-    <div className="dict-root" data-searching={searching ? "true" : undefined} data-query-active={query && activeLetter === "All" ? "true" : undefined}>
+    <div className={`dict-root ${styles.page}${showEmpty ? ` ${styles.empty}` : ""}`} data-searching={searching ? "true" : undefined} data-query-active={query && activeLetter === "All" ? "true" : undefined}>
       {/* ── Page header ── */}
       <div className="dict-header">
         <h1 className="tool-heading">Siamsil Dictionary</h1>
@@ -369,14 +370,18 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               <p className="font-playfair" style={{ fontSize: 16, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 4 }}>Search the Zomi Dictionary</p>
               <p style={{ fontSize: 13, color: "var(--gray)" }}>Type a word above or tap a letter</p>
               {wordOfDay && (
-                <Link className="dict-wotd" href={hrefFor({ q: wordOfDay.english, letter: "All", dir: "en-ctd" })}>
-                  <span className="dict-wotd-label">Word of the Day</span>
-                  <span className="dict-wotd-word">{wordOfDay.english}</span>
-                  {wordOfDay.zomi && <span className="dict-wotd-zomi" lang="ctd">{wordOfDay.zomi}</span>}
-                  <span className="dict-wotd-meta">
+                <section className={styles.wotd} aria-label="Word of the Day">
+                  <span className={styles.label}>Word of the Day</span>
+                  <span className={styles.word}>{wordOfDay.english}</span>
+                  {wordOfDay.zomi && <span className={styles.zomi} lang="ctd">{wordOfDay.zomi}</span>}
+                  <span className={styles.meta}>
                     {wordOfDay.verified && !wordOfDay.flagged ? "Verified entry" : "Unreviewed entry"}{wordOfDay.source ? ` · ${wordOfDay.source}` : ""}
                   </span>
-                </Link>
+                  <span className={styles.actions}>
+                    <Link className={styles.action} href={`/zomitranslate?q=${encodeURIComponent(wordOfDay.english)}`}>Translate</Link>
+                    <Link className={styles.action} href={hrefFor({ q: wordOfDay.english, letter: "All", dir: "en-ctd" })}>Full entry</Link>
+                  </span>
+                </section>
               )}
               {recent.length > 0 && (
                 <div className="dict-suggest-group">
