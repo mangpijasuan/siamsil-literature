@@ -40,7 +40,7 @@ export default function BibleReader({ versions, version, compare, books, book, c
 
       <BibleToolbar versions={versions} version={version} compare={compare} books={books} book={book} chapter={chapter} previous={previous} next={next} />
 
-      <main className="sb-main" id="bible-text">
+      <div className="sb-main" id="bible-text">
         {error && <StatusNotice problem={error} className="sb-notice" />}
 
         {book && primary && (
@@ -79,7 +79,7 @@ export default function BibleReader({ versions, version, compare, books, book, c
             </footer>
           </article>
         )}
-      </main>
+      </div>
 
       {previous && <Link href={link(previous)} className="sb-float sb-float-prev" aria-label="Previous chapter" rel="prev"><ChevronLeft size={22} /></Link>}
       {next && <Link href={link(next)} className="sb-float sb-float-next" aria-label="Next chapter" rel="next"><ChevronRight size={22} /></Link>}

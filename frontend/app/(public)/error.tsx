@@ -10,7 +10,7 @@ export default function PublicError({ error, retry }: { error: unknown; retry: (
   useEffect(() => { console.error(error); }, [error]);
   const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
   return (
-    <main className="page-state page-state-center">
+    <div className="page-state page-state-center">
       <StatusNotice
         tone="error"
         title="This page couldn't be shown"
@@ -20,6 +20,6 @@ export default function PublicError({ error, retry }: { error: unknown; retry: (
         <p>The problem is on our side, not yours. Try again, or use another part of Siamsil in the meantime.</p>
         {digest ? <p className="status-notice-hint">Reference: {digest}</p> : null}
       </StatusNotice>
-    </main>
+    </div>
   );
 }

@@ -155,7 +155,7 @@ export default function CitizenshipTestClient() {
         </div>
       </header>
 
-      <main className="citizenship-content">
+      <div className="citizenship-content">
         <div className="citizenship-notice">
           <span aria-hidden="true">ℹ️</span>
           <p>The supplied ZAUS guide was published in 2013 and contains the older 100-question civics material. Siamsil currently includes only its first 10 questions. It is a study preview, not a complete or official test. USCIS now also publishes a 2025 version with 128 questions; confirm which version applies to your case and check answers that can change.</p>
@@ -244,7 +244,7 @@ export default function CitizenshipTestClient() {
           </div>
           <a href="https://www.uscis.gov/sites/default/files/document/questions-and-answers/2025-Civics-Test-128-Questions-and-Answers.pdf" target="_blank" rel="noopener noreferrer">Open 2025 USCIS guide ↗</a>
         </div>
-      </main>
+      </div>
       <div className="screen-pad" />
     </div>
   );

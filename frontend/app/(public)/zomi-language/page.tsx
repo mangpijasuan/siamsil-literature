@@ -26,7 +26,7 @@ function Citations({ numbers }: { numbers: number[] }) {
 
 export default function ZomiLanguagePage() {
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
       <article aria-labelledby="zomi-language-title" className="space-y-8 leading-relaxed">
         <header className="space-y-4">
           <h1 id="zomi-language-title" className="font-playfair text-4xl font-bold leading-tight sm:text-5xl">
@@ -403,6 +403,6 @@ export default function ZomiLanguagePage() {
           <Link className="underline" href="/library">Siamsil Library</Link>
         </nav>
       </article>
-    </main>
+    </div>
   );
 }

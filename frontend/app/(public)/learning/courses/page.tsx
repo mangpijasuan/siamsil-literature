@@ -18,11 +18,11 @@ export default async function CoursesPage() {
     unavailable = true;
   }
   return (
-    <main className="courses-page">
+    <div className="courses-page">
       <Link className="courses-back" href="/learning">← Back to Learning</Link>
       <h1>Siamsil Learning</h1>
       <p>Explore Zomi learning collections and citizenship practice.</p>
       <CourseCatalog groups={groups} unavailable={unavailable} />
-    </main>
+    </div>
   );
 }
