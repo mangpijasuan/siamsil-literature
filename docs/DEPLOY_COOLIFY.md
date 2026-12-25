@@ -48,6 +48,14 @@ Wait until `dig +short A siamsil.org`, `dig +short A www.siamsil.org` and `dig +
 4. Add `https://siamsil.org:3002` and `https://www.siamsil.org:3002` to **`web`** and `https://api.siamsil.org:8000` to **`api`**. These suffixes specify the container ports. Visitors use HTTPS on 443. Leave **`postgres`** without a public domain.
 5. Deploy and open Deployment Logs. The first API boot downloads and verifies the R2 bundle, runs the PostgreSQL migrations and then starts serving. The API health check has a 10-minute startup grace period. Wait for `/health/ready` to return HTTP 200 before testing the site.
 
+### Short addresses
+
+`dictionary`, `translate`, `laisiangtho`, `library`, `learn` and `church` in front of `.siamsil.org` open their page on siamsil.org. The list is in `frontend/lib/short-addresses.ts`; deploy it first. Then, for each name:
+
+1. In Cloudflare, add an **A** record with that name, the Contabo IP and **DNS only**. Wait until it resolves.
+2. In Coolify, add `https://NAME.siamsil.org:3002` to **`web`**, after the existing domains (comma-separated). Keep the existing ones.
+3. Redeploy so Coolify requests the certificates, then open each address.
+
 ## 4. Two ways to build (same Dockerfiles)
 
 | Path | How | When |

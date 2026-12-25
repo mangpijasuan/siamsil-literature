@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import { PUBLIC_HEADERS, PUBLIC_HEADERS_SOURCE } from "./lib/security-headers";
+import { shortAddressRedirects } from "./lib/short-addresses";
 
 // Rewrites are resolved at build time, so SIAMSIL_API_URL must be set in the build environment.
 const backendUrl =
@@ -33,6 +34,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...shortAddressRedirects(),
       // Services moved onto the company page.
       { source: "/services", destination: "/#services", permanent: false },
       // Old paths → SEO-friendly URLs
