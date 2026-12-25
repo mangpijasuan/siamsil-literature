@@ -1,0 +1,25 @@
+/* Before a search the dictionary is one centered column: search, direction, letters, word of the day. Results keep the
+   list beside the entry. The doubled class outranks the older shared rules for the same parts. */
+.page.page :global(.dict-langs) { border: 1px solid var(--ds-line); border-radius: 14px; }
+.page.page :global(.dict-langs:hover) { border: 1px solid var(--ds-ink-3); }
+.wotd { display: grid; gap: 14px; justify-items: center; width: 100%; margin: 24px auto 8px; padding: 28px 20px; border: 1px solid var(--ds-line); border-radius: 16px; background: var(--ds-surface); color: var(--ds-ink); text-align: center; }
+.label { font-size: 14px; font-weight: 700; color: var(--ds-gold-ink); }
+.word { font-size: clamp(28px, 4vw, 40px); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.zomi { font-size: 22px; overflow-wrap: anywhere; }
+.meta { font-size: 14px; color: var(--ds-ink-2); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-surface-2); color: var(--ds-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.action:hover { border-color: var(--ds-ink-3); }
+.action:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .empty.empty :global(.dict-header) > * { max-width: 720px !important; }
+  .empty.empty :global(.dict-body) { display: block; }
+  .empty.empty :global(.dict-detail), .empty.empty :global(.dict-detail-backdrop) { display: none; }
+  .empty.empty :global(.dict-list-col) { width: 100%; max-width: 720px; margin-inline: auto; border: 0; overflow: visible; }
+  .empty.empty :global(.dict-body .dict-list-col .dict-alpha-bar) { position: static; flex-wrap: wrap; justify-content: center; overflow: visible; -webkit-mask-image: none; mask-image: none; gap: 8px; padding: 12px 0; border: 0; background: none; }
+  .empty.empty :global(.alpha-chip) { min-width: 40px; min-height: 40px; border: 1px solid var(--ds-line); border-radius: 50%; background: var(--ds-surface); }
+  .empty.empty :global(.alpha-chip.active) { border-color: var(--si-brand-navy); background: var(--si-brand-navy); color: #fff; }
+  .empty.empty :global(.alpha-divider) { display: none; }
+  .empty.empty :global(.dict-empty) { padding-inline: 0; }
+}

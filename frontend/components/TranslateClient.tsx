@@ -15,6 +15,7 @@ import SpellingSuggestions from "@/components/SpellingSuggestions";
 import StatusNotice from "@/components/StatusNotice";
 import type { Problem } from "@/lib/problems";
 import { currentLiveDraft } from "@/lib/liveTranslate";
+import styles from "./TranslateClient.module.css";
 import {
   type Direction,
   isCurrentLookup,
@@ -231,16 +232,12 @@ export default function TranslateClient({
   );
 
   return (
-    <div className="tr-root tr-workbench-page">
+    <div className={`tr-root tr-workbench-page ${styles.page}`}>
       <h1 className="tool-heading">Siamsil Translate</h1>
 
       <div className="tr-body tr-workbench-body">
        <div className="tr-layout">
         <div className="tr-main">
-        <nav className="tr-modes" aria-label="Translate modes">
-          <span className="tr-mode is-active" aria-current="page">Text</span>
-          <Link className="tr-mode" href="/zomidictionary">Dictionary</Link>
-        </nav>
         <form className="tr-workbench" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
         <div className="tr-gbar" role="group" aria-label="Translation direction">
           {languageSide("source")}
