@@ -13,7 +13,7 @@ import { chromium } from "playwright-core";
 
 const PAGES = ["/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search",
   "/learning", "/learning/citizenship", "/learning/courses", "/library", "/songs", "/zomi-language", "/chat", "/products", "/publisher", "/bookstore",
-  "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/signin", "/workspace", "/offline", "/church-manager/index.html", "/page-that-does-not-exist"];
+  "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/invite", "/signin", "/workspace", "/offline", "/church-manager/index.html", "/page-that-does-not-exist"];
 const WIDTHS = [["phone", 390], ["tablet", 820], ["desktop", 1280]];
 const mode = process.argv[2];
 if (mode !== "save" && mode !== "compare") { console.error("Use: compare-pages.mjs save | compare"); process.exit(2); }
@@ -53,6 +53,7 @@ try {
       await context.close();
       const file = `${job.page.replace(/\W+/g, "_")}_${job.name}_${job.theme}.png`;
       if (mode === "save") { writeFileSync(`${saved}/${file}`, picture); continue; }
+      if (!existsSync(`${saved}/${file}`)) { writeFileSync(`${changed}/${file}`, picture); results.push(`NEW     ${job.page} (${job.name}, ${job.theme})`); continue; }
       const before = readFileSync(`${saved}/${file}`);
       if (before.equals(picture)) continue;
       const share = await differ.evaluate(async ([a, b]) => {

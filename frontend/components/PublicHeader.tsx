@@ -84,7 +84,7 @@ export default function PublicHeader({ pathname, extra }: { pathname: string; ex
       ))}
       <div className="public-mobile-group" role="group" aria-label="Siamsil">
         <p className="public-mobile-group-title" aria-hidden="true">Siamsil</p>
-        {[...SITE_LINKS, { label: "Products", href: "/products" }, { label: "Resources", href: "/resources" }, { label: "About", href: "/about" }].map((item) => <span key={item.href}>{link(item, () => setMobileOpen(false))}</span>)}
+        {[...SITE_LINKS, { label: "Products", href: "/products" }, { label: "Resources", href: "/resources" }, { label: "About", href: "/about" }, { label: "Invite a friend", href: "/invite" }].map((item) => <span key={item.href}>{link(item, () => setMobileOpen(false))}</span>)}
         {ACCOUNTS_AVAILABLE ? <>
           <Link href="/signin">Sign in</Link>
           <Link href="/signup">Sign up</Link>

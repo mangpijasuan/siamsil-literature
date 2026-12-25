@@ -1,5 +1,5 @@
 /** Public discovery routes use the website shell, not the personal app rail. */
-export const PUBLIC_WEBSITE_ROUTES = ["/literature", "/signin", "/signup", "/products", "/resources", "/about", "/help", "/zomi-language", "/publisher", "/bookstore", "/pricing", "/privacy", "/terms"] as const;
+export const PUBLIC_WEBSITE_ROUTES = ["/literature", "/signin", "/signup", "/products", "/resources", "/about", "/help", "/zomi-language", "/publisher", "/bookstore", "/pricing", "/privacy", "/terms", "/invite"] as const;
 
 export function isWebsiteRoute(path: string): boolean {
   return PUBLIC_WEBSITE_ROUTES.some((route) => route === path);
@@ -72,6 +72,7 @@ export const RESOURCE_LINKS = [
   { label: "Services", href: "/#services" },
   { label: "Plans & pricing", href: "/pricing" },
   { label: "Help", href: "/help" },
+  { label: "Invite a friend", href: "/invite" },
 ] as const;
 
 /** Informational roadmap only; never a checkout offer or entitlement source. */

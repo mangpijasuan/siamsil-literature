@@ -20,6 +20,7 @@ const HINTS: Record<string, { hint: string; keywords?: string }> = {
   "/zomi-language": { hint: "About the Zomi language", keywords: "zomi language tedim" },
   "/#services": { hint: "Websites and software", keywords: "build website app" },
   "/pricing": { hint: "Free and planned plans", keywords: "price plan subscription" },
+  "/invite": { hint: "Share Siamsil by text, email or QR code", keywords: "share friend qr code link" },
   "/help": { hint: "Answers to common questions", keywords: "faq support" },
 };
 

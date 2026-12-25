@@ -16,7 +16,7 @@ import { chromium } from "playwright-core";
 const PAGES = [
   "/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search",
   "/learning", "/learning/citizenship", "/learning/courses", "/library", "/songs", "/zomi-language", "/chat", "/products", "/publisher",
-  "/bookstore", "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/signin", "/signup", "/profile", "/workspace", "/offline",
+  "/bookstore", "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/invite", "/signin", "/signup", "/profile", "/workspace", "/offline",
   "/church-manager/index.html", "/page-that-does-not-exist",
 ];
 // The first view also checks titles, headings and page weight, which do not change with the screen size.
