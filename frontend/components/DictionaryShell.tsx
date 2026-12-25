@@ -285,11 +285,12 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
         <Link
           href={hrefFor({ dir: direction === "en-ctd" ? "ctd-en" : "en-ctd" })}
           className="tr-langs dict-langs"
-          aria-label={direction === "en-ctd" ? "English to Zomi. Switch to Zomi to English" : "Zomi to English. Switch to English to Zomi"}
         >
           <span className="dict-active-language">{direction === "en-ctd" ? "English" : "Zomi"}</span>
+          <span className="dict-sr-only"> to </span>
           <span className="dict-swap-icon" aria-hidden="true"><IconSwap /></span>
           <span>{direction === "en-ctd" ? "Zomi" : "English"}</span>
+          <span className="dict-sr-only">. Switch to {direction === "en-ctd" ? "Zomi to English" : "English to Zomi"}</span>
         </Link>
         <p className="dict-direction-note dict-sr-only">{direction === "en-ctd" ? "English → Zomi" : "Zomi → English"} · Bidirectional lookup · <span>ISO 639-3: ctd</span></p>
 
