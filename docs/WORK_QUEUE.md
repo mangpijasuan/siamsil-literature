@@ -8,7 +8,7 @@ Unless a task says otherwise, finish with `npm run check` and `npm run check:sit
 
 ## Website: quick repairs
 
-- [ ] **W1. Last link names.** The logo link is fixed. `label-content-name-mismatch` remains on the pages still in the known list (Church Hub's `.brand` and the dictionary): make each link's spoken name contain its visible text.
+- [x] **W1. Last link names.** The logo link is fixed. `label-content-name-mismatch` remains on the pages still in the known list (Church Hub's `.brand` and the dictionary): make each link's spoken name contain its visible text.
 - [ ] **W2. One `<main>` per page.** `/bible/search`, `/learning/citizenship`, `/learning/courses`, `/zomi-language` and `app/(public)/error.tsx` add a second `<main>` inside the shell's. Change theirs to `<div>`, or `<section>` if labelled. Check that no style uses `main` as a selector for them.
 - [ ] **W3. Titles, descriptions, addresses.** `/songs` says "Siamsil" twice. `/library`, `/songs`, `/bible/search`, `/learning/courses` and `/learning/citizenship` have no canonical address. `/bible/search` and `/bible` without its versions database use the default description.
 - [ ] **W4. Smallest phones and the 404 page.** `/library` and the 404 page scroll sideways at 320px. The 404 page also needs an `<h1>`: let `StatusNotice` take a heading level and use it there.
