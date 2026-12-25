@@ -27,3 +27,11 @@
 @media (min-width: 1024px) and (max-width: 1439px) {
   .page.page :global(.tr-layout) { grid-template-columns: minmax(0, 1fr); }
 }
+
+.missing { display: grid; gap: 10px; color: var(--ds-ink-2); font-size: 16px; }
+.missing p { margin: 0; }
+.missing .missingTitle { color: var(--ds-ink); font-size: 18px; font-weight: 600; }
+.words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.words a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-surface); color: var(--ds-ink); text-decoration: none; overflow-wrap: anywhere; }
+.words a:hover { border-color: var(--ds-ink-3); }
+.words a:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }

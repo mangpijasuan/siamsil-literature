@@ -76,6 +76,30 @@ export function orientPair<T extends { english: string; zomi: string }>(
     : { source: match.zomi, target: match.english };
 }
 
+const normalizeTerm = (value: string) =>
+  value.normalize("NFC").toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/\([^)]*\)/g, " ").replace(/[.,!?;:"\u201c\u201d]/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * The stored match that translates this text, or null. A match counts only when its source side is the text itself, or
+ * lists it as one of its meanings ("a; b"). A verse or longer entry that merely contains the text is an example.
+ */
+export function translationOf<T extends { english: string; zomi: string }>(matches: T[], query: string, direction: Direction): T | null {
+  const wanted = normalizeTerm(query);
+  if (!wanted) return null;
+  const same = (value: string) => {
+    const term = normalizeTerm(value);
+    return term === wanted || (direction === "en-ctd" && term === `to ${wanted}`);
+  };
+  const source = (match: T) => orientPair(match, direction).source ?? "";
+  return matches.find((match) => same(source(match))) ?? matches.find((match) => source(match).split(";").some(same)) ?? null;
+}
+
+/** The separate words of a text, for looking each one up. */
+export function lookupWords(text: string, max = 24): string[] {
+  const words = text.normalize("NFC").toLowerCase().match(/[\p{L}\p{M}]+(?:['\u2019-][\p{L}\p{M}]+)*/gu) ?? [];
+  return [...new Set(words)].slice(0, max);
+}
+
 /** URL for a lookup. The default direction is written out too, so links stay unambiguous. */
 /**
  * Stored matches are for words and short phrases. A longer text (more than 60 characters or 8 words) will not have one, so
