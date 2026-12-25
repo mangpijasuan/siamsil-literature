@@ -117,8 +117,10 @@ def search_matches(
             "daily_use": "Teacher-verified phrase",
             "translation_pair": "Workbook translation pair",
         }.get(source, source)
-        results.append({**item, "label": label, "verified": bool(item.get("verified")),
-                        "permissions": source_rights.for_result(source)})
+        # The workbook numbers its pairs with text codes; the API's id is a whole number, so a code is left out.
+        record = str(item.get("id") or "")
+        results.append({**item, "id": int(record) if record.isdecimal() else None, "label": label,
+                        "verified": bool(item.get("verified")), "permissions": source_rights.for_result(source)})
 
     side = "ctd" if direction == "ctd-en" else "eng"
     verses = [

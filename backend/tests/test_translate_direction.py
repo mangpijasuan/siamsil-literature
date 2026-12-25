@@ -141,6 +141,22 @@ class TranslateEndpointDirectionTests(unittest.TestCase):
             response = TestClient(app).post("/api/v1/translate", json=payload)
         return engine, store, response.status_code
 
+    def test_workbook_pairs_with_text_record_codes_do_not_break_the_lookup(self) -> None:
+        engine = Mock(available=True)
+        engine.search_dictionary.return_value = []
+        engine.search_parallel.return_value = []
+        store = Mock()
+        store.search_translate.return_value = [
+            {"source": "translation_pair", "english": "road", "zomi": "ZOMI_PLACEHOLDER_ALPHA", "id": "TP-0001", "status": None},
+            {"source": "translation_pair", "english": "road", "zomi": "ZOMI_PLACEHOLDER_BETA", "id": "12", "status": None},
+        ]
+        with patch("routers.translate.get_engine", return_value=engine), patch(
+            "routers.translate.get_store", return_value=store
+        ):
+            response = TestClient(app, raise_server_exceptions=False).get("/api/v1/translate/search?q=road")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([row["id"] for row in response.json()["results"]], [None, 12])
+
     def test_requested_direction_reaches_every_source(self) -> None:
         engine, store, status = self.request({"text": "hello", "direction": "ctd-en"})
         self.assertEqual(status, 200)
