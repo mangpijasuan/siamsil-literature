@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { clientAddress } from "./client-address.ts";
@@ -25,4 +25,11 @@ test("the live image is always built with a public address, or search engines ar
   const fallback = /ENV SIAMSIL_SITE_URL=\$\{SIAMSIL_SITE_URL:-(\S+)\}/.exec(dockerfile)?.[1];
   assert.equal(robotsPolicy(siteUrl(fallback)).rules.allow, "/");
   assert.ok(dockerfile.indexOf("ENV SIAMSIL_SITE_URL=") < dockerfile.indexOf("RUN npm run build"));
+});
+
+test("only the page shells have a <main>, so no page ends up with two", () => {
+  const root = new URL("../", import.meta.url);
+  const files = ["app", "components"].flatMap((folder) => readdirSync(new URL(folder, root), { recursive: true, encoding: "utf8" }).map((file) => `${folder}/${file}`));
+  const withMain = files.filter((file) => file.endsWith(".tsx") && !file.includes("studio") && /<main\b/.test(readFileSync(new URL(file, root), "utf8")));
+  assert.deepEqual(withMain.sort(), ["app/(company)/page.tsx", "components/SidebarNav.tsx"]);
 });

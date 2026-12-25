@@ -66,7 +66,7 @@ export default async function BibleSearchPage({ searchParams }: Props) {
 
   return (
     <div className="sb-root">
-      <main className="sb-main">
+      <div className="sb-main">
         <section className="sb-page sb-search-page" aria-labelledby="sb-search-title">
           <p className="sb-version-line">Bible search</p>
           <h1 className="font-playfair sb-chapter-title" id="sb-search-title">Search the Bible</h1>
@@ -134,7 +134,7 @@ export default async function BibleSearchPage({ searchParams }: Props) {
             <p><Link href={bibleHref({ v: version.id, compare: compare ?? undefined })} className="sb-link-back">← Back to reading</Link></p>
           )}
         </section>
-      </main>
+      </div>
     </div>
   );
 }
