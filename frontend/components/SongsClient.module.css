@@ -9,7 +9,7 @@
 
 .catalogBand {
   color: #fff;
-  background: var(--si-brand-navy, #132a54);
+  background: var(--si-brand-navy, var(--si-brand-navy));
   border-bottom: 2px solid var(--si-brand-gold, #d5a023);
 }
 

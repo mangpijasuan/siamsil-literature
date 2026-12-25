@@ -34,7 +34,7 @@
 .cmdk-arrow { color: var(--ds-ink-3); font-weight: 400; }
 .cmdk-row mark { background: transparent; color: inherit; text-decoration: underline; text-decoration-color: var(--si-brand-gold, #d5a023); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .cmdk-badge { flex: none; padding: 2px 8px; border: 1px solid var(--ds-line); border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--ds-ink-2); }
-.cmdk-badge.is-verified { border-color: transparent; background: #132a54; color: #ffffff; }
+.cmdk-badge.is-verified { border-color: transparent; background: var(--si-brand-navy); color: #ffffff; }
 html[data-app-theme="dark"] .cmdk-badge.is-verified { background: #d5a023; color: #111214; }
 .cmdk-action .cmdk-row-title { font-weight: 500; }
 .cmdk-go { flex: none; color: var(--ds-ink-3); font-size: 14px; }

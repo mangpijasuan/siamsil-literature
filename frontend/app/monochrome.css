@@ -19,7 +19,7 @@ html:not(:has(.studio-root)) {
   color-scheme: light;
 }
 html[data-app-theme="dark"]:not(:has(.studio-root)) {
-  /* Dark is deep navy (owner's choice), one family with the #132a54 header and bands: canvas #0f1a2b, cards #16243a,
+  /* Dark is deep navy (owner's choice), one family with the var(--si-brand-navy) header and bands: canvas #0f1a2b, cards #16243a,
      raised #1e2f4a. Body text (ink-2) is 8:1 or better and labels (ink-3) 6:1 or better on every one of them. */
   --ds-bg: #0f1a2b; --ds-surface: #16243a; --ds-surface-2: #1e2f4a;
   --ds-ink: #fafafa; --ds-ink-2: #c3cad6; --ds-ink-3: #a7b1c2;
@@ -51,7 +51,7 @@ html:not(:has(.studio-root)) a[href^="#source-"] { display: inline-flex; align-i
    Navy: hero bands, the active menu item and the call-to-action block. Gold: buttons, rules and small labels (as fills and on
    dark surfaces; gold text on white would fail contrast, so on white it is the darker #7a5600). Red: the "Experimental" marks and
    one status dot. Inside a band the tokens are flipped (white ink, translucent surfaces), so every component in it reads
-   correctly in both themes. White on var(--si-brand-navy) is 14:1; dark ink on gold is 7.9:1; the greys used in bands are 7:1 or better. */
+   correctly in both themes. White on var(--si-brand-navy) is 16:1; dark ink on gold is 7.9:1; the greys used in bands are 7:1 or better. */
 html:not(:has(.studio-root)) :is(.sl-hero, .library-hero, .literature-page-hero, .svc-hero, .sl-involved, .page-band) {
   --ds-bg: var(--si-brand-navy); --ds-surface: rgba(255, 255, 255, .09); --ds-surface-2: rgba(255, 255, 255, .15);
   --ds-ink: #ffffff; --ds-ink-2: #e0e4ea; --ds-ink-3: #c9d0da; --ds-line: rgba(255, 255, 255, .3); --ds-line-strong: #ffffff;
@@ -76,7 +76,7 @@ html:not(:has(.studio-root)) :is(.sl-pillars li:nth-child(2) .sl-pillar-tag, .tr
 /* Page and workspace headers are navy (via --ds-french) but can wrap other content, so only their headline is set to white. */
 html:not(:has(.studio-root)) :is(.ws-header, .page-header) h1 { color: #ffffff; }
 
-/* ── Header: deep navy in both themes (owner's choice, #0f1a2b, darker than the #132a54 page bands), white text, a gold rule
+/* ── Header: deep navy in both themes (owner's choice, #0f1a2b, darker than the var(--si-brand-navy) page bands), white text, a gold rule
    underneath; menus open one step lighter (#16243a). Covers the public header and the app top bar. White on #0f1a2b is 17:1. The gold Sign-up button keeps its dark ink (set above, !important). */
 html:not(:has(.studio-root)) .public-header { background: var(--si-header-navy) !important; background-image: none !important; color: #ffffff; border-bottom: 4px solid var(--si-brand-gold) !important; }
 html:not(:has(.studio-root)) body .literature-header :is(a, .public-dropdown > button, .public-mobile-toggle, .literature-nav, .literature-lockup, .literature-wordmark, .literature-stacked-wordmark, .literature-stacked-subtitle, .literature-lockup-white) { color: #ffffff; }
@@ -116,7 +116,7 @@ html[data-app-theme="dark"]:not(:has(.studio-root)) :is(.literature-header, .she
 html:not(:has(.studio-root)) :is(.desktop-sidebar, .mobile-drawer, .public-mobile-menu, .literature-nav) { font-family: var(--font-inter), system-ui, sans-serif; }
 
 /* Shared keyboard and touch foundations for the public site and app shell. */
-.skip-to-content { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 12px 16px; background: #132a54; color: #fff; border: 2px solid #d5a023; border-radius: 6px; transform: translateY(-160%); }
+.skip-to-content { position: fixed; top: 8px; left: 8px; z-index: 1000; padding: 12px 16px; background: var(--si-brand-navy); color: #fff; border: 2px solid #d5a023; border-radius: 6px; transform: translateY(-160%); }
 .skip-to-content:focus { transform: translateY(0); outline: 3px solid #d5a023; outline-offset: 2px; }
 
 /* Products and Services pages (services.css hard-codes a light page): follow the deep-navy Dark theme. */

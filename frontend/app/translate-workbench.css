@@ -383,7 +383,7 @@ html body .tr-workbench-page :is(.tr-workbench-panels, .tr-source-panel, .tr-out
   html body .tr-root.tr-workbench-page .tr-options { font-size: 13px; }
   html body .tr-root.tr-workbench-page .tr-options summary { min-height: 40px; padding-block: 10px; }
   html body .tr-root.tr-workbench-page .tr-count { display: none; }
-  html body .tr-root.tr-workbench-page .tr-submit { margin-left: auto; min-height: 44px; padding-inline: 22px; border: 0; border-radius: 999px; background: #132a54; color: #ffffff !important; font-weight: 600; }
+  html body .tr-root.tr-workbench-page .tr-submit { margin-left: auto; min-height: 44px; padding-inline: 22px; border: 0; border-radius: 999px; background: var(--si-brand-navy); color: #ffffff !important; font-weight: 600; }
   html[data-app-theme="dark"] body .tr-root.tr-workbench-page .tr-submit { background: #d5a023; color: #111214 !important; }
   html body .tr-root.tr-workbench-page .tr-submit:disabled { opacity: .45; cursor: not-allowed; }
   html body .tr-root.tr-workbench-page .tr-output-panel { min-height: 0; padding: 18px 22px; border-top: 1px solid var(--ds-line); background: var(--ds-surface-2); }
