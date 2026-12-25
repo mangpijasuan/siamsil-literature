@@ -12,7 +12,7 @@ Set **`SIAMSIL_SITE_URL`** in the frontend's build environment to the public add
   - `robots.txt` allows the site and names the sitemap.
   - Pages get absolute canonical links and social-preview images.
   - The home page carries schema.org `WebSite` data, which tells search engines the dictionary search is the site search.
-- **Without it** (local runs, preview deployments): `robots.txt` disallows everything, the sitemap is empty, and no structured data is emitted. A half-configured deployment cannot end up in search results.
+- **Without it** (local runs and previews built outside the Docker image; the image falls back to `https://siamsil.org`, so a public test copy must set its own address): `robots.txt` disallows everything, the sitemap is empty, and no structured data is emitted. A half-configured deployment cannot end up in search results.
 
 Only an `https` address is accepted.
 

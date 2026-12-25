@@ -15,7 +15,9 @@ ARG SIAMSIL_API_URL=${NEXT_PUBLIC_API_URL}
 ARG SIAMSIL_SITE_URL=
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ENV SIAMSIL_API_URL=${SIAMSIL_API_URL}
-ENV SIAMSIL_SITE_URL=${SIAMSIL_SITE_URL}
+# robots.txt, the sitemap and the company page are made during the build. Without this address they tell search engines to stay
+# away, so an empty or missing build value falls back to the live site. A test copy of the site must pass its own address.
+ENV SIAMSIL_SITE_URL=${SIAMSIL_SITE_URL:-https://siamsil.org}
 RUN npm run build
 
 EXPOSE 3002
