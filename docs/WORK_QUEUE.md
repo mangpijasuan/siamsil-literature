@@ -8,7 +8,7 @@ Unless a task says otherwise, finish with `npm run check` and `npm run check:sit
 
 ## Website: quick repairs
 
-- [ ] **W1. Logo link name.** On almost every page the logo link's visible text and its spoken name disagree (`label-content-name-mismatch`, 28 lines in the known list). In `components/PublicHeader.tsx` and the footer (`components/HomeFooter.tsx`), remove the `aria-label` from the link and let its content give the name, with a visually hidden "home". In `BrandWordmark.tsx`, replace the letter-by-letter "Literature" with one word spaced by CSS. Check with `look:compare` that the logo looks the same. Three pages have a second case: check what is left.
+- [ ] **W1. Last link names.** The logo link is fixed. `label-content-name-mismatch` remains on the pages still in the known list (Church Hub's `.brand` and the dictionary): make each link's spoken name contain its visible text.
 - [ ] **W2. One `<main>` per page.** `/bible/search`, `/learning/citizenship`, `/learning/courses`, `/zomi-language` and `app/(public)/error.tsx` add a second `<main>` inside the shell's. Change theirs to `<div>`, or `<section>` if labelled. Check that no style uses `main` as a selector for them.
 - [ ] **W3. Titles, descriptions, addresses.** `/songs` says "Siamsil" twice. `/library`, `/songs`, `/bible/search`, `/learning/courses` and `/learning/citizenship` have no canonical address. `/bible/search` and `/bible` without its versions database use the default description.
 - [ ] **W4. Smallest phones and the 404 page.** `/library` and the 404 page scroll sideways at 320px. The 404 page also needs an `<h1>`: let `StatusNotice` take a heading level and use it there.
@@ -48,5 +48,5 @@ Save pictures with `look:save` first. Keep every word of content.
 ## Owner decisions
 
 - [ ] **O1. Company name.** Church Hub shows "Siamsil Technologies, Inc." in its title, footer and printed statements; the rest of the site does not use "Inc." Confirm the registered name.
-- [ ] **O2. Privacy, terms and accessibility pages.** The site has none. A draft can be prepared from what the site really does; the owner approves the text before it is published.
+- [ ] **O2. Accessibility statement.** The privacy policy (`/privacy`) and terms (`/terms`) are published with the owner's approval. An accessibility statement is still missing; a draft can be prepared for approval.
 - [ ] **O3. HTTPS only.** Allow a header that tells browsers to use only HTTPS for siamsil.org. It is hard to undo quickly, so it starts with one day.

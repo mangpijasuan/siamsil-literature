@@ -35,6 +35,8 @@ export const SITE_NAME = "Siamsil";
 export const COMPANY_NAME = "Siamsil Technologies";
 /** The public contact address, shown on the company page. */
 export const COMPANY_EMAIL = "info@siamsil.org";
+/** The date shown on the privacy policy and terms. Set it to the day a change is published. */
+export const POLICIES_UPDATED = "December 24, 2026";
 export const COMPANY_TAGLINE = "One Platform. Every Business.";
 export const COMPANY_DESCRIPTION =
   "Siamsil Technologies builds Siamsil Literature, the digital home for the Zomi language, an ordering system for independent restaurants, and websites for businesses and churches.";
@@ -59,6 +61,8 @@ export const PUBLIC_PAGES: { path: string; changeFrequency: ChangeFrequency; pri
   { path: "/publisher", changeFrequency: "monthly", priority: 0.5 },
   { path: "/bookstore", changeFrequency: "monthly", priority: 0.5 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 export function robotsPolicy(site: string | null): RobotsPolicy {

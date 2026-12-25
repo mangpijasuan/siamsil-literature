@@ -13,7 +13,7 @@ import { chromium } from "playwright-core";
 
 const PAGES = ["/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search",
   "/learning", "/learning/citizenship", "/learning/courses", "/library", "/songs", "/zomi-language", "/chat", "/products", "/publisher", "/bookstore",
-  "/pricing", "/resources", "/about", "/help", "/signin", "/workspace", "/offline", "/church-manager/index.html", "/page-that-does-not-exist"];
+  "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/signin", "/workspace", "/offline", "/church-manager/index.html", "/page-that-does-not-exist"];
 const WIDTHS = [["phone", 390], ["tablet", 820], ["desktop", 1280]];
 const mode = process.argv[2];
 if (mode !== "save" && mode !== "compare") { console.error("Use: compare-pages.mjs save | compare"); process.exit(2); }

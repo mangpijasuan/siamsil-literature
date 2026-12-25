@@ -112,7 +112,7 @@ export default function CompanyPage() {
       </section>
     </main>
     <footer className={styles.footer}>
-      <div className={styles.inner}><p>© {new Date().getUTCFullYear()} {COMPANY_NAME}. All rights reserved.</p><p>{COMPANY_TAGLINE}</p></div>
+      <div className={styles.inner}><p>© {new Date().getUTCFullYear()} {COMPANY_NAME}. All rights reserved.</p><p><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></p><p>{COMPANY_TAGLINE}</p></div>
     </footer>
   </div>;
 }
