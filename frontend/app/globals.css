@@ -712,7 +712,7 @@ a.library-card:hover {
   color: #fff;
   background: var(--navy);
 }
-.library-cover.navy { background: linear-gradient(150deg, #1f4170, #132a54); }
+.library-cover.navy { background: linear-gradient(150deg, #1f4170, var(--si-brand-navy)); }
 .library-cover.gold { background: linear-gradient(150deg, #d5a023, #b8922a); color: #111214; }
 .library-cover.sage { background: linear-gradient(150deg, #3b5f8f, #27456b); }
 .library-cover.plum { background: linear-gradient(150deg, #8f2230, #5e1520); }
