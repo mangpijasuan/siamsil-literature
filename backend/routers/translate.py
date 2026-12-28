@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+import threading
 from typing import Iterator, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -24,10 +26,17 @@ from services import experimental_mt, hosted_mt
 from services.language_engine import DIRECTION_PATTERN, canonical_direction, entry_zomi, get_engine
 from services.translation import active_system
 
+logger = logging.getLogger("siamsil.translate")
+# Limit simultaneous blocking CTranslate2 / hosted inference calls so they cannot starve the threadpool.
+_EXPERIMENTAL_MT_SLOTS = threading.BoundedSemaphore(2)
+MAX_SEARCH_QUERY_LENGTH = 500
+
 router = APIRouter(prefix="/translate", tags=["translate"], dependencies=[Depends(rate_limited("translate"))])
 
 
 class TranslateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     text: str = Field(..., min_length=1, max_length=2000)
     direction: str = Field(default="en-ctd", pattern=DIRECTION_PATTERN)
 
@@ -38,6 +47,8 @@ class TranslateRequest(BaseModel):
 
 
 class ExperimentalTranslateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     text: str = Field(..., min_length=1, max_length=500)
     direction: str = Field(default="en-ctd", pattern=DIRECTION_PATTERN)
     # Optional when several cleared models are mounted under SIAMSIL_EXPERIMENTAL_MT_DIR.
@@ -56,7 +67,7 @@ def _overlay_matches(query: str, limit: int, direction: str | None) -> list[dict
 
 @router.get("/search", response_model=TranslationSearchResponse)
 def search_matches(
-    q: str = Query(..., min_length=1, max_length=500),
+    q: str = Query(..., min_length=1, max_length=MAX_SEARCH_QUERY_LENGTH),
     limit: int = Query(20, ge=1, le=50),
     direction: str | None = Query(
         None,
@@ -154,7 +165,8 @@ def search_matches(
 
 @router.post("", response_model=TranslationResponse)
 def translate(request: TranslateRequest):
-    payload = search_matches(request.text, limit=8, direction=request.direction, source_language=None,
+    bounded_query = request.text[:MAX_SEARCH_QUERY_LENGTH]
+    payload = search_matches(bounded_query, limit=8, direction=request.direction, source_language=None,
                              target_language=None)
     exact = next((item for item in payload["results"] if item.get("exact") or item.get("source") == "dictionary"), None)
     system = active_system()
@@ -197,44 +209,62 @@ def experimental_status():
     }
 
 
-@router.post("/experimental", response_model=ExperimentalTranslationResponse)
+@router.post(
+    "/experimental",
+    response_model=ExperimentalTranslationResponse,
+    dependencies=[Depends(rate_limited("translate_exp", 20))],
+)
 def translate_experimental(request: ExperimentalTranslateRequest):
     """Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2)."""
     if not request.text.strip():
         raise HTTPException(status_code=422, detail="Enter text to translate.")
 
-    if hosted_mt.status() is not None:
-        if request.system and request.system != hosted_mt.SYSTEM:
-            raise HTTPException(status_code=404, detail=f"Unknown experimental model: {request.system}")
+    if not _EXPERIMENTAL_MT_SLOTS.acquire(blocking=False):
+        raise HTTPException(
+            status_code=503,
+            detail="Experimental translation is busy. Please try again shortly.",
+            headers={"Retry-After": "2"},
+        )
+    try:
+        if hosted_mt.status() is not None:
+            if request.system and request.system != hosted_mt.SYSTEM:
+                raise HTTPException(status_code=404, detail="Unknown experimental model.")
+            try:
+                translation, model = hosted_mt.translate(request.text, request.direction)
+            except hosted_mt.ProviderError as exc:
+                raise HTTPException(status_code=503, detail=str(exc)) from exc
+            return {
+                "input": request.text,
+                "direction": request.direction,
+                "translation": translation,
+                "label": experimental_mt.LABEL,
+                "note": hosted_mt.RESULT_NOTE,
+                "system": hosted_mt.SYSTEM,
+                "system_version": model,
+            }
+
+        translator = experimental_mt.get_translator(request.system)
+        if translator is None:
+            current = experimental_mt.status()
+            if request.system and current.available:
+                raise HTTPException(status_code=404, detail="Unknown experimental model.")
+            raise HTTPException(status_code=503, detail=current.reason)
         try:
-            translation, model = hosted_mt.translate(request.text, request.direction)
-        except hosted_mt.ProviderError as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+            translation = translator.translate(request.text, request.direction)
+        except Exception as exc:
+            logger.error("Experimental MT inference failed type=%s", type(exc).__name__)
+            raise HTTPException(status_code=503, detail="Experimental translation is temporarily unavailable.") from None
         return {
             "input": request.text,
             "direction": request.direction,
             "translation": translation,
             "label": experimental_mt.LABEL,
-            "note": hosted_mt.RESULT_NOTE,
-            "system": hosted_mt.SYSTEM,
-            "system_version": model,
+            "note": experimental_mt.NOTE,
+            "system": translator.name,
+            "system_version": translator.version,
         }
-
-    translator = experimental_mt.get_translator(request.system)
-    if translator is None:
-        current = experimental_mt.status()
-        if request.system and current.available:
-            raise HTTPException(status_code=404, detail=f"Unknown experimental model: {request.system}")
-        raise HTTPException(status_code=503, detail=current.reason)
-    return {
-        "input": request.text,
-        "direction": request.direction,
-        "translation": translator.translate(request.text, request.direction),
-        "label": experimental_mt.LABEL,
-        "note": experimental_mt.NOTE,
-        "system": translator.name,
-        "system_version": translator.version,
-    }
+    finally:
+        _EXPERIMENTAL_MT_SLOTS.release()
 
 
 class FeedbackRequest(BaseModel):

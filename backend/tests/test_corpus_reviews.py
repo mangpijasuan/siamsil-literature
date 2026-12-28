@@ -335,7 +335,7 @@ class RecordTests(CorpusFixture):
 
     def rate(self, scores: list[tuple[str, str]]) -> list[dict]:
         rows = [dict(row) for row in self.review]
-        for row, (meaning, fluency) in zip(rows, scores):
+        for row, (meaning, fluency) in zip(rows, scores, strict=False):
             row["meaning"], row["fluency"] = meaning, fluency
         return rows
 
@@ -344,7 +344,7 @@ class RecordTests(CorpusFixture):
         return record(rows, self.key, **{**options, **kwargs})
 
     def test_key_file_carries_the_stable_pair_hash(self) -> None:
-        for review_row, key_row in zip(self.review, self.key):
+        for review_row, key_row in zip(self.review, self.key, strict=False):
             self.assertEqual(key_row["pair_hash"], pair_key(review_row["english"], review_row["zomi"]))
 
     def test_rated_rows_become_records_with_corrections_and_timestamps(self) -> None:
@@ -416,7 +416,7 @@ class ApprovalTests(CorpusFixture):
         return rows
 
     def decide_rows(self, rows: list[dict], decisions: list[str]) -> list[dict]:
-        return [{**row, "decision": decision} for row, decision in zip(rows, decisions)]
+        return [{**row, "decision": decision} for row, decision in zip(rows, decisions, strict=False)]
 
     def run_approve(self, rows: list[dict], records: list[dict], approver: str = "E01") -> tuple[list[dict], list[str]]:
         return approve(rows, approver=approver, roster=ROSTER, existing=records, approved_on="d", batch="a1")

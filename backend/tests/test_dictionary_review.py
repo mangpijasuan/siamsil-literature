@@ -168,7 +168,7 @@ class WorkflowTests(unittest.TestCase):
         header = [c.value for c in ws[1]]
         decision_col = header.index("Decision") + 1
         fix_col = header.index("Corrected Zomi") + 1 if "Corrected Zomi" in header else None
-        for row, (decision, correction) in zip(range(2, ws.max_row + 1), decisions):
+        for row, (decision, correction) in zip(range(2, ws.max_row + 1), decisions, strict=False):
             ws.cell(row, decision_col).value = decision or None
             if fix_col and correction:
                 ws.cell(row, fix_col).value = correction

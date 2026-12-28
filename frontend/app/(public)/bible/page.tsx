@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { cache } from "react";
 import BibleReader from "@/components/BibleReader";
 import VersionReader from "@/components/bible/BibleReader";
 import { chooseCompanion } from "@/lib/bible/references";
+import { clientAddress } from "@/lib/client-address";
 import "./bible.css";
 import {
   ApiError,
@@ -29,11 +31,13 @@ function positiveInt(value: string | undefined) {
   return Number.isInteger(number) && number > 0 ? number : null;
 }
 
+const getVisitorAddress = cache(async () => clientAddress((await headers()).get("x-forwarded-for")));
+
 // 503 means no versions database is loaded: use the workbook reader. Other failures are errors.
 // Cached per request, so the page and its metadata share one API call.
 const loadVersions = cache(async (): Promise<{ versions: BibleVersionInfo[]; error: Problem | null }> => {
   try {
-    return { versions: (await getBibleVersions()).versions, error: null };
+    return { versions: (await getBibleVersions(await getVisitorAddress())).versions, error: null };
   } catch (caught) {
     if (caught instanceof ApiError && caught.status === 503) return { versions: [], error: null };
     return { versions: [], error: describeApiProblem(caught, "Bible") };
@@ -42,7 +46,7 @@ const loadVersions = cache(async (): Promise<{ versions: BibleVersionInfo[]; err
 
 const loadBooks = cache(async (versionId: string): Promise<{ books: BibleVersionBook[]; error: Problem | null }> => {
   try {
-    return { books: (await getBibleVersionBooks(versionId)).books, error: null };
+    return { books: (await getBibleVersionBooks(versionId, await getVisitorAddress())).books, error: null };
   } catch (caught) {
     return { books: [], error: describeApiProblem(caught, "Bible") };
   }
@@ -70,9 +74,21 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const params = await searchParams;
   const { versions } = await loadVersions();
   const version = versions.find((item) => item.id === params.v) ?? versions[0];
-  if (!version) return { title: "Zomi Bible", alternates: { canonical: "/bible" } };
+  if (!version) {
+    return {
+      title: "Zomi Bible",
+      description: "Read and compare the Zomi Bible versions Siamsil is cleared to display, chapter by chapter.",
+      alternates: { canonical: "/bible" },
+    };
+  }
   const { book, chapter } = chooseChapter((await loadBooks(version.id)).books, params);
-  if (!book) return { title: `Bible (${version.abbreviation})`, alternates: { canonical: "/bible" } };
+  if (!book) {
+    return {
+      title: `Bible (${version.abbreviation})`,
+      description: `Read the ${version.name} on Siamsil, side by side with cleared companion editions.`,
+      alternates: { canonical: "/bible" },
+    };
+  }
   const name = book.name_local || book.name;
   const language = version.language_iso === "ctd" ? "Zomi Bible" : "Bible";
   return {
@@ -101,9 +117,10 @@ export default async function BiblePage({ searchParams }: Props) {
   let secondary: BibleVersionChapter | null = null;
   let secondaryError: string | null = null;
   if (book) {
+    const visitorAddress = await getVisitorAddress();
     const [first, second] = await Promise.allSettled([
-      getBibleVersionChapter(version.id, book.book_id, chapter),
-      compare ? getBibleVersionChapter(compare.id, book.book_id, chapter) : Promise.resolve(null),
+      getBibleVersionChapter(version.id, book.book_id, chapter, visitorAddress),
+      compare ? getBibleVersionChapter(compare.id, book.book_id, chapter, visitorAddress) : Promise.resolve(null),
     ]);
     if (first.status === "fulfilled") primary = first.value;
     else error = describeApiProblem(first.reason, "Bible");
@@ -135,7 +152,7 @@ async function WorkbookBible({
   let error: Problem | null = null;
 
   try {
-    const data = await getBibleBooks();
+    const data = await getBibleBooks(await getVisitorAddress());
     books = data.books;
   } catch (caught) {
     error = describeApiProblem(caught, "Bible");

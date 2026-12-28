@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader";
+import HomeFooter from "@/components/HomeFooter";
 import BottomNav from "@/components/BottomNav";
 import OfflineBanner from "@/components/OfflineBanner";
 import { isWebsiteRoute, TOOL_GROUPS, type ToolLink } from "@/lib/literature";
@@ -69,6 +70,7 @@ export default function SidebarNav({ children }: { children: ReactNode }) {
         <PublicHeader key={pathname} pathname={pathname} />
         <OfflineBanner />
         <main id="main-content" tabIndex={-1}>{children}</main>
+        <HomeFooter />
         <BottomNav />
       </div>
     );

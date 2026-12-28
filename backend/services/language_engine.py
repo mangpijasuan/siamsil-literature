@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import threading
+import time
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from functools import lru_cache
@@ -18,13 +20,19 @@ except ModuleNotFoundError:  # scripts that put backend/services itself on sys.p
     import source_rights  # type: ignore[no-redef]
 
 FTS_UNSAFE = re.compile(r'["\'*:^(){}[\]~-]')
+MAX_FTS_TERMS = 12
+SQLITE_QUERY_TIMEOUT_SECONDS = 2.5
+
+
+def _escape_like(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def fts_match(query: str, *, prefix: bool = True) -> str | None:
     cleaned = FTS_UNSAFE.sub(" ", query)
     # A token with no letter or digit (a dash, "&") tokenizes to nothing, and an empty phrase makes the whole AND
     # query match nothing, so it is left out.
-    tokens = [token for token in cleaned.split() if any(char.isalnum() for char in token)]
+    tokens = [token for token in cleaned.split() if any(char.isalnum() for char in token)][:MAX_FTS_TERMS]
     if not tokens:
         return None
     parts = [f'"{token}"' for token in tokens[:-1]]
@@ -115,27 +123,44 @@ def row_to_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
 class LanguageEngine:
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
+        self._cache_lock = threading.Lock()
+        self._cache_identity: tuple[int, int] | None = None
+        self._counts_cache: dict[str, int] | None = None
+        self._has_tier: bool | None = None
+
+    def _file_identity(self) -> tuple[int, int] | None:
+        try:
+            stat = self.db_path.stat()
+            return stat.st_ino, stat.st_mtime_ns
+        except OSError:
+            return None
 
     @property
     def available(self) -> bool:
-        return self.db_path.exists()
+        try:
+            return self.db_path.is_file()
+        except OSError:
+            return False
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
         if not self.available:
-            raise FileNotFoundError(
-                f"Language database missing at {self.db_path}. "
-                "Run python3 ml_pipeline/scripts/build_language_db.py"
-            )
+            raise FileNotFoundError("Language database is not available.")
         uri = self.db_path.absolute().as_uri() + "?mode=ro"
+        deadline = time.monotonic() + SQLITE_QUERY_TIMEOUT_SECONDS
         with closing(sqlite3.connect(uri, uri=True)) as con:
             con.row_factory = sqlite3.Row
             con.execute("PRAGMA query_only=ON")
+            con.set_progress_handler(lambda: 1 if time.monotonic() > deadline else 0, 10_000)
             yield con
 
     def counts(self) -> dict[str, int]:
         if not self.available:
             return {"dictionary_entries": 0, "parallel_sentences": 0, "verified_dictionary": 0}
+        identity = self._file_identity()
+        with self._cache_lock:
+            if identity is not None and identity == self._cache_identity and self._counts_cache is not None:
+                return dict(self._counts_cache)
         with self.connect() as con:
             dictionary = con.execute("SELECT COUNT(*) FROM dictionary_entries").fetchone()[0]
             verified = con.execute(
@@ -143,11 +168,18 @@ class LanguageEngine:
             ).fetchone()[0]
             parallel = (con.execute("SELECT COUNT(*) FROM parallel_sentences").fetchone()[0]
                         if has_parallel_corpus(con) else 0)
-        return {
+        result = {
             "dictionary_entries": dictionary,
             "verified_dictionary": verified,
             "parallel_sentences": parallel,
         }
+        if identity is not None:
+            with self._cache_lock:
+                if identity != self._cache_identity:
+                    self._cache_identity = identity
+                    self._has_tier = None
+                self._counts_cache = result
+        return dict(result)
 
     def release(self) -> str | None:
         """Version of the loaded language release, e.g. "v2", from its dataset_versions table."""
@@ -236,6 +268,7 @@ class LanguageEngine:
             letter_sql = " AND letter = ?" if letter else ""
             letter_params: list[Any] = [letter.upper()[:1]] if letter else []
 
+            escaped_needle = _escape_like(needle)
             if direction != "ctd-en":
                 add_rows(
                     con.execute(
@@ -253,29 +286,39 @@ class LanguageEngine:
                         con.execute(
                             f"""
                             SELECT * FROM dictionary_entries
-                            WHERE normalized_word LIKE ?{letter_sql}
+                            WHERE normalized_word LIKE ? ESCAPE '\\'{letter_sql}
                             ORDER BY length(source_word) ASC, flagged ASC, id
                             LIMIT ?
                             """,
-                            [f"{needle}%", *letter_params, limit],
+                            [f"{escaped_needle}%", *letter_params, limit],
                         ).fetchall()
                     )
 
             if direction == "ctd-en" and len(found) < limit:
                 # Entries whose Zomi is exactly the word searched, or one of its ' ; '-separated
                 # alternatives (50K Translation Master), before looser full-text matches.
-                has_tier = "usage_tier" in {row[1] for row in con.execute("PRAGMA table_info(dictionary_entries)")}
+                identity = self._file_identity()
+                with self._cache_lock:
+                    has_tier = self._has_tier if (identity is not None and identity == self._cache_identity) else None
+                if has_tier is None:
+                    has_tier = "usage_tier" in {row[1] for row in con.execute("PRAGMA table_info(dictionary_entries)")}
+                    if identity is not None:
+                        with self._cache_lock:
+                            if identity != self._cache_identity:
+                                self._cache_identity = identity
+                                self._counts_cache = None
+                            self._has_tier = has_tier
                 tier = ("CASE usage_tier WHEN 'A1' THEN 1 WHEN 'A2' THEN 2 WHEN 'B1' THEN 3 WHEN 'B2' THEN 4 "
                         "WHEN 'C1' THEN 5 WHEN 'C2' THEN 6 ELSE 7 END, ") if has_tier else ""
                 add_rows(
                     con.execute(
                         f"""
                         SELECT * FROM dictionary_entries
-                        WHERE (lower(definition) = ? OR ' ; ' || lower(definition) || ' ; ' LIKE ?){letter_sql}
+                        WHERE (lower(definition) = ? OR ' ; ' || lower(definition) || ' ; ' LIKE ? ESCAPE '\\'){letter_sql}
                         ORDER BY flagged ASC, lower(definition) = ? DESC, {tier}length(source_word), id
                         LIMIT ?
                         """,
-                        [needle, f"% ; {needle} ; %", *letter_params, needle, limit],
+                        [needle, f"% ; {escaped_needle} ; %", *letter_params, needle, limit],
                     ).fetchall()
                 )
 
@@ -313,11 +356,11 @@ class LanguageEngine:
                 return [self._present_entry(row) for row in found[:limit]]
 
             if direction == "ctd-en":
-                where.append("lower(definition) LIKE ?")
-                params.append(f"%{needle}%")
+                where.append("lower(definition) LIKE ? ESCAPE '\\'")
+                params.append(f"%{escaped_needle}%")
             else:
-                where.append("(normalized_word LIKE ? OR lower(source_word) LIKE ?)")
-                params.extend([f"{needle}%", f"{needle}%"])
+                where.append("(normalized_word LIKE ? ESCAPE '\\' OR lower(source_word) LIKE ? ESCAPE '\\')")
+                params.extend([f"{escaped_needle}%", f"{escaped_needle}%"])
 
         clause = f"WHERE {' AND '.join(where)}" if where else ""
         order = "ORDER BY flagged ASC, source_word COLLATE NOCASE, id"
@@ -386,7 +429,7 @@ class LanguageEngine:
         if remaining > 0:
             exact_ids = {row["id"] for row in exact}
             placeholders = ",".join("?" for _ in exact_ids) or "NULL"
-            sql = f"""
+            sql = """
                 SELECT p.*
                 FROM parallel_fts
                 JOIN parallel_sentences p ON p.id = parallel_fts.rowid
@@ -445,7 +488,12 @@ class LanguageEngine:
         }
 
     def _present_pair(self, row: sqlite3.Row, *, exact: bool) -> dict[str, Any]:
-        flags = json.loads(row["quality_flags"] or "[]")
+        try:
+            flags = json.loads(row["quality_flags"] or "[]")
+            if not isinstance(flags, list):
+                flags = []
+        except (TypeError, json.JSONDecodeError):
+            flags = []
         return {
             "id": row["id"],
             "source": "parallel_corpus",

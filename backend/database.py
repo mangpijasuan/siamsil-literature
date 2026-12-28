@@ -26,12 +26,27 @@ def get_database_engine() -> Engine | None:
     return create_engine(
         sqlalchemy_database_url(settings.database_url),
         pool_pre_ping=True,
+        pool_timeout=5,
+        pool_recycle=1800,
         # A database error must never carry bound values (they can be dictionary text) into a log or response.
         hide_parameters=True,
         pool_size=settings.database_pool_size,
         max_overflow=settings.database_max_overflow,
-        connect_args={"connect_timeout": settings.database_connect_timeout_seconds},
+        connect_args={
+            "connect_timeout": settings.database_connect_timeout_seconds,
+            "options": "-c statement_timeout=5000 -c lock_timeout=3000 -c idle_in_transaction_session_timeout=10000",
+        },
     )
+
+
+def dispose_database_engine() -> None:
+    """Dispose the pooled SQLAlchemy engine during graceful shutdown."""
+    if get_database_engine.cache_info().currsize:
+        engine = get_database_engine()
+        if engine is not None:
+            engine.dispose()
+        get_session_factory.cache_clear()
+        get_database_engine.cache_clear()
 
 
 @lru_cache(maxsize=1)

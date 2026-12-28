@@ -80,7 +80,6 @@ def list_suggestions(
     if before is not None:
         query = query.where(UserTranslationSuggestion.created_at < before)
     rows = session.scalars(query.order_by(UserTranslationSuggestion.created_at.desc(), UserTranslationSuggestion.id).limit(limit)).all()
-    counts = dict(session.execute(select(UserTranslationSuggestion.review_status, func.count()).group_by(UserTranslationSuggestion.review_status)).all())
     sizes = _group_sizes(session, rows)
     return SuggestionPage(items=[_item(r, sizes) for r in rows], counts=_counts(session))
 

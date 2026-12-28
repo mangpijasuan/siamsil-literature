@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import threading
 from contextlib import asynccontextmanager
 from typing import Any
@@ -9,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api_schemas import HealthResponse, LivenessResponse
-from database import check_application_database
+from database import check_application_database, dispose_database_engine
 from http_contract import install_http_contract
 from identity import router as identity
 from speech import router as speech
@@ -19,6 +20,8 @@ from services.language_engine import get_engine
 from services.word_suggest import get_zomi_words
 from settings import get_settings
 
+logger = logging.getLogger("siamsil.api")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,6 +29,8 @@ async def lifespan(app: FastAPI):
     # Readiness performs dependency checks and reports a degraded state instead
     # of preventing the process from exposing its liveness endpoint.
     settings = get_settings()
+    if settings.environment in {"staging", "production"} and settings.rate_limit_per_minute == 0:
+        logger.warning("Rate limiting is explicitly disabled in %s environment", settings.environment)
     get_engine()
     if settings.owner_review_enabled:
         # Refuse to start when the owner role is held by anyone but the pinned owner (zero holders is fine).
@@ -33,8 +38,17 @@ async def lifespan(app: FastAPI):
 
         get_identity_service().verify_owner_holders()
     # Zomi word completion counts the Bible text once (about two seconds); do it off the request path.
-    threading.Thread(target=get_zomi_words().warm, name="zomi-words", daemon=True).start()
-    yield
+    def _warm_words() -> None:
+        try:
+            get_zomi_words().warm()
+        except Exception as exc:
+            logger.warning("Word suggestion warm-up failed type=%s", type(exc).__name__)
+
+    threading.Thread(target=_warm_words, name="zomi-words", daemon=True).start()
+    try:
+        yield
+    finally:
+        dispose_database_engine()
 
 
 app = FastAPI(
@@ -51,9 +65,11 @@ settings = get_settings()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
-    expose_headers=["X-Request-ID"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Siamsil-Key"],
+    expose_headers=["X-Request-ID", "Retry-After"],
+    max_age=600,
 )
 
 for module in (dictionary, bible, translate, learning, search, ai, words, languages, identity, speech):
@@ -69,7 +85,6 @@ if settings.owner_review_enabled:
 
 def readiness_payload() -> tuple[dict[str, Any], bool]:
     checks: dict[str, Any] = {}
-    metadata: dict[str, Any] = {}
     ready = True
 
     engine = get_engine()
@@ -78,7 +93,6 @@ def readiness_payload() -> tuple[dict[str, Any], bool]:
         language_ready = engine.available
         checks["language_database"] = {
             "status": "ok" if language_ready else "unavailable",
-            "path": str(engine.db_path),
         }
         ready = ready and language_ready
     except Exception as exc:  # readiness must report failure without crashing
@@ -87,8 +101,7 @@ def readiness_payload() -> tuple[dict[str, Any], bool]:
         ready = False
 
     try:
-        store = get_store()
-        metadata = store.metadata
+        get_store()
         checks["content_data"] = {"status": "ok"}
     except Exception as exc:  # readiness must report failure without crashing
         checks["content_data"] = {"status": "error", "error": type(exc).__name__}
@@ -97,14 +110,10 @@ def readiness_payload() -> tuple[dict[str, Any], bool]:
     database = check_application_database()
     checks["application_database"] = database.detail
     ready = ready and database.ready
-    checks["identity"] = {
-        "status": "configured" if settings.oidc_enabled else "disabled",
-    }
 
     payload = {
         "status": "ok" if ready else "degraded",
         "version": app.version,
-        "metadata": metadata,
         "language": {
             "database": engine.available,
             **language,
@@ -128,5 +137,5 @@ def readiness():
 @app.get("/health", response_model=HealthResponse)
 def health():
     """Backward-compatible health summary; use /health/ready for probes."""
-    payload, _ = readiness_payload()
-    return payload
+    payload, ready = readiness_payload()
+    return JSONResponse(status_code=200 if ready else 503, content=payload)

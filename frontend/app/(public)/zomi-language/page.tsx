@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
 
 const title = "Zomi Language (Zopau and Tedim Chin)";
 const description = "A reference guide to Zomi as used on Siamsil, covering spoken Zopau, the Zolai literary tradition, and the language known as Tedim Chin.";
@@ -8,7 +7,7 @@ const description = "A reference guide to Zomi as used on Siamsil, covering spok
 export const metadata: Metadata = {
   title,
   description,
-  ...(SITE_URL ? { alternates: { canonical: `${SITE_URL}/zomi-language` } } : {}),
+  alternates: { canonical: "/zomi-language" },
   openGraph: { type: "article", title, description, siteName: "Siamsil" },
 };
 
@@ -35,7 +34,7 @@ export default function ZomiLanguagePage() {
           <p className="text-lg">
             On Siamsil, <strong>Zomi</strong> refers to the language also known as <strong>Tedim Chin</strong> or{" "}
             <strong>Tiddim Chin</strong>, a Kuki-Chin language of western Myanmar and northeastern India.
-            Its ISO 639-3 code is <code>ctd</code>. <Citations numbers={[1, 2]} />
+            Its ISO 639-3 code is <span className="font-semibold">ctd</span>. <Citations numbers={[1, 2]} />
           </p>
         </header>
 

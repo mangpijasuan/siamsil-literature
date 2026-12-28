@@ -1,4 +1,6 @@
-FROM node:26-slim
+FROM node:22-slim
+
+ENV NEXT_TELEMETRY_DISABLED=1
 
 WORKDIR /app
 # Run as the unprivileged "node" user that ships with the image, not root.
@@ -21,5 +23,9 @@ ENV SIAMSIL_SITE_URL=${SIAMSIL_SITE_URL:-https://siamsil.org}
 RUN npm run build
 
 EXPOSE 3002
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:3002/literature').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
 # Bind 0.0.0.0 so Coolify/Traefik can reach the process (not only 127.0.0.1).
 CMD ["npm", "run", "start"]

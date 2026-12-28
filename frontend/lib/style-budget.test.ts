@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 // The old shared stylesheets may only shrink (docs/ENGINEERING_GUIDE.md, "Styles"). New styles go in a CSS Module next to the
 // component. When you make one of these numbers smaller, lower its limit here in the same change; never raise one.
-const LIMITS = { files: 22, lines: 5249, important: 175, colors: 197 };
+const LIMITS = { files: 22, lines: 5199, important: 173, colors: 197 };
 
 const root = join(import.meta.dirname, "..");
 const files = readdirSync(join(root, "app"), { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".css") && !file.endsWith(".module.css"));

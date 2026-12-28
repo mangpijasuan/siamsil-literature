@@ -1,0 +1,132 @@
+.footer {
+  background: var(--si-brand-navy);
+  color: #fff;
+  border-top: 3px solid var(--si-brand-gold);
+}
+
+.inner {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px) 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 44px);
+}
+
+.brand p {
+  margin: 12px 0 0;
+  color: #e0e4ea;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 390px;
+}
+
+.languageLabel {
+  font-weight: 650;
+  color: #fff;
+}
+
+.languageCode {
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--si-brand-gold-light);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.source {
+  display: inline-flex;
+  color: var(--si-brand-gold-light);
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 12px;
+  min-height: 32px;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.nav h2 {
+  font-family: var(--si-font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  margin: 7px 0 8px;
+}
+
+.nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav a {
+  color: #e0e4ea;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: var(--si-brand-gold-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer a:focus-visible {
+  outline: 3px solid var(--si-brand-gold-light);
+  outline-offset: 3px;
+}
+
+.accountNote {
+  color: #e0e4ea;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-top: 10px;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-block: 16px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #e0e4ea;
+}
+
+.bottom p {
+  margin: 0;
+}
+
+.bottom a {
+  color: #e0e4ea;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

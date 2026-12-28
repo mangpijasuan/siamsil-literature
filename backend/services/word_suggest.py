@@ -83,7 +83,7 @@ class ZomiWords:
     def word_list(self) -> WordList:
         identity = self.versions._file_identity()
         with self._lock:
-            if self._list is None or self._identity != identity:
+            if self._list is None or identity is None or self._identity != identity:
                 self._list = build_word_list(self._texts())
                 self._identity = identity
             return self._list
@@ -93,8 +93,9 @@ class ZomiWords:
         if self.available:
             try:
                 self.word_list()
-            except Exception:  # noqa: BLE001 - the request path reports real errors
-                pass
+            except Exception as exc:  # noqa: BLE001 - the request path reports real errors
+                import logging
+                logging.getLogger("siamsil.words").warning("Word list warm-up failed type=%s", type(exc).__name__)
 
     def complete(self, prefix: str, limit: int = 8) -> tuple[list[dict[str, Any]], tuple[str, ...]]:
         words = self.word_list()

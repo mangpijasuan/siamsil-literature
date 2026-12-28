@@ -12,9 +12,10 @@ from identity.schemas import (
     RoleName,
 )
 from identity.service import IdentityDatabaseUnavailableError, IdentityService, get_identity_service
+from rate_limit import rate_limited
 
 
-router = APIRouter(prefix="/identity", tags=["identity"])
+router = APIRouter(prefix="/identity", tags=["identity"], dependencies=[Depends(rate_limited("identity", 60))])
 
 
 @router.get("/me", response_model=IdentityResponse)

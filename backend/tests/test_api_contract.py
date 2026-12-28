@@ -86,6 +86,55 @@ class ApiContractTests(unittest.TestCase):
                     response_schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
                     self.assertTrue(response_schema)
 
+    def test_baseline_security_headers_and_sanitized_readiness(self) -> None:
+        engine = Mock()
+        engine.available = True
+        engine.db_path = Path("/secret/internal/siamsil_language.sqlite")
+        engine.counts.return_value = {
+            "dictionary_entries": 100,
+            "parallel_sentences": 200,
+            "verified_dictionary": 5,
+        }
+        store = Mock()
+        database = DatabaseReadiness(ready=True, detail={"status": "ok", "required": True})
+
+        with patch("main.get_engine", return_value=engine), patch(
+            "main.get_store", return_value=store
+        ), patch("main.check_application_database", return_value=database):
+            response = self.client.get("/health/ready")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(response.headers["X-Frame-Options"], "DENY")
+        self.assertEqual(response.headers["Referrer-Policy"], "strict-origin-when-cross-origin")
+        self.assertNotIn("path", response.json()["checks"]["language_database"])
+        self.assertNotIn("identity", response.json()["checks"])
+
+    def test_health_returns_503_when_degraded(self) -> None:
+        engine = Mock()
+        engine.available = False
+        engine.counts.return_value = {
+            "dictionary_entries": 0,
+            "parallel_sentences": 0,
+            "verified_dictionary": 0,
+        }
+        database = DatabaseReadiness(ready=True, detail={"status": "ok", "required": True})
+
+        with patch("main.get_engine", return_value=engine), patch(
+            "main.get_store", return_value=Mock()
+        ), patch("main.check_application_database", return_value=database):
+            response = self.client.get("/health")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["status"], "degraded")
+
+    def test_oversized_public_request_body_returns_413(self) -> None:
+        oversized = "a" * 70_000
+        response = self.client.post("/api/v1/ai/ask", json={"message": oversized})
+        self.assertEqual(response.status_code, 413)
+        self.assertEqual(response.json()["error"]["code"], "http_413")
+        self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+
 
 if __name__ == "__main__":
     unittest.main()

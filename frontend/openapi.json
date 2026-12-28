@@ -60,6 +60,7 @@
         "type": "object"
       },
       "AskRequest": {
+        "additionalProperties": false,
         "properties": {
           "message": {
             "maxLength": 1000,
@@ -1496,6 +1497,7 @@
         "type": "object"
       },
       "ExperimentalTranslateRequest": {
+        "additionalProperties": false,
         "properties": {
           "direction": {
             "default": "en-ctd",
@@ -2814,6 +2816,7 @@
         "type": "object"
       },
       "TranslateRequest": {
+        "additionalProperties": false,
         "properties": {
           "direction": {
             "default": "en-ctd",
@@ -3234,6 +3237,7 @@
             "name": "book_id",
             "required": true,
             "schema": {
+              "maximum": 66,
               "minimum": 1,
               "title": "Book Id",
               "type": "integer"
@@ -3244,6 +3248,7 @@
             "name": "chapter",
             "required": true,
             "schema": {
+              "maximum": 150,
               "minimum": 1,
               "title": "Chapter",
               "type": "integer"
@@ -3689,6 +3694,7 @@
                 {
                   "maxLength": 1,
                   "minLength": 1,
+                  "pattern": "^[A-Za-z]$",
                   "type": "string"
                 },
                 {
@@ -3727,6 +3733,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 5000,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -4104,6 +4111,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 5000,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -4428,6 +4436,7 @@
             "name": "speaker_code",
             "required": true,
             "schema": {
+              "pattern": "^S[0-9]{4,6}$",
               "title": "Speaker Code",
               "type": "string"
             }
@@ -4546,6 +4555,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 5000,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -4638,6 +4648,7 @@
             "name": "speaker_code",
             "required": true,
             "schema": {
+              "pattern": "^S[0-9]{4,6}$",
               "title": "Speaker Code",
               "type": "string"
             }
@@ -4695,6 +4706,7 @@
             "name": "speaker_code",
             "required": true,
             "schema": {
+              "pattern": "^S[0-9]{4,6}$",
               "title": "Speaker Code",
               "type": "string"
             }

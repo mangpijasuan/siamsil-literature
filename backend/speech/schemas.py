@@ -34,6 +34,18 @@ class SourceCreate(Strict):
     acquired_on: Optional[date] = None
     notes: Optional[str] = Field(default=None, max_length=4000)
 
+    @field_validator("url")
+    @classmethod
+    def safe_url_scheme(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        stripped = value.strip()
+        if not stripped:
+            return None
+        if not stripped.startswith(("https://", "http://")):
+            raise ValueError("url must start with https:// or http://")
+        return stripped
+
 
 class PermissionCreate(Strict):
     rights_holder: str = ShortText

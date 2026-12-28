@@ -63,7 +63,7 @@ export default function CompanyPage() {
         <h2 id="products-title">Products</h2>
         <div className={styles.grid}>
           <article className={`${styles.card} ${styles.wide}`}>
-            <Image className={styles.books} src="/literature-books-quill-transparent.png" alt="" width={1425} height={1104} unoptimized />
+            <Image className={styles.books} src="/literature-books-quill-transparent.webp" alt="" width={460} height={356} unoptimized />
             <div>
               <p className={`${styles.status} ${styles.live}`}>Available now</p>
               <h3>Siamsil Literature</h3>

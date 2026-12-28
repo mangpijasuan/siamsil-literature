@@ -107,6 +107,12 @@ class RateLimitTests(unittest.TestCase):
         self.assertIsNone(local.hit("a", "translate", 1, now=61))
         self.assertEqual(local.hit("a", "translate", 1, now=62), 58)
 
+    def test_limiter_caps_memory_within_single_window(self) -> None:
+        local = FixedWindowLimiter(max_keys=5)
+        for i in range(25):
+            local.hit(f"spoof-{i}", "translate", 10, now=1)
+        self.assertLessEqual(len(local._counts), 5)
+
 
 if __name__ == "__main__":
     unittest.main()

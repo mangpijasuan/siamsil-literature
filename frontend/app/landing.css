@@ -129,26 +129,6 @@ html body .sr-home .sl-try .sr-search svg { margin: 0; color: inherit; }
 .sl-home .sr-daily-quote { border-left-color: var(--ds-ink); }
 .sl-home .sr-status, .sl-home .literature-status { background: transparent; color: var(--ds-ink); border: 1px solid var(--ds-ink-3); border-radius: 2px; }
 .sl-home .sr-free-list li:before { content: "✓"; background: none; border-radius: 0; width: auto; height: auto; top: 0; color: var(--ds-ink); font-weight: 700; font-size: 14px; line-height: 1.5; }
-.sl-home .sr-footer { background: var(--ds-surface-2); color: var(--ds-ink); border-top: 2px solid var(--ds-ink); }
-.sl-home .sr-footer :is(p, a, h2, span, nav a, .sr-footer-account-note) { color: var(--ds-ink-2); }
-.sl-home .sr-footer :is(h2, .sr-footer-language span) { color: var(--ds-ink); }
-.sl-home .sr-footer a:hover { color: var(--ds-ink); }
-.sl-home .sr-footer a:focus-visible { outline-color: var(--ds-ink); }
-.sl-home .sr-footer-source { color: var(--ds-ink) !important; text-decoration: underline; text-underline-offset: 4px; }
-.sl-home .sr-footer-language code { background: var(--ds-bg); color: var(--ds-ink); border: 1px solid var(--ds-line); }
-.sl-home .sr-footer img { filter: grayscale(1); }                      /* the brand image has colour of its own: show it in grey */
-html[data-app-theme="dark"] .sl-home .sr-footer img { filter: grayscale(1) invert(1); }
-.sl-home .sr-footer-bottom { border-top-color: var(--ds-line); color: var(--ds-ink-2); }
-
-/* Continue the landing hero's navy and gold treatment into the footer. */
-.sl-home .sr-footer { background: var(--si-brand-navy); color: #fff; border-top: 3px solid var(--si-brand-gold); }
-.sl-home .sr-footer :is(p, a, span, nav a, .sr-footer-account-note) { color: #e0e4ea; }
-.sl-home .sr-footer :is(h2, .sr-footer-language span, .literature-stacked-subtitle) { color: #fff; }
-.sl-home .sr-footer :is(a:hover, .sr-footer-source) { color: var(--si-brand-gold-light) !important; }
-.sl-home .sr-footer a:focus-visible { outline-color: var(--si-brand-gold-light); }
-.sl-home .sr-footer-language code { background: rgba(255,255,255,.1); color: var(--si-brand-gold-light); border-color: rgba(255,255,255,.35); }
-html body .sl-home .sr-footer img.literature-books-logo { filter: none; }
-.sl-home .sr-footer-bottom { border-top-color: rgba(255,255,255,.3); color: #e0e4ea; }
 
 /* ── Narrow screens ─────────────────────────────────────────────────────────────────────────────────────────────── */
 @media (max-width: 980px) {

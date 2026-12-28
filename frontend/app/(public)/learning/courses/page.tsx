@@ -5,8 +5,9 @@ import { getLearningGroups, type LearningEntry } from "@/lib/api";
 import "./courses.css";
 
 export const metadata: Metadata = {
-  title: "Courses | Siamsil Learning",
+  title: "Courses",
   description: "Explore learning collections from Siamsil.",
+  alternates: { canonical: "/learning/courses" },
 };
 
 export default async function CoursesPage() {

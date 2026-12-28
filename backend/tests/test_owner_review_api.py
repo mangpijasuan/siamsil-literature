@@ -32,7 +32,7 @@ from identity.repository import IdentityRepository  # noqa: E402
 from identity.schemas import OWNER_ROLE, AuthenticatedUser, OIDCClaims, RoleName  # noqa: E402
 from identity.service import IdentityService, OwnerRoleIntegrityError  # noqa: E402
 from models import (  # noqa: E402
-    AuditEvent, DictionaryEntry, DictionaryEquivalent, DictionarySense, DictionarySource, ExternalIdentity, UserRole,
+    AuditEvent, DictionaryEntry, DictionaryEquivalent, DictionarySense, DictionarySource, UserRole,
 )
 from models.dictionary_review import DictionaryReviewRecord  # noqa: E402
 from owner_review import PRIVACY_HEADERS, cursor  # noqa: E402

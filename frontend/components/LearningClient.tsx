@@ -4,15 +4,16 @@ import Link from "next/link";
 import { LearningEntry } from "@/lib/api";
 import PageBand from "@/components/PageBand";
 import StatusNotice from "@/components/StatusNotice";
+import { IconAcademic, IconBook, IconLibrary, IconMusic, IconQuote, IconTranslate } from "@/components/Icons";
 import type { Problem } from "@/lib/problems";
 
 type Props = { groups: Record<string, LearningEntry[]>; error: Problem | null };
 
 const CATEGORIES = [
-  { key: "Alphabet",    icon: "🔤", label: "Alphabet",       desc: "Letters & tones" },
-  { key: "Phrases",     icon: "🗣️", label: "Phrases",        desc: "Common expressions" },
-  { key: "Grammar",     icon: "📖", label: "Grammar",        desc: "Verb tones & sentences" },
-  { key: "Songs",       icon: "🎵", label: "Songs & Hymns",  desc: "Traditional Zomi songs" },
+  { key: "Alphabet",    Icon: IconQuote,     label: "Alphabet",       desc: "Letters & tones" },
+  { key: "Phrases",     Icon: IconTranslate, label: "Phrases",        desc: "Common expressions" },
+  { key: "Grammar",     Icon: IconBook,      label: "Grammar",        desc: "Verb tones & sentences" },
+  { key: "Songs",       Icon: IconMusic,     label: "Songs & Hymns",  desc: "Traditional Zomi songs" },
 ];
 
 export default function LearningClient({ groups, error }: Props) {
@@ -22,8 +23,12 @@ export default function LearningClient({ groups, error }: Props) {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      setStreak(Number(localStorage.getItem("siamsil_streak") ?? 0));
-      setXp(Number(localStorage.getItem("siamsil_xp") ?? 0));
+      try {
+        setStreak(Number(window.localStorage.getItem("siamsil_streak") ?? 0));
+        setXp(Number(window.localStorage.getItem("siamsil_xp") ?? 0));
+      } catch {
+        // Storage may be disabled in private browsing contexts.
+      }
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
@@ -40,8 +45,8 @@ export default function LearningClient({ groups, error }: Props) {
       {/* ── Progress (the page title is in the band above) ── */}
       <section className="page-header learning-header" aria-label="Your progress">
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <span className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 20, fontWeight: 700 }}>Your progress</span>
-          <span style={{ fontSize: 20 }}>🔥</span>
+          <h2 className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 20, fontWeight: 700, margin: 0 }}>Your progress</h2>
+          <IconAcademic size={20} />
         </div>
 
         {/* Streak + XP */}
@@ -67,9 +72,9 @@ export default function LearningClient({ groups, error }: Props) {
       <div style={{ margin: "-18px 16px 12px", background: "var(--ds-surface)", borderRadius: 16, padding: 16, border: "1px solid var(--ds-line)" }}>
         <div className="gold-label" style={{ marginBottom: 8 }}>Continue Learning</div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 32 }}>📝</span>
+          <span aria-hidden="true" style={{ display: "inline-flex", color: "var(--ds-ink)" }}><IconBook size={28} /></span>
           <div style={{ flex: 1 }}>
-            <div className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 16, fontWeight: 700, marginBottom: 3 }}>Reviewed phrases</div>
+            <h3 className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 16, fontWeight: 700, margin: "0 0 3px" }}>Reviewed phrases</h3>
             <div style={{ color: "var(--ds-ink-2)", fontSize: 12 }}>Only teacher-checked daily-use items are published</div>
           </div>
         </div>
@@ -91,8 +96,8 @@ export default function LearningClient({ groups, error }: Props) {
       {activeCategory ? (
         <>
           <div className="section-header">
-            <span className="section-title">{activeCategory}</span>
-            <button onClick={() => setActiveCategory(null)} className="section-link" style={{ background: "none", border: "none" }}>← Back</button>
+            <h2 className="section-title" style={{ margin: 0 }}>{activeCategory}</h2>
+            <button type="button" onClick={() => setActiveCategory(null)} className="section-link" style={{ background: "none", border: "none" }}>← Back</button>
           </div>
           <div style={{ padding: "0 16px", display: "flex", flexDirection: "column", gap: 8 }}>
             {activeGroup.map(entry => (
@@ -102,7 +107,7 @@ export default function LearningClient({ groups, error }: Props) {
                   <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.english}</p>
                 </div>
                 <div style={{ padding: "12px 14px", background: "rgba(171, 171, 171, 0.06)" }}>
-                  <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.zomi}</p>
+                  <p lang="ctd" style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.zomi}</p>
                   {entry.notes && <p style={{ fontSize: 12, color: "var(--gray)", marginTop: 4 }}>{entry.notes}</p>}
                 </div>
               </div>
@@ -112,11 +117,11 @@ export default function LearningClient({ groups, error }: Props) {
       ) : (
         <>
           <div className="section-header">
-            <span className="section-title">Categories</span>
+            <h2 className="section-title" style={{ margin: 0 }}>Categories</h2>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "0 16px" }}>
             <Link href="/learning/citizenship" className="citizenship-learning-card">
-              <span className="citizenship-learning-flag" aria-hidden="true">🇺🇸</span>
+              <span className="citizenship-learning-flag" aria-hidden="true" style={{ color: "var(--ds-ink)" }}><IconAcademic size={22} /></span>
               <span className="citizenship-learning-copy">
                 <span className="gold-label">10-question preview</span>
                 <span className="font-playfair citizenship-learning-title">U.S. Citizenship Test</span>
@@ -128,8 +133,8 @@ export default function LearningClient({ groups, error }: Props) {
             {CATEGORIES.map(cat => {
               const count = (groups[cat.key] ?? []).length;
               return (
-                <button key={cat.key} className="cat-card" style={{ textAlign: "left", background: "var(--surface)", border: "1px solid var(--gray2)", cursor: "pointer" }} onClick={() => setActiveCategory(cat.key)}>
-                  <div style={{ fontSize: 24, marginBottom: 8 }}>{cat.icon}</div>
+                <button type="button" key={cat.key} className="cat-card" style={{ textAlign: "left", background: "var(--surface)", border: "1px solid var(--gray2)", cursor: "pointer" }} onClick={() => setActiveCategory(cat.key)}>
+                  <div style={{ marginBottom: 8, color: "var(--ds-ink)" }}><cat.Icon size={22} /></div>
                   <div className="font-playfair" style={{ fontSize: 14, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 3 }}>{cat.label}</div>
                   <div style={{ fontSize: 12, color: "var(--gray)" }}>{count > 0 ? `${count} phrases` : cat.desc}</div>
                 </button>
@@ -138,8 +143,8 @@ export default function LearningClient({ groups, error }: Props) {
 
             {/* API categories */}
             {allCategories.filter(k => !CATEGORIES.find(c => c.key === k)).map(cat => (
-              <button key={cat} className="cat-card" style={{ textAlign: "left", background: "var(--surface)", border: "1px solid var(--gray2)", cursor: "pointer" }} onClick={() => setActiveCategory(cat)}>
-                <div style={{ fontSize: 24, marginBottom: 8 }}>📚</div>
+              <button type="button" key={cat} className="cat-card" style={{ textAlign: "left", background: "var(--surface)", border: "1px solid var(--gray2)", cursor: "pointer" }} onClick={() => setActiveCategory(cat)}>
+                <div style={{ marginBottom: 8, color: "var(--ds-ink)" }}><IconLibrary size={22} /></div>
                 <div className="font-playfair" style={{ fontSize: 14, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 3 }}>{cat}</div>
                 <div style={{ fontSize: 12, color: "var(--gray)" }}>{groups[cat].length} phrases</div>
               </button>
@@ -147,9 +152,9 @@ export default function LearningClient({ groups, error }: Props) {
 
             {/* Coming soon */}
             <div style={{ gridColumn: "span 2", background: "var(--ds-surface)", borderRadius: 14, padding: 14, display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={{ fontSize: 28 }}>📜</span>
+              <span aria-hidden="true" style={{ display: "inline-flex", color: "var(--ds-ink)" }}><IconLibrary size={24} /></span>
               <div>
-                <div className="font-playfair" style={{ fontSize: 15, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 3 }}>Zomi History & Culture</div>
+                <h3 className="font-playfair" style={{ fontSize: 15, fontWeight: 700, color: "var(--ds-ink)", margin: "0 0 3px" }}>Zomi History & Culture</h3>
                 <div style={{ fontSize: 12, color: "var(--ds-ink-2)" }}>Stories, proverbs, and heritage</div>
               </div>
               <div style={{ marginLeft: "auto", background: "var(--ds-surface-2)", padding: "6px 12px", borderRadius: 20, fontSize: 12, color: "var(--ds-gold-ink)", fontWeight: 600 }}>Planned</div>

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from api_schemas import (
     DictionaryEntry,
@@ -10,25 +10,26 @@ from api_schemas import (
     DictionarySearchResponse,
     DictionarySuggestionsResponse,
 )
+from rate_limit import rate_limited
 from services.language_engine import DIRECTION_PATTERN, canonical_direction, get_engine
 
-router = APIRouter(prefix="/dictionary", tags=["dictionary"])
+router = APIRouter(prefix="/dictionary", tags=["dictionary"], dependencies=[Depends(rate_limited("dictionary", multiplier=2))])
 
 
 @router.get("", response_model=DictionarySearchResponse)
 def search_dictionary(
     q: str = Query("", max_length=200),
-    letter: str | None = Query(None, min_length=1, max_length=1),
+    letter: str | None = Query(None, min_length=1, max_length=1, pattern="^[A-Za-z]$"),
     direction: str = Query("en-ctd", pattern=DIRECTION_PATTERN),
     limit: int = Query(20, ge=1, le=100),
-    offset: int = Query(0, ge=0),
+    offset: int = Query(0, ge=0, le=5000),
 ):
     engine = get_engine()
     if not engine.available:
         raise HTTPException(status_code=503, detail="Language database is not built yet.")
-    if not q.strip() and not letter:
-        return {"query": q, "count": 0, "results": []}
     direction = canonical_direction(direction)
+    if not q.strip() and not letter:
+        return {"query": q, "letter": letter, "direction": direction, "count": 0, "results": []}
     results = engine.search_dictionary(
         q, letter=letter, direction=direction, limit=limit, offset=offset
     )

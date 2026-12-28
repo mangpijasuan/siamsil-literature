@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from database import get_database_engine  # noqa: E402
 from dictionary import decision_machine  # noqa: E402
-from dictionary.review_repository import DictionaryReviewRepository, content_hash  # noqa: E402
+from dictionary.review_repository import DictionaryReviewRepository  # noqa: E402
 from identity.schemas import OWNER_ROLE  # noqa: E402
 from models import (  # noqa: E402
     AuditEvent, DictionaryEntry, DictionarySense, DictionarySource, OwnerAction, User,

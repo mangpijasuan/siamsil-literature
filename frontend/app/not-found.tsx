@@ -16,6 +16,7 @@ export default function NotFound() {
           <StatusNotice
             tone="empty"
             title="Page not found"
+            headingLevel="h1"
             className="status-notice-404"
             actions={<><Link href="/literature">Home</Link><Link href="/zomidictionary">Dictionary</Link><Link href="/bible">Bible</Link><Link href="/library">Library</Link></>}
           >

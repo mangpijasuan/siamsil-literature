@@ -1,19 +1,22 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
 
 from api_schemas import WordSuggestionsResponse
+from rate_limit import rate_limited
 from services.word_suggest import MAX_PREFIX, MIN_PREFIX, ZOMI, get_zomi_words
 
 from services.zomi_spelling import MAX_LENGTH, suggest_spelling
 
 
 class SpellingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     text: str = Field(..., min_length=1, max_length=MAX_LENGTH)
 
 
-router = APIRouter(prefix="/words", tags=["words"])
+router = APIRouter(prefix="/words", tags=["words"], dependencies=[Depends(rate_limited("words", multiplier=2))])
 
 
 @router.get("/suggest", response_model=WordSuggestionsResponse)

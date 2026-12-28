@@ -78,6 +78,8 @@ class Settings(BaseSettings):
     owner_cursor_secret: SecretStr | None = None
     owner_review_rate_limit_per_minute: int = Field(default=120, ge=1, le=10_000)
 
+    # Maximum incoming request body size in bytes for public routes (owner review allows 256 KiB).
+    max_request_bytes: int = Field(default=65_536, ge=1024, le=10_485_760)
     # Requests per client per minute on translate, search, and assistant routes; 0 disables.
     # Staging and production default to DEFAULT_HOSTED_RATE_LIMIT_PER_MINUTE when this is not set,
     # so a hosted deployment is never unlimited by accident; set 0 explicitly to turn it off.
@@ -167,8 +169,15 @@ class Settings(BaseSettings):
                 raise ValueError("Hosted experimental translation requires an API key and model")
             if self.experimental_mt_dir is not None:
                 raise ValueError("Choose either a local or hosted experimental translation model")
-        if self.environment in {"staging", "production"} and not self.database_url:
-            raise ValueError("SIAMSIL_DATABASE_URL is required in staging and production")
+        if self.environment in {"staging", "production"}:
+            if not self.database_url:
+                raise ValueError("SIAMSIL_DATABASE_URL is required in staging and production")
+            if "*" in self.cors_origins:
+                raise ValueError("Wildcard CORS origin '*' is not allowed in staging or production")
+            if "cors_origins" in self.model_fields_set:
+                insecure_origins = [origin for origin in self.cors_origins if not origin.startswith("https://")]
+                if insecure_origins:
+                    raise ValueError("SIAMSIL_CORS_ORIGINS must use HTTPS in staging and production")
         if self.environment in {"staging", "production"} and self.rights_file is not None:
             # The installer verifies data_dir/rights.json against the release manifest (backend/scripts/fetch_data.py).
             # An override that is a different file would let the API serve under a register nobody verified.

@@ -122,6 +122,8 @@ class BibleLookup:
         def text(version: dict | None) -> str | None:
             if version is None:
                 return None
+            if hasattr(self.versions, "verse_text"):
+                return self.versions.verse_text(version["id"], book_id, chapter, verse)
             row = next((r for r in self.versions.chapter(version["id"], book_id, chapter) if r["verse"] == verse), None)
             return row["text"] if row else None
 

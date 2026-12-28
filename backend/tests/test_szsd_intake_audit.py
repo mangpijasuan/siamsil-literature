@@ -11,7 +11,6 @@ import sys
 import tempfile
 import unicodedata
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 

@@ -17,6 +17,13 @@ def get_current_user(
     request: Request,
     credentials: HTTPAuthorizationCredentials | None = Security(bearer),
 ) -> AuthenticatedUser:
+    from rate_limit import check_ip_limit
+    from settings import get_settings
+
+    limit = get_settings().rate_limit_per_minute
+    if limit > 0:
+        check_ip_limit(request, "auth", min(limit, 60))
+
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

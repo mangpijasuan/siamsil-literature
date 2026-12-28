@@ -124,7 +124,7 @@ class DictionaryRepository:
         self.session.flush()
 
         entries: dict[tuple[str, str], str] = {}
-        for entry_id, key, pos_key, status, merged_into in self.session.execute(
+        for entry_id, key, pos_key, _status, merged_into in self.session.execute(
             select(DictionaryEntry.id, DictionaryEntry.match_key, DictionaryEntry.pos_key,
                    DictionaryEntry.status, DictionaryEntry.merged_into)
         ):
@@ -137,7 +137,7 @@ class DictionaryRepository:
                 new_keys[key] = record
         new_ids = self._next_ids(DictionaryEntry.id, "ZE-", len(new_keys))
         entry_rows = []
-        for (key, record), entry_id in zip(new_keys.items(), new_ids):
+        for (key, record), entry_id in zip(new_keys.items(), new_ids, strict=True):
             entries[key] = entry_id
             entry_rows.append({
                 "id": entry_id, "headword": record.headword, "match_key": key[0],

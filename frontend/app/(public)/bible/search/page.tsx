@@ -1,14 +1,20 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { describeApiProblem, getBibleVersionBooks, getBibleVersions, searchBibleVersion } from "@/lib/api";
+import { clientAddress } from "@/lib/client-address";
 import StatusNotice from "@/components/StatusNotice";
 import type { Problem } from "@/lib/problems";
 import type { BibleVersionInfo, BibleVersionSearch } from "@/lib/api";
 import { bibleHref, bookLabel, formatReference, NO_COMPARE } from "@/lib/bible/references";
 import "../bible.css";
 
-export const metadata: Metadata = { title: "Search the Bible" };
+export const metadata: Metadata = {
+  title: "Search the Bible",
+  description: "Search Zomi and English Bible versions cleared for display on Siamsil by words or exact phrase.",
+  alternates: { canonical: "/bible/search" },
+};
 
 const PAGE_SIZE = 20;
 
@@ -29,11 +35,12 @@ export default async function BibleSearchPage({ searchParams }: Props) {
   const query = (params.q ?? "").trim().slice(0, 100);
   const phrase = params.phrase === "1";
   const page = Math.max(1, Math.min(250, Number(params.page) || 1));
+  const visitorAddress = clientAddress((await headers()).get("x-forwarded-for"));
 
   let versions: BibleVersionInfo[] = [];
   let error: Problem | null = null;
   try {
-    versions = (await getBibleVersions()).versions;
+    versions = (await getBibleVersions(visitorAddress)).versions;
   } catch (caught) {
     error = describeApiProblem(caught, "Bible");
   }
@@ -45,8 +52,10 @@ export default async function BibleSearchPage({ searchParams }: Props) {
   const bookId = Number(params.book) || undefined;
   if (version) {
     const [bookList, found] = await Promise.allSettled([
-      getBibleVersionBooks(version.id),
-      query.length >= 2 ? searchBibleVersion(version.id, { q: query, phrase, bookId, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }) : Promise.resolve(null),
+      getBibleVersionBooks(version.id, visitorAddress),
+      query.length >= 2
+        ? searchBibleVersion(version.id, { q: query, phrase, bookId, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, visitorAddress)
+        : Promise.resolve(null),
     ]);
     if (bookList.status === "fulfilled") books = bookList.value.books;
     if (found.status === "fulfilled") result = found.value;
