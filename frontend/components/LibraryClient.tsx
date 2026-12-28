@@ -120,7 +120,7 @@ export default function LibraryClient() {
 
         <div className="library-filters" role="group" aria-label="Filter library by category">
           {CATEGORIES.map((item) => (
-            <button key={item} type="button" className={category === item ? "active" : ""} onClick={() => setCategory(item)}>
+            <button key={item} type="button" className={category === item ? "active" : ""} aria-pressed={category === item} onClick={() => setCategory(item)}>
               {item}
             </button>
           ))}

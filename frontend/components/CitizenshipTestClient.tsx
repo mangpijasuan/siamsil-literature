@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { isCorrectChoice } from "@/lib/citizenship-practice";
+import { IconAcademic, IconBook, IconInfo } from "./Icons";
 
 type Question = {
   question: string;
@@ -144,7 +145,7 @@ export default function CitizenshipTestClient() {
       <header className="citizenship-hero">
         <div className="citizenship-hero-copy">
           <Link href="/learning" className="citizenship-back">← Learning</Link>
-          <span className="citizenship-kicker">🇺🇸 Multilingual civics preview</span>
+          <span className="citizenship-kicker">Multilingual civics preview</span>
           <h1 className="font-playfair">U.S. Citizenship Test</h1>
           <p>Explore a 10-question preview in English, Zomi, and Burmese based on the supplied multilingual guide.</p>
         </div>
@@ -157,7 +158,7 @@ export default function CitizenshipTestClient() {
 
       <div className="citizenship-content">
         <div className="citizenship-notice">
-          <span aria-hidden="true">ℹ️</span>
+          <IconInfo size={18} className="mt-0.5 shrink-0" />
           <p>The supplied ZAUS guide was published in 2013 and contains the older 100-question civics material. Siamsil currently includes only its first 10 questions. It is a study preview, not a complete or official test. USCIS now also publishes a 2025 version with 128 questions; confirm which version applies to your case and check answers that can change.</p>
           <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener noreferrer">Check USCIS updates ↗</a>
         </div>
@@ -179,7 +180,9 @@ export default function CitizenshipTestClient() {
 
         {finished ? (
           <section className="citizenship-result">
-            <span className="citizenship-result-icon" aria-hidden="true">{mode === "study" || score >= 6 ? "🎉" : "📚"}</span>
+            <span className="citizenship-result-icon" aria-hidden="true">
+              {mode === "study" || score >= 6 ? <IconAcademic size={38} className="mx-auto" /> : <IconBook size={38} className="mx-auto" />}
+            </span>
             {mode === "study" ? <>
               <span className="gold-label">Study complete</span>
               <h2 className="font-playfair">You reviewed all {QUESTIONS.length} cards</h2>

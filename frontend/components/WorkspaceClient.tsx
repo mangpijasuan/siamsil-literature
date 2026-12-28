@@ -112,7 +112,7 @@ export default function WorkspaceClient() {
               {savedWords.map((word) => (
                 <li key={word.id}>
                   <Link href={`/zomidictionary?q=${encodeURIComponent(word.english)}`} className="ws-item">
-                    <strong className="font-playfair">{word.english}</strong>
+                    <strong>{word.english}</strong>
                     {word.zomi && <span lang="ctd">{word.zomi}</span>}
                   </Link>
                   <button type="button" className="ws-remove" aria-label={`Remove ${word.english}`}
@@ -187,8 +187,8 @@ export default function WorkspaceClient() {
         <Section id="ws-learning" title="Learning progress" action={<Link href="/learning">Practice →</Link>}>
           {learning.xp === 0 && learning.streak === 0 ? <Empty>Practice reviewed phrases in Learn to build your streak.</Empty> : (
             <div className="ws-learning">
-              <div><strong className="font-playfair">{learning.streak}</strong><span>day streak</span></div>
-              <div><strong className="font-playfair">{learning.xp.toLocaleString()}</strong><span>XP</span></div>
+              <div><strong>{learning.streak}</strong><span>day streak</span></div>
+              <div><strong>{learning.xp.toLocaleString()}</strong><span>XP</span></div>
             </div>
           )}
         </Section>
@@ -230,7 +230,7 @@ export default function WorkspaceClient() {
 
       {ready && isEmpty(workspace) && (
         <div className="ws-start">
-          <h2 className="font-playfair">Start your workspace</h2>
+          <h2>Start your workspace</h2>
           <p>Nothing is saved yet. Save a word in the dictionary, search or translate, bookmark a verse, or practice a lesson, and it appears here.</p>
           <div className="ws-start-links">
             <Link href="/zomidictionary"><IconBook size={17} /> Dictionary</Link>

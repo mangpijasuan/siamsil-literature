@@ -57,5 +57,3 @@
   .ws-grid{grid-template-columns:1fr;gap:11px}
   .ws-panel{padding:16px}
 }
-
-.ws .font-playfair { font-family: inherit; }

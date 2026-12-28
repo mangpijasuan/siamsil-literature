@@ -9,7 +9,7 @@ html:not(:has(.studio-root)) {
 }
 
 /* 1. Icon tiles and tags inside cards: a soft fill, no outline of their own. */
-html:not(:has(.studio-root)) main :is(.sl-pillar-icon, .sr-feature-icon, .sr-daily-icon, .literature-publishing-icon, .citizenship-learning-flag) {
+html:not(:has(.studio-root)) main :is(.sl-pillar-icon, .sr-feature-icon, .sr-daily-icon, .literature-publishing-icon) {
   border-color: transparent !important; background: var(--calm-fill); border-radius: var(--calm-radius-tile);
 }
 html:not(:has(.studio-root)) main :is(.sl-pillar-tag, .literature-status, .svc-tag) {
@@ -31,7 +31,7 @@ html:not(:has(.studio-root)) main .svc-product:hover { transform: none; border-c
 
 /* 4. Corners */
 html:not(:has(.studio-root)) main :is(.sr-panel, .sl-involved-card, .sl-pillars, .svc-card, .literature-plan, .literature-publishing-card, .ws-panel, .library-card) { border-radius: var(--calm-radius-panel); }
-html:not(:has(.studio-root)) main :is(.dict-detail, .tr-gbar, .learning-header, .page-header.learning-header) { border-radius: var(--calm-radius-panel) !important; }
+html:not(:has(.studio-root)) main :is(.dict-detail, .tr-gbar) { border-radius: var(--calm-radius-panel) !important; }
 html:not(:has(.studio-root)) main :is(.library-search, .si-new-chat, .cmdk-trigger) { border-radius: var(--calm-radius); }
 html:not(:has(.studio-root)) main :is(.tr-suggestion, .si-mode) { border-radius: 999px; }
 

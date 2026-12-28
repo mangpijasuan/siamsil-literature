@@ -429,7 +429,7 @@ export default function DictionaryShell({ entries, query, activeLetter, directio
               </div>
               {groupByPartOfSpeech(entries).map((group, _index, all) => (
                 <Fragment key={group.heading}>
-                  {all.length > 1 && <h3 className="dict-pos-heading">{group.heading}</h3>}
+                  {all.length > 1 && <h2 className="dict-pos-heading">{group.heading}</h2>}
                   {group.items.map((entry) => (
                     <button
                       key={entry.id}

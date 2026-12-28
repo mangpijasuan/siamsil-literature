@@ -144,14 +144,6 @@ body {
 .nav-drawer { display: none !important; }
 
 /* ══════════════════════════════════════════════════
-   PAGE HEADER
-══════════════════════════════════════════════════ */
-.page-header {
-  background: var(--navy);
-  padding: 22px 22px 32px;
-}
-
-/* ══════════════════════════════════════════════════
    SECTION HEADERS
 ══════════════════════════════════════════════════ */
 .section-header {
@@ -296,8 +288,6 @@ body {
 /* ══════════════════════════════════════════════════
    PROGRESS BAR
 ══════════════════════════════════════════════════ */
-.progress-bar-bg  { height: 3px; background: rgba(255,255,255,0.15); border-radius: 9999px; }
-.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 9999px; }
 
 /* ══════════════════════════════════════════════════
    BOTTOM NAV (mobile) — Explore-style navy cards
@@ -397,19 +387,6 @@ body {
 .badge-navy  { background: var(--navy); color: var(--white); }
 
 /* ══════════════════════════════════════════════════
-   CATEGORY CARD
-══════════════════════════════════════════════════ */
-.cat-card {
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  cursor: pointer;
-  border: 1px solid var(--border);
-  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-}
-.cat-card:hover { border-color: var(--navy); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-
-/* ══════════════════════════════════════════════════
    FOCUS
 ══════════════════════════════════════════════════ */
 input:focus-visible, button:focus-visible, a:focus-visible {
@@ -428,10 +405,6 @@ input:focus-visible, button:focus-visible, a:focus-visible {
   .books-grid {
     grid-template-columns: repeat(5, 1fr);
     padding: 0 24px 24px;
-  }
-  .page-header {
-    padding-left: 28px;
-    padding-right: 28px;
   }
   .section-header { padding-left: 24px; padding-right: 24px; }
 }
@@ -452,10 +425,6 @@ input:focus-visible, button:focus-visible, a:focus-visible {
     max-width: none;
     margin: 0;
   }
-
-  .app-shell .page-header {
-    padding: 36px 40px 40px;
-  }
   .books-grid {
     grid-template-columns: repeat(6, 1fr);
     padding: 0 40px 32px;
@@ -466,13 +435,6 @@ input:focus-visible, button:focus-visible, a:focus-visible {
     padding-left: 40px;
     padding-right: 40px;
     max-width: 1040px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .app-shell .page-header {
-    padding-left: 48px;
-    padding-right: 48px;
   }
 }
 
@@ -801,65 +763,6 @@ a.library-card:hover {
 /* ══════════════════════════════════════════════════
    U.S. CITIZENSHIP LEARNING MODULE
 ══════════════════════════════════════════════════ */
-.citizenship-learning-card {
-  grid-column: span 2;
-  min-height: 112px;
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(171, 171, 171, 0.25);
-  border-radius: 16px;
-  background:
-    linear-gradient(115deg, rgba(255,255,255,0.04), transparent 52%),
-    var(--navy);
-  color: #fff;
-  text-decoration: none;
-  box-shadow: var(--shadow-md);
-  transition: transform 0.18s, box-shadow 0.18s;
-}
-.citizenship-learning-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
-}
-.citizenship-learning-flag {
-  width: 50px;
-  height: 50px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 14px;
-  background: rgba(255,255,255,0.08);
-  font-size: 26px;
-}
-.citizenship-learning-copy {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.citizenship-learning-title {
-  margin-top: 4px;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 700;
-}
-.citizenship-learning-desc {
-  margin-top: 3px;
-  color: rgba(255,255,255,0.52);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.citizenship-learning-action {
-  margin-left: auto;
-  flex-shrink: 0;
-  color: var(--gold2);
-  font-size: 12px;
-  font-weight: 750;
-  text-transform: uppercase;
-}
 .citizenship-page {
   min-height: calc(100vh - 64px);
   background: linear-gradient(175deg, #1d1d1d 0%, #242424 45%, #2b2b2b 100%);
@@ -1847,7 +1750,6 @@ a.library-card:hover {
    edge-to-edge bands. (The home Nisim Thalakna block is unchanged.)
 ══════════════════════════════════════════════════ */
 .dict-header,
-.page-header,
 .citizenship-hero {
   margin: 10px 10px 0;
   border-radius: 22px;
@@ -1859,7 +1761,6 @@ a.library-card:hover {
 }
 @media (min-width: 768px) {
   .dict-header,
-  .page-header,
   .citizenship-hero {
     margin: 16px 16px 0;
     border-radius: 26px;
@@ -1970,7 +1871,6 @@ body::before {
 
 /* Navy bars: flat steel navy */
 .dict-header,
-.page-header,
 .citizenship-hero {
   background: var(--navy);
   box-shadow: 0 14px 30px rgba(73, 73, 73, 0.28);
@@ -1981,7 +1881,6 @@ body::before {
 .alpha-chip,
 .book-chip,
 .bible-current,
-.cat-card,
 .library-filters button,
 .library-card,
 .citizenship-result,
@@ -2000,8 +1899,7 @@ body::before {
   --gold: #4e4e4e;
 }
 .dict-word-btn:hover,
-.library-card:hover,
-.cat-card:hover { background: var(--glass-strong); }
+.library-card:hover { background: var(--glass-strong); }
 .dict-word-btn.active { border-left-color: var(--navy); }
 .alpha-chip,
 .book-chip,

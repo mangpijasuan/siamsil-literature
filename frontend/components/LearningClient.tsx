@@ -1,19 +1,21 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LearningEntry } from "@/lib/api";
+import type { LearningEntry } from "@/lib/api";
 import PageBand from "@/components/PageBand";
 import StatusNotice from "@/components/StatusNotice";
 import { IconAcademic, IconBook, IconLibrary, IconMusic, IconQuote, IconTranslate } from "@/components/Icons";
 import type { Problem } from "@/lib/problems";
+import styles from "./LearningClient.module.css";
 
 type Props = { groups: Record<string, LearningEntry[]>; error: Problem | null };
 
 const CATEGORIES = [
-  { key: "Alphabet",    Icon: IconQuote,     label: "Alphabet",       desc: "Letters & tones" },
-  { key: "Phrases",     Icon: IconTranslate, label: "Phrases",        desc: "Common expressions" },
-  { key: "Grammar",     Icon: IconBook,      label: "Grammar",        desc: "Verb tones & sentences" },
-  { key: "Songs",       Icon: IconMusic,     label: "Songs & Hymns",  desc: "Traditional Zomi songs" },
+  { key: "Alphabet", Icon: IconQuote, label: "Alphabet", desc: "Letters & tones" },
+  { key: "Phrases", Icon: IconTranslate, label: "Phrases", desc: "Common expressions" },
+  { key: "Grammar", Icon: IconBook, label: "Grammar", desc: "Verb tones & sentences" },
+  { key: "Songs", Icon: IconMusic, label: "Songs & Hymns", desc: "Traditional Zomi songs" },
 ];
 
 export default function LearningClient({ groups, error }: Props) {
@@ -40,131 +42,154 @@ export default function LearningClient({ groups, error }: Props) {
 
   return (
     <>
-    <PageBand kicker="Siamsil Learning" title="Learning Hub" intro="Practise everyday phrases reviewed by Zomi teachers, and prepare for the citizenship test." />
-    <div className="learning-page">
-      {/* ── Progress (the page title is in the band above) ── */}
-      <section className="page-header learning-header" aria-label="Your progress">
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-          <h2 className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 20, fontWeight: 700, margin: 0 }}>Your progress</h2>
-          <IconAcademic size={20} />
-        </div>
-
-        {/* Streak + XP */}
-        <div style={{ background: "var(--ds-surface-2)", borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ textAlign: "center" }}>
-            <div className="font-playfair" style={{ color: "var(--ds-gold-ink)", fontSize: 22, fontWeight: 700 }}>{streak}</div>
-            <div style={{ color: "var(--ds-ink-2)", fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase" }}>Day Streak</div>
-          </div>
-          <div style={{ width: 1, height: 36, background: "var(--ds-line)" }} />
-          <div style={{ flex: 1 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 5 }}>
-              <span style={{ color: "var(--ds-ink-2)", fontSize: 12 }}>Daily XP</span>
-              <span style={{ color: "var(--ds-gold-ink)", fontSize: 12, fontWeight: 700 }}>{xp} / {xpMax}</span>
+      <PageBand
+        kicker="Siamsil Learning"
+        title="Learning Hub"
+        intro="Practise everyday phrases reviewed by Zomi teachers, and prepare for the citizenship test."
+      />
+      <div className={styles.page}>
+        <div className={styles.topGrid}>
+          <section className={styles.card} aria-labelledby="learning-progress-heading">
+            <div className={styles.progressHead}>
+              <h2 id="learning-progress-heading">Your progress</h2>
+              <span className={styles.progressIcon} aria-hidden="true"><IconAcademic size={20} /></span>
             </div>
-            <div className="progress-bar-bg">
-              <div className="progress-bar-fill" style={{ width: `${xpPct}%` }} />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Continue card ── */}
-      <div style={{ margin: "-18px 16px 12px", background: "var(--ds-surface)", borderRadius: 16, padding: 16, border: "1px solid var(--ds-line)" }}>
-        <div className="gold-label" style={{ marginBottom: 8 }}>Continue Learning</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span aria-hidden="true" style={{ display: "inline-flex", color: "var(--ds-ink)" }}><IconBook size={28} /></span>
-          <div style={{ flex: 1 }}>
-            <h3 className="font-playfair" style={{ color: "var(--ds-ink)", fontSize: 16, fontWeight: 700, margin: "0 0 3px" }}>Reviewed phrases</h3>
-            <div style={{ color: "var(--ds-ink-2)", fontSize: 12 }}>Only teacher-checked daily-use items are published</div>
-          </div>
-        </div>
-      </div>
-
-      {error && <div style={{ padding: "0 16px" }}><StatusNotice problem={error} compact /></div>}
-
-      <div style={{ padding: "0 16px 12px" }}>
-        <Link href="/learning/courses" className="citizenship-learning-card">
-          <span className="citizenship-learning-copy">
-            <strong className="citizenship-learning-title">Courses and learning collections</strong>
-            <span className="citizenship-learning-desc">Explore Zomi learning and citizenship practice.</span>
-          </span>
-          <span className="citizenship-learning-action">Browse →</span>
-        </Link>
-      </div>
-
-      {/* ── Category view ── */}
-      {activeCategory ? (
-        <>
-          <div className="section-header">
-            <h2 className="section-title" style={{ margin: 0 }}>{activeCategory}</h2>
-            <button type="button" onClick={() => setActiveCategory(null)} className="section-link" style={{ background: "none", border: "none" }}>← Back</button>
-          </div>
-          <div style={{ padding: "0 16px", display: "flex", flexDirection: "column", gap: 8 }}>
-            {activeGroup.map(entry => (
-              <div key={entry.id} style={{ background: "var(--surface)", borderRadius: 12, overflow: "hidden", display: "grid", gridTemplateColumns: "1fr 1fr" }}>
-                <div style={{ padding: "12px 14px", borderRight: "1px solid var(--gray2)" }}>
-                  {entry.sub_category && <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.1em", color: "var(--gray)", marginBottom: 4 }}>{entry.sub_category}</div>}
-                  <p style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.english}</p>
+            <div className={styles.meter}>
+              <div className={styles.streak}>
+                <div className={styles.streakValue}>{streak}</div>
+                <div className={styles.streakLabel}>Day Streak</div>
+              </div>
+              <div className={styles.divider} aria-hidden="true" />
+              <div className={styles.xp}>
+                <div className={styles.xpRow}>
+                  <span>Daily XP</span>
+                  <span className={styles.xpValue}>{xp} / {xpMax}</span>
                 </div>
-                <div style={{ padding: "12px 14px", background: "rgba(171, 171, 171, 0.06)" }}>
-                  <p lang="ctd" style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ds-ink)", margin: 0 }}>{entry.zomi}</p>
-                  {entry.notes && <p style={{ fontSize: 12, color: "var(--gray)", marginTop: 4 }}>{entry.notes}</p>}
+                <div
+                  className={styles.barTrack}
+                  role="progressbar"
+                  aria-label="Daily XP progress"
+                  aria-valuenow={xp}
+                  aria-valuemin={0}
+                  aria-valuemax={xpMax}
+                >
+                  <div className={styles.barFill} style={{ width: `${xpPct}%` }} />
                 </div>
               </div>
-            ))}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="section-header">
-            <h2 className="section-title" style={{ margin: 0 }}>Categories</h2>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "0 16px" }}>
-            <Link href="/learning/citizenship" className="citizenship-learning-card">
-              <span className="citizenship-learning-flag" aria-hidden="true" style={{ color: "var(--ds-ink)" }}><IconAcademic size={22} /></span>
-              <span className="citizenship-learning-copy">
-                <span className="gold-label">10-question preview</span>
-                <span className="font-playfair citizenship-learning-title">U.S. Citizenship Test</span>
-                <span className="citizenship-learning-desc">Study government, history, rights, and responsibilities.</span>
+            </div>
+          </section>
+
+          <section className={styles.card} aria-labelledby="learning-continue-heading">
+            <div className={styles.continueEyebrow}>Continue Learning</div>
+            <div className={styles.continueBody}>
+              <span className={styles.featureIcon} aria-hidden="true"><IconBook size={22} /></span>
+              <div>
+                <h3 id="learning-continue-heading">Reviewed phrases</h3>
+                <p>Only teacher-checked daily-use items are published.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {error && <StatusNotice problem={error} compact />}
+
+        <Link href="/learning/courses" className={styles.banner}>
+          <span className={styles.bannerCopy}>
+            <span className={styles.bannerTitle}>Courses and learning collections</span>
+            <span className={styles.bannerDesc}>Explore Zomi learning and citizenship practice.</span>
+          </span>
+          <span className={styles.bannerAction}>Browse →</span>
+        </Link>
+
+        {activeCategory ? (
+          <>
+            <div className={styles.sectionHead}>
+              <h2>{activeCategory}</h2>
+              <button type="button" onClick={() => setActiveCategory(null)} className={styles.backButton}>
+                ← Back
+              </button>
+            </div>
+            {activeGroup.length === 0 ? (
+              <StatusNotice tone="empty" title="No phrases yet">
+                No reviewed phrases are loaded in {activeCategory} right now.
+              </StatusNotice>
+            ) : (
+              <div className={styles.phraseList}>
+                {activeGroup.map((entry) => (
+                  <article key={entry.id} className={styles.phraseCard}>
+                    <div className={styles.phraseCol}>
+                      {entry.sub_category && <div className={styles.phraseTag}>{entry.sub_category}</div>}
+                      <p className={styles.phraseText}>{entry.english}</p>
+                    </div>
+                    <div className={`${styles.phraseCol} ${styles.phraseColTarget}`}>
+                      <p lang="ctd" className={styles.phraseText}>{entry.zomi}</p>
+                      {entry.notes && <p className={styles.phraseNotes}>{entry.notes}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className={styles.sectionHead}>
+              <h2>Categories</h2>
+            </div>
+
+            <Link href="/learning/citizenship" className={styles.banner}>
+              <span className={styles.bannerMain}>
+                <span className={styles.featureIcon} aria-hidden="true"><IconAcademic size={22} /></span>
+                <span className={styles.bannerCopy}>
+                  <span className={styles.bannerKicker}>10-question preview</span>
+                  <span className={styles.bannerTitle}>U.S. Citizenship Test</span>
+                  <span className={styles.bannerDesc}>Study government, history, rights, and responsibilities.</span>
+                </span>
               </span>
-              <span className="citizenship-learning-action">Start →</span>
+              <span className={styles.bannerAction}>Start →</span>
             </Link>
 
-            {CATEGORIES.map(cat => {
-              const count = (groups[cat.key] ?? []).length;
-              return (
-                <button type="button" key={cat.key} className="cat-card" style={{ textAlign: "left", background: "var(--surface)", border: "1px solid var(--gray2)", cursor: "pointer" }} onClick={() => setActiveCategory(cat.key)}>
-                  <div style={{ marginBottom: 8, color: "var(--ds-ink)" }}><cat.Icon size={22} /></div>
-                  <div className="font-playfair" style={{ fontSize: 14, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 3 }}>{cat.label}</div>
-                  <div style={{ fontSize: 12, color: "var(--gray)" }}>{count > 0 ? `${count} phrases` : cat.desc}</div>
+            <div className={styles.grid}>
+              {CATEGORIES.map((cat) => {
+                const count = (groups[cat.key] ?? []).length;
+                return (
+                  <button
+                    type="button"
+                    key={cat.key}
+                    className={styles.catCard}
+                    onClick={() => setActiveCategory(cat.key)}
+                  >
+                    <span className={styles.catIcon} aria-hidden="true"><cat.Icon size={22} /></span>
+                    <span className={styles.catTitle}>{cat.label}</span>
+                    <span className={styles.catMeta}>{count > 0 ? `${count} phrases` : cat.desc}</span>
+                  </button>
+                );
+              })}
+
+              {allCategories.filter((k) => !CATEGORIES.find((c) => c.key === k)).map((cat) => (
+                <button
+                  type="button"
+                  key={cat}
+                  className={styles.catCard}
+                  onClick={() => setActiveCategory(cat)}
+                >
+                  <span className={styles.catIcon} aria-hidden="true"><IconLibrary size={22} /></span>
+                  <span className={styles.catTitle}>{cat}</span>
+                  <span className={styles.catMeta}>{groups[cat].length} phrases</span>
                 </button>
-              );
-            })}
+              ))}
 
-            {/* API categories */}
-            {allCategories.filter(k => !CATEGORIES.find(c => c.key === k)).map(cat => (
-              <button type="button" key={cat} className="cat-card" style={{ textAlign: "left", background: "var(--surface)", border: "1px solid var(--gray2)", cursor: "pointer" }} onClick={() => setActiveCategory(cat)}>
-                <div style={{ marginBottom: 8, color: "var(--ds-ink)" }}><IconLibrary size={22} /></div>
-                <div className="font-playfair" style={{ fontSize: 14, fontWeight: 700, color: "var(--ds-ink)", marginBottom: 3 }}>{cat}</div>
-                <div style={{ fontSize: 12, color: "var(--gray)" }}>{groups[cat].length} phrases</div>
-              </button>
-            ))}
-
-            {/* Coming soon */}
-            <div style={{ gridColumn: "span 2", background: "var(--ds-surface)", borderRadius: 14, padding: 14, display: "flex", alignItems: "center", gap: 14 }}>
-              <span aria-hidden="true" style={{ display: "inline-flex", color: "var(--ds-ink)" }}><IconLibrary size={24} /></span>
-              <div>
-                <h3 className="font-playfair" style={{ fontSize: 15, fontWeight: 700, color: "var(--ds-ink)", margin: "0 0 3px" }}>Zomi History & Culture</h3>
-                <div style={{ fontSize: 12, color: "var(--ds-ink-2)" }}>Stories, proverbs, and heritage</div>
+              <div className={`${styles.card} ${styles.spanFull} ${styles.plannedRow}`}>
+                <span className={styles.featureIcon} aria-hidden="true"><IconLibrary size={22} /></span>
+                <div>
+                  <h3>Zomi History & Culture</h3>
+                  <p>Stories, proverbs, and heritage</p>
+                </div>
+                <span className={styles.plannedPill}>Planned</span>
               </div>
-              <div style={{ marginLeft: "auto", background: "var(--ds-surface-2)", padding: "6px 12px", borderRadius: 20, fontSize: 12, color: "var(--ds-gold-ink)", fontWeight: 600 }}>Planned</div>
             </div>
-          </div>
-        </>
-      )}
-
-      <div className="screen-pad" />
-    </div>
+          </>
+        )}
+      </div>
     </>
   );
 }

@@ -1,0 +1,436 @@
+.page {
+  background: var(--ds-bg);
+  color: var(--ds-ink);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px clamp(16px, 4vw, 40px) 64px;
+  display: grid;
+  gap: 20px;
+}
+
+.topGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.progressHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.progressHead h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin: 0;
+}
+
+.progressIcon {
+  color: var(--ds-ink-2);
+  display: inline-flex;
+}
+
+.meter {
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.streak {
+  text-align: center;
+  min-width: 72px;
+}
+
+.streakValue {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ds-ink);
+}
+
+.streakLabel {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-ink-2);
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--ds-line);
+}
+
+.xp {
+  flex: 1;
+  min-width: 0;
+}
+
+.xpRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--ds-ink-2);
+}
+
+.xpValue {
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
+.barTrack {
+  height: 8px;
+  background: var(--ds-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--si-brand-navy);
+  border-radius: 999px;
+  transition: width 240ms ease;
+}
+
+:global(html[data-app-theme="dark"]) .barFill {
+  background: var(--si-brand-gold);
+}
+
+.continueEyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-ink-2);
+  margin-bottom: 12px;
+}
+
+.continueBody {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.featureIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line);
+  color: var(--ds-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.continueBody h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin: 0 0 4px;
+}
+
+.continueBody p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ds-ink-2);
+  margin: 0;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: var(--ds-ink);
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.banner:hover {
+  border-color: var(--si-brand-navy);
+  background: var(--ds-surface-2);
+  transform: translateY(-1px);
+}
+
+:global(html[data-app-theme="dark"]) .banner:hover {
+  border-color: var(--si-brand-gold-light);
+}
+
+.banner:focus-visible,
+.catCard:focus-visible,
+.backButton:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.bannerMain {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bannerCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bannerKicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-ink-2);
+}
+
+.bannerTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+.bannerDesc {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ds-ink-2);
+}
+
+.bannerAction {
+  color: var(--ds-link);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.sectionHead h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin: 0;
+}
+
+.backButton {
+  background: transparent;
+  border: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--ds-link);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.catCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  color: var(--ds-ink);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.catCard:hover {
+  border-color: var(--si-brand-navy);
+  background: var(--ds-surface-2);
+  transform: translateY(-1px);
+}
+
+:global(html[data-app-theme="dark"]) .catCard:hover {
+  border-color: var(--si-brand-gold-light);
+}
+
+.catIcon {
+  color: var(--ds-ink);
+  display: inline-flex;
+  margin-bottom: 2px;
+}
+
+.catTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+.catMeta {
+  font-size: 14px;
+  color: var(--ds-ink-2);
+}
+
+.spanFull {
+  grid-column: 1 / -1;
+}
+
+.plannedRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.plannedRow h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  margin: 0 0 2px;
+}
+
+.plannedRow p {
+  font-size: 14px;
+  color: var(--ds-ink-2);
+  margin: 0;
+}
+
+.plannedPill {
+  margin-left: auto;
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-line);
+  color: var(--ds-ink-2);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.phraseList {
+  display: grid;
+  gap: 10px;
+}
+
+.phraseCard {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.phraseCol {
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.phraseColTarget {
+  background: var(--ds-surface-2);
+  border-left: 1px solid var(--ds-line);
+}
+
+.phraseTag {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-ink-2);
+  margin-bottom: 4px;
+}
+
+.phraseText {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ds-ink);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.phraseNotes {
+  font-size: 14px;
+  color: var(--ds-ink-2);
+  margin: 6px 0 0;
+}
+
+@media (max-width: 767px) {
+  .topGrid,
+  .grid,
+  .phraseCard {
+    grid-template-columns: 1fr;
+  }
+
+  .phraseColTarget {
+    border-left: 0;
+    border-top: 1px solid var(--ds-line);
+  }
+
+  .banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .meter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .divider {
+    width: auto;
+    height: 1px;
+  }
+
+  .streak {
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barFill,
+  .banner,
+  .catCard {
+    transition: none;
+  }
+
+  .banner:hover,
+  .catCard:hover {
+    transform: none;
+  }
+}

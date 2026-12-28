@@ -115,9 +115,9 @@ html body .sr-home .sr-search button, .sr-home .sr-cta:not(.sr-cta-quiet):not(.s
 .st-doc-body a, .st-doc-list a { color: var(--ds-link); }
 .st-doc-list span { color: var(--ds-ink-2); }
 .badge.badge-cream { background: var(--ds-surface-2); color: var(--ds-ink-2); }
-.word-item, .dict-detail, .cat-card, .library-card, .library-card-disabled { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-line); }
+.word-item, .dict-detail, .library-card, .library-card-disabled { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-line); }
 .word-section-label, .library-result-count { color: var(--ds-ink-3); }
-.section-title, .library-card-copy, .library-card-copy p, .cat-card div { color: var(--ds-ink); }
+.section-title, .library-card-copy, .library-card-copy p { color: var(--ds-ink); }
 .gold-label { color: var(--ds-gold-ink); }
 .library-card-disabled .soon { color: var(--ds-gold-ink); }
 .library-card-disabled .library-card-action { color: var(--ds-link); }
@@ -125,17 +125,13 @@ html body .sr-home .sr-search button, .sr-home .sr-cta:not(.sr-cta-quiet):not(.s
 .library-cover:not(.gold) .library-cover-category { color: #fff !important; opacity: 1; }
 .tr-submit { background: var(--ds-gold); color: #111214; }
 
-.gold-label, header.page-header span, header.page-header div { }
+.gold-label { }
 html[data-app-theme="dark"] .tr-count, html[data-app-theme="dark"] .dict-search-form ::placeholder { color: #646464; }
 .dict-search-form { background: #fff; color: #1f1f1f; }
 .library-card-meta .available { color: var(--ds-link); }
-html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .cat-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #d2d2d2; }
+html[data-app-theme="dark"] .library-card, html[data-app-theme="dark"] .dict-word-btn { --gold: #d2d2d2; }
 html[data-app-theme="dark"] .library-card-action, html[data-app-theme="dark"] .dict-detail-zomi { color: var(--ds-link); }
 .library-cover.sage, .library-cover.navy, .library-cover.blue { color: #fff; }
-
-.page-header { background: var(--ds-midnight); }
-.page-header :is(div, span) { color: #fff; }
-.page-header .gold-label { color: var(--ds-gold-ink); }
 .tr-submit { color: #111214 !important; }
 
 html body .sr-home .sr-feature, .sr-home .sr-feature:nth-child(n) { background: var(--ds-surface) !important; }
@@ -143,14 +139,11 @@ html body .sr-home .sr-feature, .sr-home .sr-feature:nth-child(n) { background: 
 
 .library-card-disabled { opacity: 1; }
 .library-card-disabled .library-cover { filter: grayscale(.4); }
-.page-header { background: var(--ds-french) !important; background-image: none !important; }
-.page-header .gold-label, .page-header :is(div, span)[style*="gold"] { color: var(--ds-gold-soft); }
 html body .sr-home .sr-more { color: var(--ds-gold-ink); }
-.page-header .gold-label, .citizenship-learning-card .gold-label, [style*="var(--ds-french)"] .gold-label { color: var(--ds-gold-soft); }
+[style*="var(--ds-french)"] .gold-label { color: var(--ds-gold-soft); }
 /* Flat navy blocks instead of gradients */
-.citizenship-learning-card, .citizenship-hero { background: var(--ds-french) !important; background-image: none !important; box-shadow: none !important; }
-.citizenship-learning-card .gold-label, .citizenship-hero .gold-label { color: var(--ds-gold-soft); }
-.citizenship-learning-copy span { color: #fff; }
+.citizenship-hero { background: var(--ds-french) !important; background-image: none !important; box-shadow: none !important; }
+.citizenship-hero .gold-label { color: var(--ds-gold-soft); }
 .tr-submit:disabled { background: var(--ds-surface-2); color: var(--ds-ink-3) !important; opacity: 1; }
 
 /* ── Literature division lockup ── */
@@ -258,13 +251,7 @@ html[data-app-theme="dark"] body :is(.desktop-sidebar, .mobile-drawer) .side-pan
 /* Bible-specific search stays in the header at phone and desktop widths. */
 
 /* Learning pages follow the same neutral light and dark surfaces as the language tools. */
-.learning-page { background: var(--ds-bg); color: var(--ds-ink); min-height: calc(100vh - 70px); }
-html body .learning-page .learning-header { background: var(--ds-surface) !important; color: var(--ds-ink); border: 1px solid var(--ds-line); box-shadow: none; }
-.learning-page .font-playfair, .citizenship-page .font-playfair { font-family: var(--font-inter), system-ui, sans-serif; }
-.learning-page :is(.section-title,.gold-label) { color: var(--ds-ink); text-transform: none; letter-spacing: normal; font-weight: 700; }
-html body .learning-page .citizenship-learning-card { background: var(--ds-surface) !important; border: 1px solid var(--ds-line); }
-html body .learning-page .citizenship-learning-card :is(.citizenship-learning-copy span,.citizenship-learning-title,.gold-label) { color: var(--ds-ink); }
-.learning-page .citizenship-learning-action { color: var(--ds-link); }
+.citizenship-page .font-playfair { font-family: var(--font-inter), system-ui, sans-serif; }
 html body .citizenship-page { background: var(--ds-bg); color: var(--ds-ink); }
 html body .citizenship-page .citizenship-hero { background: var(--ds-surface) !important; color: var(--ds-ink); box-shadow: none; border: 1px solid var(--ds-line); }
 .citizenship-page :is(.citizenship-back,.citizenship-hero-copy > p,.citizenship-notice p,.citizenship-language-tabs > span,.citizenship-language-tabs > p,.citizenship-official-links p,.citizenship-test-facts span) { color: var(--ds-ink-2); }
