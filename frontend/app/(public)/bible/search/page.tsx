@@ -40,7 +40,7 @@ export default async function BibleSearchPage({ searchParams }: Props) {
   let versions: BibleVersionInfo[] = [];
   let error: Problem | null = null;
   try {
-    versions = (await getBibleVersions(visitorAddress)).versions;
+    versions = (await getBibleVersions()).versions;
   } catch (caught) {
     error = describeApiProblem(caught, "Bible");
   }
@@ -52,7 +52,7 @@ export default async function BibleSearchPage({ searchParams }: Props) {
   const bookId = Number(params.book) || undefined;
   if (version) {
     const [bookList, found] = await Promise.allSettled([
-      getBibleVersionBooks(version.id, visitorAddress),
+      getBibleVersionBooks(version.id),
       query.length >= 2
         ? searchBibleVersion(version.id, { q: query, phrase, bookId, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }, visitorAddress)
         : Promise.resolve(null),

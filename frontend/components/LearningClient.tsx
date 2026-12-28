@@ -18,6 +18,11 @@ const CATEGORIES = [
   { key: "Songs", Icon: IconMusic, label: "Songs & Hymns", desc: "Traditional Zomi songs" },
 ];
 
+function readNonNegativeInt(raw: string | null): number {
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+}
+
 export default function LearningClient({ groups, error }: Props) {
   const [streak, setStreak] = useState(0);
   const [xp, setXp] = useState(0);
@@ -26,8 +31,8 @@ export default function LearningClient({ groups, error }: Props) {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       try {
-        setStreak(Number(window.localStorage.getItem("siamsil_streak") ?? 0));
-        setXp(Number(window.localStorage.getItem("siamsil_xp") ?? 0));
+        setStreak(readNonNegativeInt(window.localStorage.getItem("siamsil_streak")));
+        setXp(readNonNegativeInt(window.localStorage.getItem("siamsil_xp")));
       } catch {
         // Storage may be disabled in private browsing contexts.
       }
@@ -38,7 +43,8 @@ export default function LearningClient({ groups, error }: Props) {
   const allCategories = Object.keys(groups);
   const activeGroup = activeCategory ? (groups[activeCategory] ?? []) : [];
   const xpMax = 500;
-  const xpPct = Math.min((xp / xpMax) * 100, 100);
+  const clampedXp = Math.min(Math.max(xp, 0), xpMax);
+  const xpPct = Math.min(Math.max((clampedXp / xpMax) * 100, 0), 100);
 
   return (
     <>
@@ -69,7 +75,7 @@ export default function LearningClient({ groups, error }: Props) {
                   className={styles.barTrack}
                   role="progressbar"
                   aria-label="Daily XP progress"
-                  aria-valuenow={xp}
+                  aria-valuenow={clampedXp}
                   aria-valuemin={0}
                   aria-valuemax={xpMax}
                 >

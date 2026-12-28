@@ -33,20 +33,23 @@ function positiveInt(value: string | undefined) {
 
 const getVisitorAddress = cache(async () => clientAddress((await headers()).get("x-forwarded-for")));
 
-// 503 means no versions database is loaded: use the workbook reader. Other failures are errors.
+// Only bible_versions_not_loaded means no versions database is present: use the workbook reader.
+// Operational failures (database_unavailable, 429, etc.) must surface a notice.
 // Cached per request, so the page and its metadata share one API call.
 const loadVersions = cache(async (): Promise<{ versions: BibleVersionInfo[]; error: Problem | null }> => {
   try {
-    return { versions: (await getBibleVersions(await getVisitorAddress())).versions, error: null };
+    return { versions: (await getBibleVersions()).versions, error: null };
   } catch (caught) {
-    if (caught instanceof ApiError && caught.status === 503) return { versions: [], error: null };
+    if (caught instanceof ApiError && caught.status === 503 && caught.code === "bible_versions_not_loaded") {
+      return { versions: [], error: null };
+    }
     return { versions: [], error: describeApiProblem(caught, "Bible") };
   }
 });
 
 const loadBooks = cache(async (versionId: string): Promise<{ books: BibleVersionBook[]; error: Problem | null }> => {
   try {
-    return { books: (await getBibleVersionBooks(versionId, await getVisitorAddress())).books, error: null };
+    return { books: (await getBibleVersionBooks(versionId)).books, error: null };
   } catch (caught) {
     return { books: [], error: describeApiProblem(caught, "Bible") };
   }
@@ -152,7 +155,7 @@ async function WorkbookBible({
   let error: Problem | null = null;
 
   try {
-    const data = await getBibleBooks(await getVisitorAddress());
+    const data = await getBibleBooks();
     books = data.books;
   } catch (caught) {
     error = describeApiProblem(caught, "Bible");

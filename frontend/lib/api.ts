@@ -89,6 +89,7 @@ function makeFetchWithPolicy(revalidate?: number) {
         && revalidate !== undefined
         && revalidate > 0
         && !request.headers.has("authorization")
+        && !request.headers.has("x-forwarded-for")
       ) {
         return await fetch(request, {
           signal: controller.signal,
@@ -349,7 +350,7 @@ export function getLearningGroups(): Promise<LearningGroupsResponse> {
 }
 
 export function getDailyVerse(): Promise<BibleVerse> {
-  return expectData(apiClient().GET("/api/v1/bible/random"), "/api/v1/bible/random");
+  return expectData(apiClient({ revalidate: 60 }).GET("/api/v1/bible/random"), "/api/v1/bible/random");
 }
 
 export function getWordOfDay(visitorAddress?: string): Promise<DictionaryEntry> {
@@ -394,6 +395,9 @@ export function grantUserRole(
 /** A short message for people, based on why a request failed. */
 export function describeApiError(error: unknown, subject: string): string {
   const status = error instanceof ApiError ? error.status : 0;
+  if (status === 503 && error instanceof ApiError && error.code === "database_unavailable") {
+    return `${subject} is temporarily unavailable. Please try again shortly.`;
+  }
   if (status === 503) {
     const hint = process.env.NODE_ENV === "development"
       ? " Build it with python3 ml_pipeline/scripts/build_language_db.py."
@@ -408,6 +412,14 @@ export function describeApiError(error: unknown, subject: string): string {
 
 /** The same failure as a title, message and retry flag, for the shared StatusNotice (components/StatusNotice.tsx). */
 export function describeApiProblem(error: unknown, subject: string): Problem {
+  if (error instanceof ApiError && error.status === 503 && error.code === "database_unavailable") {
+    return {
+      kind: "unavailable",
+      title: `${subject} is temporarily unavailable`,
+      message: "The database could not be reached right now. Please try again shortly.",
+      retry: true,
+    };
+  }
   const status = error instanceof ApiError ? error.status : 0;
   return problemForStatus(status, subject, process.env.NODE_ENV === "development");
 }

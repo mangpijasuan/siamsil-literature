@@ -2825,7 +2825,7 @@
             "type": "string"
           },
           "text": {
-            "maxLength": 2000,
+            "maxLength": 500,
             "minLength": 1,
             "title": "Text",
             "type": "string"

@@ -18,11 +18,11 @@ export default async function DictionaryPage({ searchParams }: Props) {
   let letters: Array<{ letter: string; count: number }> = [];
   let error: Problem | null = null;
   // The word of the day is only for the empty page; a failure just leaves it out.
-  const wordOfDay = !query && activeLetter === "All" ? await getDailyWordOrNull(visitorAddress) : null;
+  const wordOfDay = !query && activeLetter === "All" ? await getDailyWordOrNull() : null;
 
   try {
     const [letterData, searchData] = await Promise.all([
-      getDictionaryLetters(visitorAddress),
+      getDictionaryLetters(),
       query || activeLetter !== "All"
         ? searchDictionary(query, {
             letter: activeLetter !== "All" ? activeLetter : undefined,

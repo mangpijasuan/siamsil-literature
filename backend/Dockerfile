@@ -15,9 +15,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 RUN groupadd --system --gid 1001 siamsil \
     && useradd --system --uid 1001 --gid siamsil --no-create-home siamsil \
     && mkdir -p /data \
-    && chown -R siamsil:siamsil /app /data
+    && chown siamsil:siamsil /data \
+    && chmod 0755 /app
 
-COPY --chown=siamsil:siamsil . .
+COPY . .
+
+RUN chmod 0644 /app/entrypoint.py
 
 EXPOSE 8000
 

@@ -161,38 +161,26 @@ class BibleVersions:
         Returns (total matches, one page of results).
         """
         terms = [query.strip()] if phrase else query.split()
-        terms = [term for term in terms if term][:MAX_SEARCH_TERMS]
+        terms = [term for term in terms if term]
         if not terms:
             return 0, []
-        # Fixed SQL text: every term slot is a bound LIKE pattern; unused slots match anything ("%").
-        patterns = [f"%{_escape_like(term)}%" for term in terms] + ["%"] * (MAX_SEARCH_TERMS - len(terms))
+        # Parameterized LIKE predicate for every term; user input is only ever passed via bound params.
+        clauses = " AND ".join("v.text LIKE ? ESCAPE '\\'" for _ in terms)
+        where = f"v.version_id = ? AND (? IS NULL OR v.book_id = ?) AND {clauses}"
+        count_sql = f"SELECT COUNT(*) FROM verses v WHERE {where}"
+        page_sql = (
+            "SELECT v.book_id, b.code, b.name, v.chapter, v.verse, v.label, v.text"
+            f" FROM verses v JOIN books b ON b.book_id = v.book_id WHERE {where}"
+            " ORDER BY v.book_id, v.chapter, v.verse LIMIT ? OFFSET ?"
+        )
+        patterns = [f"%{_escape_like(term)}%" for term in terms]
         params: list[Any] = [version_id, book_id, book_id, *patterns]
         with self.connect() as con:
-            total = con.execute(SEARCH_COUNT_SQL, params).fetchone()[0]
-            rows = con.execute(SEARCH_PAGE_SQL, [*params, limit, offset])
+            total = con.execute(count_sql, params).fetchone()[0]
+            rows = con.execute(page_sql, [*params, limit, offset])
             local_names = self._local_book_names(con, version_id)
             results = [{**dict(row), "name_local": local_names.get(row["book_id"])} for row in rows]
         return total, results
-
-
-MAX_SEARCH_TERMS = 8
-
-# One LIKE per term slot (MAX_SEARCH_TERMS of them); the query text never contains user input.
-_SEARCH_WHERE = """
-    v.version_id = ?
-    AND (? IS NULL OR v.book_id = ?)
-    AND v.text LIKE ? ESCAPE '\\' AND v.text LIKE ? ESCAPE '\\'
-    AND v.text LIKE ? ESCAPE '\\' AND v.text LIKE ? ESCAPE '\\'
-    AND v.text LIKE ? ESCAPE '\\' AND v.text LIKE ? ESCAPE '\\'
-    AND v.text LIKE ? ESCAPE '\\' AND v.text LIKE ? ESCAPE '\\'
-"""
-SEARCH_COUNT_SQL = "SELECT COUNT(*) FROM verses v WHERE" + _SEARCH_WHERE
-SEARCH_PAGE_SQL = (
-    "SELECT v.book_id, b.code, b.name, v.chapter, v.verse, v.label, v.text"
-    " FROM verses v JOIN books b ON b.book_id = v.book_id WHERE"
-    + _SEARCH_WHERE
-    + " ORDER BY v.book_id, v.chapter, v.verse LIMIT ? OFFSET ?"
-)
 
 
 def _escape_like(term: str) -> str:

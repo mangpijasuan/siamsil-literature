@@ -33,8 +33,12 @@ BASELINE_SECURITY_HEADERS: dict[str, str] = {
 }
 
 
-class _BodyTooLarge(Exception):
-    pass
+class StructuredHTTPException(StarletteHTTPException):
+    """HTTPException carrying an explicit machine-readable error code."""
+
+    def __init__(self, status_code: int, code: str, detail: str, headers: dict[str, str] | None = None) -> None:
+        super().__init__(status_code=status_code, detail=detail, headers=headers)
+        self.code = code
 
 
 class RequestBodyLimitMiddleware:
@@ -64,30 +68,46 @@ class RequestBodyLimitMiddleware:
                 await self._send_error(scope, send, 413, "http_413", "The request body is too large.")
                 return
 
+        # Buffer bounded body before invoking FastAPI so chunked/streamed oversized bodies return 413
+        # instead of being converted to 400 inside body parsing.
+        method = scope.get("method", "GET").upper()
+        if method in ("GET", "HEAD", "OPTIONS") and content_length is None and b"transfer-encoding" not in raw_headers:
+            await self.app(scope, receive, send)
+            return
+
+        chunks: list[bytes] = []
         received = 0
-        response_started = False
-
-        async def limited_receive() -> Message:
-            nonlocal received
+        disconnected = False
+        while True:
             message = await receive()
-            if message["type"] == "http.request":
-                body = message.get("body", b"")
-                received += len(body)
-                if received > max_bytes:
-                    raise _BodyTooLarge()
-            return message
-
-        async def tracking_send(message: Message) -> None:
-            nonlocal response_started
-            if message["type"] == "http.response.start":
-                response_started = True
-            await send(message)
-
-        try:
-            await self.app(scope, limited_receive, tracking_send)
-        except _BodyTooLarge:
-            if not response_started:
+            if message["type"] == "http.disconnect":
+                disconnected = True
+                break
+            if message["type"] != "http.request":
+                continue
+            body = message.get("body", b"")
+            received += len(body)
+            if received > max_bytes:
                 await self._send_error(scope, send, 413, "http_413", "The request body is too large.")
+                return
+            if body:
+                chunks.append(body)
+            if not message.get("more_body", False):
+                break
+
+        buffered = b"".join(chunks)
+        body_sent = False
+
+        async def replay_receive() -> Message:
+            nonlocal body_sent
+            if disconnected:
+                return {"type": "http.disconnect"}
+            if not body_sent:
+                body_sent = True
+                return {"type": "http.request", "body": buffered, "more_body": False}
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
 
     async def _send_error(self, scope: Scope, send: Send, status_code: int, code: str, message: str) -> None:
         path = scope.get("path", "")
@@ -243,11 +263,12 @@ def install_http_contract(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(request: Request, exc: StarletteHTTPException):
         message = exc.detail if isinstance(exc.detail, str) else "The request could not be completed."
+        code = getattr(exc, "code", f"http_{exc.status_code}")
         return apply_security_headers(request, JSONResponse(
             status_code=exc.status_code,
             content=error_payload(
                 request,
-                code=f"http_{exc.status_code}",
+                code=code,
                 message=message,
             ),
             headers=exc.headers,

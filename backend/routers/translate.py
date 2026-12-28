@@ -37,7 +37,7 @@ router = APIRouter(prefix="/translate", tags=["translate"], dependencies=[Depend
 class TranslateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    text: str = Field(..., min_length=1, max_length=2000)
+    text: str = Field(..., min_length=1, max_length=MAX_SEARCH_QUERY_LENGTH)
     direction: str = Field(default="en-ctd", pattern=DIRECTION_PATTERN)
 
     @field_validator("direction")
@@ -165,8 +165,7 @@ def search_matches(
 
 @router.post("", response_model=TranslationResponse)
 def translate(request: TranslateRequest):
-    bounded_query = request.text[:MAX_SEARCH_QUERY_LENGTH]
-    payload = search_matches(bounded_query, limit=8, direction=request.direction, source_language=None,
+    payload = search_matches(request.text, limit=8, direction=request.direction, source_language=None,
                              target_language=None)
     exact = next((item for item in payload["results"] if item.get("exact") or item.get("source") == "dictionary"), None)
     system = active_system()

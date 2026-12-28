@@ -135,6 +135,45 @@ class ApiContractTests(unittest.TestCase):
         self.assertEqual(response.json()["error"]["code"], "http_413")
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
 
+    def test_streamed_oversized_request_body_without_content_length_returns_413(self) -> None:
+        def chunks():
+            yield b'{"message":"'
+            for _ in range(7):
+                yield b"a" * 10_000
+            yield b'"}'
+
+        response = self.client.post(
+            "/api/v1/ai/ask",
+            content=chunks(),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 413)
+        self.assertEqual(response.json()["error"]["code"], "http_413")
+
+    def test_translate_enforces_retrieval_length_limit(self) -> None:
+        engine = Mock()
+        engine.available = True
+        engine.release.return_value = "test-release"
+        engine.search_dictionary.return_value = []
+        engine.search_parallel.return_value = []
+        store = Mock()
+        store.search_translate.return_value = []
+        versions = Mock()
+        versions.available = False
+
+        with patch("routers.translate.get_engine", return_value=engine), patch(
+            "routers.translate.get_store", return_value=store
+        ), patch("routers.translate.get_bible_versions", return_value=versions):
+            ok = self.client.post("/api/v1/translate", json={"text": "a" * 500})
+            self.assertEqual(ok.status_code, 200)
+            self.assertEqual(len(ok.json()["input"]), 500)
+
+            over_one = self.client.post("/api/v1/translate", json={"text": "a" * 501})
+            self.assertEqual(over_one.status_code, 422)
+
+            over_max = self.client.post("/api/v1/translate", json={"text": "a" * 2000})
+            self.assertEqual(over_max.status_code, 422)
+
 
 if __name__ == "__main__":
     unittest.main()
