@@ -15,20 +15,20 @@ export const REFERENCES = [
   { id: "philippians-4-6", code: "PHP", chapter: 4, verse: 6 },
 ] as const;
 export type VerseRef = (typeof REFERENCES)[number];
-export type VerseLanguage = "zomi" | "english";
+export const VERSE_LANGUAGES = ["zomi", "english", "burmese"] as const;
+export type VerseLanguage = (typeof VERSE_LANGUAGES)[number];
+export const LANGUAGE_LABELS: Record<VerseLanguage, string> = { zomi: "Zomi", english: "English", burmese: "Burmese" };
 export type Version = { id: string; language_iso?: string | null; rights_source?: string | null; name: string; abbreviation: string; copyright?: string | null };
 export type VerseRow = { verse: number; label: string; text: string };
-export type Selection = { language: VerseLanguage; reference: VerseRef; versionId?: string };
-
-export function parseLanguage(value: unknown): VerseLanguage {
-  return value === "english" ? "english" : "zomi";
-}
+/** Old single-language share links can still pin that edition on the new multilingual card. */
+export type Selection = { reference: VerseRef; language?: VerseLanguage; versionId?: string };
 
 export function parseSelection(language: unknown, ref: unknown, version: unknown): Selection | null {
   const reference = REFERENCES.find(item => item.id === ref);
   if (!reference) return null;
+  if (typeof language !== "string" || !VERSE_LANGUAGES.includes(language as VerseLanguage)) return { reference };
   const versionId = typeof version === "string" && /^[a-z0-9_-]{1,32}$/.test(version) ? version : undefined;
-  return { language: parseLanguage(language), reference, versionId };
+  return { reference, language: language as VerseLanguage, versionId };
 }
 
 export function pickReference(previous?: string, random = Math.random): VerseRef {
@@ -38,9 +38,21 @@ export function pickReference(previous?: string, random = Math.random): VerseRef
 }
 
 export function chooseVersion<V extends Version>(versions: readonly V[], language: VerseLanguage, requested?: string): V | undefined {
-  const eligible = versions.filter(item => language === "zomi" ? item.language_iso === "ctd" : item.id === "web" && item.language_iso === "eng");
+  const eligible = versions.filter(item => {
+    if (language === "zomi") return item.language_iso === "ctd";
+    if (language === "english") return item.id === "web" && item.language_iso === "eng";
+    return item.id === "bjb" && ["mya", "bur", "my"].includes(item.language_iso ?? "");
+  });
   if (requested) return eligible.find(item => item.id === requested);
-  return eligible.find(item => item.id === (language === "zomi" ? "tdb" : "web")) ?? eligible[0];
+  const preferred = { zomi: "tdb", english: "web", burmese: "bjb" }[language];
+  return eligible.find(item => item.id === preferred) ?? eligible[0];
+}
+
+export function chooseCardVersions<V extends Version>(versions: readonly V[], selection: Selection) {
+  return VERSE_LANGUAGES.map(language => ({
+    language,
+    version: chooseVersion(versions, language, selection.language === language ? selection.versionId : undefined),
+  }));
 }
 
 /** An API response can combine numbered verses. Keep its full text and original label. */
@@ -53,8 +65,13 @@ export function findVerse(verses: readonly VerseRow[], verse: number): VerseRow 
   });
 }
 
-export function versePath(selection: Selection, versionId: string) {
-  return "/bible/new-year?" + new URLSearchParams({ lang: selection.language, ref: selection.reference.id, v: versionId }).toString();
+export function versePath(selection: Selection) {
+  const params = new URLSearchParams({ ref: selection.reference.id });
+  if (selection.language && selection.versionId) {
+    params.set("lang", selection.language);
+    params.set("v", selection.versionId);
+  }
+  return "/bible/new-year?" + params.toString();
 }
 
 /** Only the documented public-domain WEB source is approved for full-text graphic export.

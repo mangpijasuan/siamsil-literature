@@ -61,6 +61,11 @@ function ToolRail({ pathname }: { pathname: string }) {
 
 export default function SidebarNav({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // The New Year card is a focused, full-viewport experience with its own return link.
+  // Keep the normal app shell unchanged for every other route.
+  if (pathname === "/bible/new-year") {
+    return <main id="main-content" tabIndex={-1}>{children}</main>;
+  }
   // Public pages: the header only. Tool pages: the same header, with the tool rail beside the page on wide screens.
   if (isWebsiteRoute(pathname)) {
     return (
