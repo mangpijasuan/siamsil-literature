@@ -65,31 +65,39 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
   return result;
 }
 
-/** Export only text cleared for redistribution, even though the display card is multilingual. */
-async function downloadCard(card: Card) {
+/** The verse's reference as the editions name it, Zomi first: "Late 23:1" and "Psalms 23:1", or one name when they agree. */
+function referenceNames(card: Card): string[] {
+  return [...new Set(card.passages.map(passage => passage.label))];
+}
+
+/** Draw the card as a picture. Only text cleared for redistribution goes in, even though the display card is multilingual;
+ * the other editions are named with the address where they can be read. */
+async function drawCard(card: Card): Promise<Blob> {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Image export unavailable");
   if (document.fonts) await document.fonts.ready;
-  const link = "siamsil.org" + card.sharePath;
-  const english = card.passages.find(passage => canExportText(passage.version));
-  const font = '"Noto Sans Myanmar", "Myanmar Sangam MN", "Myanmar Text", Georgia, serif';
-  const sections = card.passages.map(passage => {
-    ctx.font = "600 30px Arial, sans-serif";
-    const titleLines = wrap(ctx, LANGUAGE_LABELS[passage.language] + " · " + passage.version.abbreviation, 880);
-    ctx.font = "38px " + font;
-    const verseLines = wrap(ctx, canExportText(passage.version) ? passage.text : "Read this edition on Siamsil.", 880);
-    ctx.font = "600 31px " + font;
-    const referenceLines = wrap(ctx, passage.label, 880);
-    ctx.font = "25px " + font;
-    const creditLines = wrap(ctx, passage.version.name + (passage.version.copyright ? "\n" + passage.version.copyright : ""), 880);
-    return { titleLines, verseLines, referenceLines, creditLines };
-  });
-  ctx.font = "25px Arial, sans-serif";
-  const linkLines = wrap(ctx, link, 880);
+  const root = getComputedStyle(document.documentElement);
+  const serif = [root.getPropertyValue("--font-playfair").trim(), "Georgia, serif"].filter(Boolean).join(", ");
+  const sans = "Arial, sans-serif";
+  const full = card.passages.filter(passage => canExportText(passage.version));
+  const others = card.passages.filter(passage => !canExportText(passage.version)).map(passage => LANGUAGE_LABELS[passage.language]);
+  const invitation = others.length ? `Read it ${full.length ? "also " : ""}in ${others.join(" and ")} at` : "Read it at";
+  type Block = { text: string; font: string; color: string; leading: number; after: number };
+  const blocks: Block[] = [
+    { text: referenceNames(card).join(" · "), font: `600 ${full.length ? 52 : 76}px ${serif}`, color: "#f5d488", leading: full.length ? 66 : 94, after: 36 },
+    ...full.flatMap(({ text, version }): Block[] => [
+      { text, font: `50px ${serif}`, color: "#ffffff", leading: 76, after: 34 },
+      { text: version.name + (version.copyright ? "\n" + version.copyright : ""), font: `23px ${sans}`, color: "#c9d4e4", leading: 34, after: 44 },
+    ]),
+    { text: invitation, font: `28px ${sans}`, color: "#e1e6f0", leading: 42, after: 0 },
+    { text: "siamsil.org" + card.sharePath, font: `600 28px ${sans}`, color: "#f5d488", leading: 42, after: 0 },
+  ];
+  const measured = blocks.map(block => { ctx.font = block.font; return { ...block, lines: wrap(ctx, block.text, 860) }; });
+  const contentHeight = measured.reduce((sum, block) => sum + block.lines.length * block.leading + block.after, 0);
+  const top = 440;
   canvas.width = 1080;
-  canvas.height = Math.max(1350, 560 + sections.reduce((sum, section) =>
-    sum + 126 + section.titleLines.length * 42 + section.verseLines.length * 60 + section.referenceLines.length * 50 + section.creditLines.length * 42, 0) + linkLines.length * 38);
+  canvas.height = Math.max(1350, top + contentHeight + 130);
   const height = canvas.height;
   const gradient = ctx.createLinearGradient(0, 0, 1080, height);
   gradient.addColorStop(0, "#162941"); gradient.addColorStop(.48, "#10223a"); gradient.addColorStop(1, "#080f1e");
@@ -100,35 +108,41 @@ async function downloadCard(card: Card) {
   ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 996, height - 84);
   ctx.strokeStyle = "rgba(232,199,115,.38)"; ctx.lineWidth = 1; ctx.strokeRect(54, 54, 972, height - 108);
   ctx.fillStyle = "#e8c773"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "600 28px Arial, sans-serif"; ctx.fillText("SIAMSIL  ·  LAISIANGTHO", 540, 112);
-  ctx.fillRect(537, 156, 6, 60); ctx.fillRect(518, 174, 44, 6);
-  ctx.font = "600 30px Arial, sans-serif"; ctx.fillText("HAPPY NEW YEAR", 540, 265);
-  ctx.font = "118px Georgia, serif"; ctx.fillText(String(NEW_YEAR), 540, 356);
-  ctx.fillRect(440, 422, 200, 2);
-  let y = 480;
-  function lines(items: string[], font: string, color: string, leading: number) {
-    if (!ctx) return;
-    ctx.font = font; ctx.fillStyle = color;
-    for (const line of items) { ctx.fillText(line, 540, y); y += leading; }
+  ctx.font = `600 26px ${sans}`; ctx.fillText("SIAMSIL  ·  LAISIANGTHO", 540, 112);
+  ctx.font = `600 32px ${sans}`; ctx.fillText("HAPPY NEW YEAR", 540, 200);
+  ctx.font = `600 140px ${serif}`; ctx.fillText(String(NEW_YEAR), 540, 300);
+  ctx.fillRect(440, 396, 200, 2);
+  // Short verses sit in the middle of the space below the year instead of leaving it empty at the bottom.
+  let y = top + 30 + Math.max(0, (height - 130 - top - contentHeight) / 2);
+  for (const block of measured) {
+    ctx.font = block.font; ctx.fillStyle = block.color;
+    for (const line of block.lines) { ctx.fillText(line, 540, y); y += block.leading; }
+    y += block.after;
   }
-  for (const section of sections) {
-    lines(section.titleLines, "600 30px Arial, sans-serif", "#e8c773", 42);
-    y += 8;
-    lines(section.verseLines, "38px " + font, "#ffffff", 60);
-    lines(section.referenceLines, "600 31px " + font, "#f4ce65", 50);
-    lines(section.creditLines, "25px " + font, "#d8dfeb", 42);
-    y += 36;
-    ctx.fillStyle = "rgba(232,199,115,.4)"; ctx.fillRect(390, y, 300, 1);
-    y += 28;
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image export failed")), "image/png"));
+}
+
+/** Phones get their share sheet, which offers "Save Image" and messaging apps; a file download is awkward or blocked there.
+ * Returns what happened, so the page never says an image was saved when the sheet was closed. */
+async function saveCard(card: Card): Promise<"shared" | "downloaded" | "cancelled"> {
+  const blob = await drawCard(card);
+  const name = "Siamsil-2027-" + card.selection.reference.id + ".png";
+  const file = new File([blob], name, { type: "image/png" });
+  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return "shared";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+      // Any other refusal: fall through to an ordinary download.
+    }
   }
-  lines([english ? "Read all available editions at" : "Read the verse at"], "25px Arial, sans-serif", "#e1e6f0", 38);
-  lines(linkLines, "25px Arial, sans-serif", "#e1e6f0", 38);
-  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image export failed")), "image/png"));
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
-  anchor.href = url; anchor.download = "Siamsil-2027-" + card.selection.reference.id + ".png";
+  anchor.href = url; anchor.download = name;
   document.body.appendChild(anchor); anchor.click(); anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return "downloaded";
 }
 
 const LANG_TAGS: Record<VerseLanguage, string> = { zomi: "ctd", english: "en", burmese: "my" };
@@ -193,7 +207,7 @@ export default function NewYearVerse({ initialSelection }: { initialSelection: S
   async function download() {
     if (!card || downloading) return;
     setDownloading(true); setActionMessage("");
-    try { await downloadCard(card); setActionMessage("Your image is ready to save."); }
+    try { if (await saveCard(card) === "downloaded") setActionMessage("The image was sent to your downloads."); }
     catch { setActionMessage("The image could not be created. Please try again, or share the verse link."); }
     finally { setDownloading(false); }
   }
@@ -216,28 +230,30 @@ export default function NewYearVerse({ initialSelection }: { initialSelection: S
           <div className={styles.content} aria-busy={busy} aria-live="polite">
             {problem && <StatusNotice className={styles.notice} compact problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
             {card ? <>
+              <h2 className={styles.reference}>{referenceNames(card).map((label, index) => <span key={label}>{index > 0 && " · "}{label}</span>)}</h2>
               <div className={styles.passages}>
                 {card.passages.map(passage => <article className={styles.passage} key={passage.language}>
-                  <div className={styles.edition}><span>{LANGUAGE_LABELS[passage.language]}</span><span>{passage.version.abbreviation}</span></div>
                   <blockquote className={styles.verse} lang={LANG_TAGS[passage.language]}>{passage.text}</blockquote>
-                  <Link className={styles.reference} href={passage.bibleUrl} lang={LANG_TAGS[passage.language]}>{passage.label}</Link>
-                  <p className={styles.credit}>{passage.version.name}{passage.version.copyright && <> · {passage.version.copyright}</>}</p>
+                  <Link className={styles.edition} href={passage.bibleUrl} aria-label={`${LANGUAGE_LABELS[passage.language]} · ${passage.version.abbreviation}: read ${passage.label} in the Bible`}>
+                    {LANGUAGE_LABELS[passage.language]} · {passage.version.abbreviation}
+                  </Link>
                 </article>)}
               </div>
               {card.missing.length > 0 && <p className={styles.note}>{card.missing.map(language => LANGUAGE_LABELS[language]).join(", ")} {card.missing.length === 1 ? "edition is" : "editions are"} unavailable for this verse. <button type="button" className={styles.textButton} disabled={busy || downloading} onClick={() => void receive(card.selection)}>Retry</button></p>}
             </> : !problem && <p className={styles.prompt}>{busy ? "Finding your verse…" : "Begin the year with a verse to reflect on, in Zomi, English and Burmese."}</p>}
           </div>
-          <div className={styles.actions}>
-            {card ? <>
-              <div className={styles.shareActions}>
-                <button type="button" className={styles.primary} disabled={busy || downloading} onClick={() => void download()}>{downloading ? "Creating image…" : "Save verse card"}</button>
-                <button type="button" className={styles.secondary} disabled={busy || downloading} onClick={() => void share()}>Share verse link</button>
-              </div>
-              {card.passages.some(passage => !canExportText(passage.version)) && <p className={styles.note}>The saved image includes references for display-only editions. The shared link opens the full available verses.</p>}
-              {manualLink && <label className={styles.linkLabel}>Shareable link<input readOnly value={typeof window === "undefined" ? card.sharePath : new URL(card.sharePath, window.location.origin).href} onFocus={event => event.currentTarget.select()} /></label>}
-              <button type="button" className={styles.textButton} disabled={busy || downloading} onClick={receiveAnother}>Receive another verse</button>
-            </> : <button type="button" className={styles.primary} disabled={busy} onClick={receiveAnother}>{busy ? "Finding your verse…" : "Receive my verse"}</button>}
+          {card && <div className={styles.details}>
+            {card.passages.map(passage => <p key={passage.language}>{passage.version.name}{passage.version.copyright && <> · {passage.version.copyright}</>}</p>)}
+            {card.passages.some(passage => !canExportText(passage.version)) && <p>The picture shows full text only for editions free to copy, and names the others. The link opens every verse.</p>}
+          </div>}
+          <div className={styles.actions} data-revealed={Boolean(card)}>
             {actionMessage && <p role="status" className={styles.note}>{actionMessage}</p>}
+            {manualLink && card && <label className={styles.linkLabel}>Shareable link<input readOnly value={typeof window === "undefined" ? card.sharePath : new URL(card.sharePath, window.location.origin).href} onFocus={event => event.currentTarget.select()} /></label>}
+            {card ? <>
+              <button type="button" className={styles.primary} disabled={busy || downloading} onClick={() => void share()}>Share</button>
+              <button type="button" className={styles.secondary} disabled={busy || downloading} onClick={() => void download()}>{downloading ? "Creating…" : "Save picture"}</button>
+              <button type="button" className={styles.secondary} disabled={busy || downloading} onClick={receiveAnother}>Another verse</button>
+            </> : <button type="button" className={styles.primary} disabled={busy} onClick={receiveAnother}>{busy ? "Finding your verse…" : "Receive my verse"}</button>}
           </div>
         </div>
         <footer className={styles.footer}>siamsil.org</footer>

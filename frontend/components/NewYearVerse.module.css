@@ -80,7 +80,7 @@
   padding: clamp(22px, 5vh, 64px) 0;
   text-align: center;
 }
-.card[data-revealed="true"] { justify-content: flex-start; padding-top: clamp(16px, 3vh, 30px); }
+.card[data-revealed="true"] { justify-content: flex-start; padding: 8px 0 0; }
 .hero { margin-bottom: 22px; }
 .cross {
   display: grid;
@@ -118,13 +118,16 @@
   font-size: clamp(84px, 21vw, 144px);
   font-weight: 600;
   line-height: 1.03;
-  letter-spacing: -.045em;
+  letter-spacing: -.03em;
+  font-variant-numeric: lining-nums;
   text-shadow: 0 4px 36px rgba(245,212,136,.18);
 }
-.card[data-revealed="true"] .cross { width: 42px; height: 42px; margin-bottom: 12px; }
-.card[data-revealed="true"] .cross svg { width: 21px; height: 21px; }
-.card[data-revealed="true"] .year { font-size: clamp(58px, 14vw, 90px); }
-.card[data-revealed="true"] .title { font-size: clamp(24px, 4vw, 32px); }
+/* Once a verse is shown, the greeting becomes one line so Scripture starts near the top. */
+.card[data-revealed="true"] .cross, .card[data-revealed="true"] .rule { display: none; }
+.card[data-revealed="true"] .hero { margin-bottom: 14px; }
+.card[data-revealed="true"] .greeting { margin-bottom: 4px; }
+.card[data-revealed="true"] .title { font-size: 22px; letter-spacing: 0; }
+.card[data-revealed="true"] .year { display: inline; font-size: inherit; letter-spacing: 0; text-shadow: none; }
 .rule { width: 88px; height: 1px; background: #e8c773; margin: 20px auto 0; }
 .prompt { max-width: 350px; margin: 0 auto; color: #e2e9f3; font-size: 16px; line-height: 1.65; }
 .passages {
@@ -136,24 +139,24 @@
   box-shadow: 0 20px 60px rgba(0,0,0,.24);
   padding: 0 clamp(14px, 4vw, 32px);
 }
-.passage { padding: clamp(18px, 4vw, 28px) 0; min-width: 0; }
+.passage { padding: 18px 0 8px; min-width: 0; }
 .passage + .passage { border-top: 1px solid rgba(237,205,135,.28); }
+/* The edition under each verse is also the way into that chapter. */
 .edition {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin: 0 0 10px;
+  min-height: 44px;
+  padding: 0 10px;
   color: #f5d488;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: .11em;
-  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: rgba(245,212,136,.5);
+  text-underline-offset: 4px;
 }
-.edition span + span { padding-left: 9px; border-left: 1px solid #9a8554; letter-spacing: .04em; }
 .verse {
-  margin: 0 auto 6px;
+  margin: 0 auto 2px;
   color: #fff;
   font-family: var(--font-playfair), Georgia, serif;
   font-size: clamp(18px, 4.9vw, 24px);
@@ -161,33 +164,44 @@
   line-height: 1.58;
   white-space: pre-wrap;
   word-break: normal;
+  text-wrap: pretty;
 }
-.verse:lang(my), .reference:lang(my) {
+.verse:lang(my) {
   font-family: "Noto Sans Myanmar", "Myanmar Sangam MN", "Myanmar Text", system-ui, sans-serif;
   line-height: 1.95;
 }
 .verse:lang(my) { font-size: clamp(16px, 4.8vw, 21px); }
+.reference span { white-space: nowrap; }
 .reference {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  color: #f5d488;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  font-size: 16px;
+  margin: 0 0 14px;
+  color: #fff;
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: clamp(22px, 6.4vw, 28px);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
+  font-variant-numeric: lining-nums;
 }
-.credit { margin: 0; color: #c9d4e4; font-size: 12px; line-height: 1.6; }
+.details { margin: 16px 0 20px; color: #c9d4e4; font-size: 12px; line-height: 1.6; }
+.details p { margin: 0 0 4px; }
 .actions {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 22px auto 0;
   width: min(100%, 440px);
 }
-.shareActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.actions > button { flex: 1 1 0; }
+.actions .note, .actions .linkLabel { flex: 1 1 100%; margin: 0; }
+/* With a verse on screen the buttons stay in reach at the bottom, however long the passages are. */
+.actions[data-revealed="true"] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+  margin-top: auto;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(8,20,33,0), #081421 14px);
+}
 .primary, .secondary, .textButton {
   min-height: 48px;
   padding: 10px 14px;
@@ -200,6 +214,7 @@
   line-height: 1.35;
 }
 .primary { background: #ebc978; color: #111b2b; box-shadow: 0 5px 24px rgba(229,192,114,.14); font-size: 16px; }
+.passage { scroll-margin-bottom: 96px; }
 .primary:hover:not(:disabled) { background: #f5d890; }
 .secondary { color: #f7e4b0; border-color: #a18a58; background: #172941; }
 .secondary:hover:not(:disabled) { background: #20344d; }
@@ -210,7 +225,7 @@
   text-underline-offset: 3px;
 }
 .primary:disabled, .secondary:disabled, .textButton:disabled { cursor: wait; opacity: .72; }
-.back:focus-visible, .reference:focus-visible, .primary:focus-visible, .secondary:focus-visible, .textButton:focus-visible, .linkLabel input:focus-visible {
+.back:focus-visible, .edition:focus-visible, .primary:focus-visible, .secondary:focus-visible, .textButton:focus-visible, .linkLabel input:focus-visible {
   outline: 2px solid #f5d488;
   outline-offset: 3px;
 }
@@ -234,8 +249,6 @@
   .top { grid-template-columns: auto 1fr; gap: 12px; }
   .topSpacer { display: none; }
   .brand { text-align: right; font-size: 10px; letter-spacing: .07em; }
-  .card { padding-bottom: 26px; }
   .hero { margin-bottom: 18px; }
-  .card[data-revealed="true"] .hero { margin-bottom: 15px; }
-  .shareActions { grid-template-columns: 1fr; }
+  .actions .secondary { padding-inline: 6px; }
 }
