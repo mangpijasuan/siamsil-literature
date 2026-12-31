@@ -39,15 +39,15 @@ export const SITE_LINKS = [
 
 /**
  * The phone tab bar (components/BottomNav.tsx): the five places people go most. Each tab also lights up for the pages
- * under it (`match`). Everything else is in the header's Menu.
+ * under it (`match`). Everything else, My Workspace included, is in the header's Menu.
  */
 export const TAB_BAR = [
   { label: "Dictionary", href: "/zomidictionary", match: ["/zomidictionary"] },
   { label: "Translate", href: "/zomitranslate", match: ["/zomitranslate"] },
   // Bible in the middle, the easiest place to reach with a thumb (owner's choice).
   { label: "Bible", href: "/bible", match: ["/bible"] },
-  { label: "Library", href: "/library", match: ["/library", "/songs", "/learning"] },
-  { label: "Workspace", href: "/workspace", match: ["/workspace", "/profile"] },
+  { label: "Songs", href: "/songs", match: ["/songs"] },
+  { label: "Library", href: "/library", match: ["/library", "/learning"] },
 ] as const;
 
 /** The tab for a page, or null (the home page, About, a 404 and the like light up no tab). */

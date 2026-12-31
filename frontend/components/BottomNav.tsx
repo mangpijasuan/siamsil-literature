@@ -3,28 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconBook, IconCross, IconLibrary, IconTranslate } from "./Icons";
+import { IconBook, IconCross, IconLibrary, IconMusic, IconTranslate } from "./Icons";
 import { TAB_BAR, activeTab, hidesTabBar } from "@/lib/literature";
 import { isTextEntry } from "@/lib/commandSearch";
-
-function IconWorkspace({ size = 22, filled = false }: { size?: number; filled?: boolean }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-      <path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1Z" />
-    </svg>
-  );
-}
 
 const ICONS: Record<string, (props: { size?: number; filled?: boolean }) => React.ReactNode> = {
   "/zomidictionary": IconBook,
   "/bible": IconCross,
   "/zomitranslate": IconTranslate,
+  "/songs": IconMusic,
   "/library": IconLibrary,
-  "/workspace": IconWorkspace,
 };
 
 /**
- * The phone tab bar: Dictionary, Bible, Translate, Library and Workspace, one tap away on every page (phones only; wider
+ * The phone tab bar: Dictionary, Translate, Bible, Songs and Library, one tap away on every page (phones only; wider
  * screens have the header and the tool rail). It steps aside while the keyboard is open, so it never sits on top of it.
  */
 export default function BottomNav() {

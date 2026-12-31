@@ -30,13 +30,12 @@ test("the header, the phone menu and the tool rail are all built from TOOL_GROUP
 });
 
 test("the phone tab bar has five tabs, each a real page, and lights up the right one", () => {
-  assert.deepEqual(TAB_BAR.map(({ label }) => label), ["Dictionary", "Translate", "Bible", "Library", "Workspace"]);
+  assert.deepEqual(TAB_BAR.map(({ label }) => label), ["Dictionary", "Translate", "Bible", "Songs", "Library"]);
   assert.equal(activeTab("/zomidictionary"), "/zomidictionary");
   assert.equal(activeTab("/bible/search"), "/bible");
-  assert.equal(activeTab("/songs"), "/library", "Songs sits under Library");
+  assert.equal(activeTab("/songs"), "/songs");
   assert.equal(activeTab("/learning/citizenship"), "/library", "Learn sits under Library");
-  assert.equal(activeTab("/workspace"), "/workspace");
-  for (const path of ["/", "/about", "/pricing", "/chat", "/nope", "/bibles"]) assert.equal(activeTab(path), null, path);
+  for (const path of ["/", "/about", "/pricing", "/chat", "/nope", "/bibles", "/workspace"]) assert.equal(activeTab(path), null, path);
   assert.ok(hidesTabBar("/chat") && !hidesTabBar("/bible") && !hidesTabBar("/"));
 });
 
@@ -44,4 +43,14 @@ test("the tab bar is on every public page, including the 404 page, through the s
   const shell = read("components/SidebarNav.tsx");
   assert.equal(shell.match(/<BottomNav \/>/g)?.length, 2, "both the website and tool layouts render it");
   assert.ok(!read("app/not-found.tsx").includes("BottomNav"), "the 404 page gets it from the shell, not twice");
+});
+
+test("My Workspace is in the phone menu, since it has no tab", () => {
+  assert.match(read("components/PublicHeader.tsx"), /<Link href="\/workspace"[^>]*>My Workspace<\/Link>\}\s*<\/div>\s*<\/nav>/);
+});
+
+test("the Bible bar sticks to the very top, so verses never show above it", () => {
+  const css = read("app/(public)/bible/bible.css");
+  const tops = [...css.matchAll(/\.sb-toolbar \{([^}]*)\}/g)].flatMap(([, body]) => [...body.matchAll(/(?:^|[\s;])top:\s*([^;]+);/g)].map(([, top]) => top));
+  assert.deepEqual(tops, ["0"]);
 });
