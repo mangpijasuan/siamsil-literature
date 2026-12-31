@@ -37,7 +37,7 @@ from speech.schemas import (
     SpeakerOut,
 )
 
-router = APIRouter(prefix="/speech", tags=["speech"], dependencies=[Depends(rate_limited("speech", 120))])
+router = APIRouter(prefix="/speech", tags=["speech"], dependencies=[Depends(rate_limited("speech", 120, cap_partners=True))])
 
 administrator = require_roles(RoleName.ADMINISTRATOR.value)
 reader = require_roles(RoleName.ADMINISTRATOR.value, RoleName.EDITOR.value)

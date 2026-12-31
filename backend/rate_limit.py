@@ -96,22 +96,29 @@ def check_ip_limit(request: Request, bucket: str, per_minute: int) -> None:
         )
 
 
-def rate_limited(bucket: str, per_minute: int | None = None, *, multiplier: int = 1):
+def rate_limited(bucket: str, per_minute: int | None = None, *, multiplier: int = 1, cap_partners: bool = False):
     """FastAPI dependency enforcing SIAMSIL_RATE_LIMIT_PER_MINUTE for one bucket of routes, per client address, or a
-    partner application's own allowance when it sends its key (SIAMSIL_PARTNER_KEYS)."""
+    partner application's own allowance when it sends its key (SIAMSIL_PARTNER_KEYS).
+
+    `per_minute` holds one route below the general limit. It binds anonymous callers: a partner keeps the allowance the
+    owner issued with its key (`partner_key.py --per-minute`), so a 600 a minute key is not cut to 20 on a route that is
+    only costly for anonymous traffic. Routes that write or sign people in (feedback, identity, speech) set
+    `cap_partners`, so their cap holds for every caller."""
 
     def dependency(request: Request) -> None:
         known = partner(request)
         if known is not None:
             client, limit = f"partner:{known[0]}", known[1]
+            if per_minute is not None and cap_partners:
+                limit = min(limit, per_minute)
         else:
             base_limit = get_settings().rate_limit_per_minute
             if base_limit <= 0:
                 return
             limit = base_limit * max(1, multiplier)
             client = request.client.host if request.client else "unknown"
-        if per_minute is not None:
-            limit = min(limit, per_minute)
+            if per_minute is not None:
+                limit = min(limit, per_minute)
         retry_after = limiter.hit(client, bucket, limit)
         if retry_after is not None:
             raise HTTPException(
@@ -120,4 +127,8 @@ def rate_limited(bucket: str, per_minute: int | None = None, *, multiplier: int 
                 headers={"Retry-After": str(retry_after)},
             )
 
+    # Read by tests that pin which routes cap partners (backend/tests/test_partner_api.py).
+    dependency.bucket = bucket  # type: ignore[attr-defined]
+    dependency.per_minute = per_minute  # type: ignore[attr-defined]
+    dependency.cap_partners = cap_partners  # type: ignore[attr-defined]
     return dependency

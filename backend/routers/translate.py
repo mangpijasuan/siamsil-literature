@@ -303,7 +303,7 @@ def get_feedback_session() -> Iterator[Session]:
 @router.post(
     "/feedback",
     response_model=FeedbackResponse,
-    dependencies=[Depends(rate_limited("feedback", 10))],
+    dependencies=[Depends(rate_limited("feedback", 10, cap_partners=True))],
     summary="Send feedback on an experimental translation (Good, or a suggested edit)",
 )
 def send_feedback(body: FeedbackRequest, session: Session = Depends(get_feedback_session)) -> FeedbackResponse:

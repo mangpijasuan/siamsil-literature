@@ -15,7 +15,7 @@ from identity.service import IdentityDatabaseUnavailableError, IdentityService, 
 from rate_limit import rate_limited
 
 
-router = APIRouter(prefix="/identity", tags=["identity"], dependencies=[Depends(rate_limited("identity", 60))])
+router = APIRouter(prefix="/identity", tags=["identity"], dependencies=[Depends(rate_limited("identity", 60, cap_partners=True))])
 
 
 @router.get("/me", response_model=IdentityResponse)
