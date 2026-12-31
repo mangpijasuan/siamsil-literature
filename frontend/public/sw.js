@@ -53,15 +53,23 @@ async function page(request) {
     var type = response.headers.get("Content-Type") || "";
     if (response.ok && response.type === "basic" && type.indexOf("text/html") === 0) {
       await cache.delete(request, { ignoreVary: true });
-      await cache.put(request, response.clone());
-      trimPages(cache);
+      await cache.put(request, response.clone()).catch(function () {});
+      trimPages(cache).catch(function () {});
     }
     return response;
   });
   try {
     if (!saved) return await live;
     // With a saved copy, a very slow network falls back to it after a while (and the live copy still updates it).
-    return await Promise.race([live, new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, NETWORK_TIMEOUT_MS); })]);
+    var timer;
+    try {
+      return await Promise.race([
+        live,
+        new Promise(function (_, reject) { timer = setTimeout(function () { reject(new Error("timeout")); }, NETWORK_TIMEOUT_MS); }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
   } catch {
     if (saved) return saved;
     var offline = await cache.match("/offline");
@@ -74,7 +82,7 @@ async function staticFile(request) {
   var saved = await cache.match(request);
   if (saved) return saved;
   var response = await fetch(request);
-  if (response.ok) cache.put(request, response.clone());
+  if (response.ok) cache.put(request, response.clone()).catch(function () {});
   return response;
 }
 
@@ -82,7 +90,7 @@ async function asset(request) {
   var cache = await caches.open(R.STATIC_CACHE);
   var saved = await cache.match(request);
   var live = fetch(request).then(function (response) {
-    if (response.ok && response.type === "basic") cache.put(request, response.clone());
+    if (response.ok && response.type === "basic") cache.put(request, response.clone()).catch(function () {});
     return response;
   }).catch(function () { return saved; });
   return saved || live;

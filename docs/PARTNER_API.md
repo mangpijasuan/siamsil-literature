@@ -51,4 +51,11 @@ server address and share one visitor's allowance. With a key, the application ge
    send it on every request as the `X-Siamsil-Key` header.
 
 A request with a key that matches no entry is refused with 401. To revoke a key, remove its entry and redeploy. The
-allowance is per route group (translate, search, assistant) and per API process, like the anonymous limit.
+allowance is per route group (dictionary, Bible, translate, search, assistant and so on) and per API process, like the
+anonymous limit.
+
+Some routes also hold visitors to a lower limit of their own: Bible search (60 a minute) and experimental translation
+(20 a minute). A key's allowance is not cut down to those; it applies in full. Experimental translation still runs at most
+two requests at a time for everyone, and answers 503 with `Retry-After` when both slots are busy, so retry after that
+delay. Routes that write or sign people in keep their limit for every caller, partners included: translation feedback
+(10 a minute), identity (60) and speech (120). The per-address check that runs before sign-in (60 a minute) is also unchanged.

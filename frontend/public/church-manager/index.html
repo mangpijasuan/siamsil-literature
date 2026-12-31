@@ -10,12 +10,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<script src="theme.js?v=2.4.0"></script>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="siamsil-theme.css?v=2.4.0">
-<script src="qr.js" defer></script>
-<script src="learning.js" defer></script>
-<script src="app.js" defer></script>
+<script src="theme.js?v=2.5.0"></script>
+<link rel="stylesheet" href="style.css?v=2.5.0">
+<link rel="stylesheet" href="siamsil-theme.css?v=2.5.0">
+<script src="qr.js?v=2.5.0" defer></script>
+<script src="learning.js?v=2.5.0" defer></script>
+<script src="app.js?v=2.5.0" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#screen">Skip to content</a>
@@ -33,6 +33,6 @@
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="dialog"><div id="dialog-content"></div></dialog>
 <section id="print-sheet"></section>
-<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script src="register-sw.js?v=2.5.0" defer></script>
 </body>
 </html>

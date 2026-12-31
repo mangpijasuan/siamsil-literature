@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_URL } from "@/lib/site";
+import PageBand from "@/components/PageBand";
+import styles from "./ZomiLanguage.module.css";
 
 const title = "Zomi Language (Zopau and Tedim Chin)";
 const description = "A reference guide to Zomi as used on Siamsil, covering spoken Zopau, the Zolai literary tradition, and the language known as Tedim Chin.";
@@ -8,7 +9,7 @@ const description = "A reference guide to Zomi as used on Siamsil, covering spok
 export const metadata: Metadata = {
   title,
   description,
-  ...(SITE_URL ? { alternates: { canonical: `${SITE_URL}/zomi-language` } } : {}),
+  alternates: { canonical: "/zomi-language" },
   openGraph: { type: "article", title, description, siteName: "Siamsil" },
 };
 
@@ -26,36 +27,34 @@ function Citations({ numbers }: { numbers: number[] }) {
 
 export default function ZomiLanguagePage() {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-      <article aria-labelledby="zomi-language-title" className="space-y-8 leading-relaxed">
-        <header className="space-y-4">
-          <h1 id="zomi-language-title" className="font-playfair text-4xl font-bold leading-tight sm:text-5xl">
-            {title}
-          </h1>
-          <p className="text-lg">
-            On Siamsil, <strong>Zomi</strong> refers to the language also known as <strong>Tedim Chin</strong> or{" "}
-            <strong>Tiddim Chin</strong>, a Kuki-Chin language of western Myanmar and northeastern India.
-            Its ISO 639-3 code is <code>ctd</code>. <Citations numbers={[1, 2]} />
-          </p>
-        </header>
+    <>
+      <PageBand kicker="Language guide" title={title} id="zomi-language-title" intro={description} />
+      <div className={styles.page}>
+        <div className={styles.layout}>
+          <nav aria-label="Article contents" className={styles.toc}>
+            <h2 className={styles.tocTitle}>Contents</h2>
+            <ul className={styles.tocList}>
+              <li><a href="#names">Names, scope, and identity</a></li>
+              <li><a href="#geography">Where Zopau is spoken</a></li>
+              <li><a href="#classification">Language family and local variation</a></li>
+              <li><a href="#pronunciation">Sound, tone, and pronunciation</a></li>
+              <li><a href="#grammar">Grammar in speech and writing</a></li>
+              <li><a href="#grammar-examples">Reading examples in a grammar</a></li>
+              <li><a href="#latin-script">The Latin writing tradition</a></li>
+              <li><a href="#pau-cin-hau">Pau Cin Hau and the Laipian tradition</a></li>
+              <li><a href="#literature">Zolai literature and translation</a></li>
+              <li><a href="#education">Education and public life</a></li>
+              <li><a href="#using-references">Using the references and building a record</a></li>
+              <li><a href="#references">References</a></li>
+            </ul>
+          </nav>
 
-        <nav aria-label="Article contents" className="space-y-3">
-          <h2 className="font-playfair text-2xl font-semibold">Contents</h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            <li><a className="underline" href="#names">Names, scope, and identity</a></li>
-            <li><a className="underline" href="#geography">Where Zopau is spoken</a></li>
-            <li><a className="underline" href="#classification">Language family and local variation</a></li>
-            <li><a className="underline" href="#pronunciation">Sound, tone, and pronunciation</a></li>
-            <li><a className="underline" href="#grammar">Grammar in speech and writing</a></li>
-            <li><a className="underline" href="#grammar-examples">Reading examples in a grammar</a></li>
-            <li><a className="underline" href="#latin-script">The Latin writing tradition</a></li>
-            <li><a className="underline" href="#pau-cin-hau">Pau Cin Hau and the Laipian tradition</a></li>
-            <li><a className="underline" href="#literature">Zolai literature and translation</a></li>
-            <li><a className="underline" href="#education">Education and public life</a></li>
-            <li><a className="underline" href="#using-references">Using the references and building a record</a></li>
-            <li><a className="underline" href="#references">References</a></li>
-          </ul>
-        </nav>
+          <article aria-labelledby="zomi-language-title" className={styles.article}>
+            <p className={styles.lead}>
+              On Siamsil, <strong>Zomi</strong> refers to the language also known as <strong>Tedim Chin</strong> or{" "}
+              <strong>Tiddim Chin</strong>, a Kuki-Chin language of western Myanmar and northeastern India.
+              Its ISO 639-3 code is <span className="font-semibold">ctd</span>. <Citations numbers={[1, 2]} />
+            </p>
 
         <section id="names" className="scroll-mt-24 space-y-4">
           <h2 className="font-playfair text-2xl font-semibold">Names, scope, and identity</h2>
@@ -314,8 +313,8 @@ export default function ZomiLanguagePage() {
         </section>
 
         <section id="references" className="scroll-mt-24 space-y-3">
-          <h2 className="font-playfair text-2xl font-semibold">References</h2>
-          <ol className="list-decimal space-y-2 pl-6">
+          <h2>References</h2>
+          <ol className={styles.references}>
             <li id="source-1" className="scroll-mt-24">
               <a className="underline" href="https://hdl.handle.net/10108/88511">Kosei Otsuka (2014). “Tiddim Chin.” Grammatical Sketches from the Field, vol. 2, pp. 109–141.</a>
             </li>
@@ -397,12 +396,14 @@ export default function ZomiLanguagePage() {
           </ol>
         </section>
 
-        <nav aria-label="Explore Zomi on Siamsil" className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link className="underline" href="/zomidictionary">Zomi dictionary</Link>
-          <Link className="underline" href="/learning">Zomi lessons</Link>
-          <Link className="underline" href="/library">Siamsil Library</Link>
+        <nav aria-label="Explore Zomi on Siamsil" className={styles.explore}>
+          <Link href="/zomidictionary">Zomi dictionary</Link>
+          <Link href="/learning">Zomi lessons</Link>
+          <Link href="/library">Siamsil Library</Link>
         </nav>
-      </article>
-    </div>
+          </article>
+        </div>
+      </div>
+    </>
   );
 }

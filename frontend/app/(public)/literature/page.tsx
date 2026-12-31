@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconAI, IconAcademic, IconArrow, IconBook, IconCross, IconChurch, IconInfo, IconLibrary, IconMusic, IconTranslate } from "@/components/Icons";
-import HomeFooter from "@/components/HomeFooter";
 import HomeApiPreview from "@/components/HomeApiPreview";
 import HomeHeroSearch from "@/components/HomeHeroSearch";
 import PublishingPreview from "@/components/PublishingPreview";
@@ -102,10 +101,12 @@ export default async function Home() {
           <div className="sl-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sl-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
           <div className="sl-ctas"><Link className="sl-btn sl-btn-primary" href="/zomidictionary">Explore the dictionary</Link><a className="sl-btn sl-btn-outline" href="#api">See the API</a><Link className="sl-btn sl-btn-outline" href="/bible/new-year">New Year 2027 Verse</Link></div>
         </div>
-        <aside className="sl-ledger" aria-labelledby="sl-ledger-title">
-          <h2 id="sl-ledger-title" className="sl-ledger-title">Siamsil in numbers</h2>
-          <dl>{figures.map(({ value, label, live }) => <div className="sl-ledger-row" key={label}><dt>{label}</dt><dd className={live ? "sl-figure" : "sl-figure sl-figure-text"}>{value}</dd></div>)}</dl>
-        </aside>
+        {stats.length > 0 ? (
+          <aside className="sl-ledger" aria-labelledby="sl-ledger-title">
+            <h2 id="sl-ledger-title" className="sl-ledger-title">Siamsil in numbers</h2>
+            <dl>{figures.map(({ value, label, live }) => <div className="sl-ledger-row" key={label}><dt>{label}</dt><dd className={live ? "sl-figure" : "sl-figure sl-figure-text"}>{value}</dd></div>)}</dl>
+          </aside>
+        ) : null}
       </div>
     </section>
     <div className="sl-content">
@@ -170,6 +171,5 @@ export default async function Home() {
         </div>
       </section>
     </div>
-    <HomeFooter />
   </div>;
 }

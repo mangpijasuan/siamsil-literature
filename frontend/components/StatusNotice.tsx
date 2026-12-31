@@ -19,6 +19,8 @@ type Props = {
   retryLabel?: string;
   /** Smaller notice for use inside a panel or a column. */
   compact?: boolean;
+  /** Heading element for the title (defaults to paragraph for inline notices; pass 'h1' on standalone 404 pages). */
+  headingLevel?: "h1" | "h2" | "p";
   className?: string;
 };
 
@@ -33,7 +35,7 @@ const ICON_PATHS: Record<NoticeTone, ReactNode> = {
 };
 
 /** One look for every error, empty and unavailable state: an icon, a short title, one sentence, and what to do next. */
-export default function StatusNotice({ problem, tone, title, children, actions, onRetry, retryLabel = "Try again", compact = false, className }: Props) {
+export default function StatusNotice({ problem, tone, title, children, actions, onRetry, retryLabel = "Try again", compact = false, headingLevel = "p", className }: Props) {
   const router = useRouter();
   const [retrying, startRetry] = useTransition();
   const kind: NoticeTone = tone ?? problem?.kind ?? "info";
@@ -41,6 +43,7 @@ export default function StatusNotice({ problem, tone, title, children, actions, 
   const body = children ?? problem?.message;
   const canRetry = Boolean(onRetry) || Boolean(problem?.retry);
   const isFailure = kind !== "empty" && kind !== "info";
+  const Heading = headingLevel;
 
   const retry = () => {
     if (onRetry) onRetry();
@@ -62,7 +65,7 @@ export default function StatusNotice({ problem, tone, title, children, actions, 
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{ICON_PATHS[kind]}</svg>
       </span>
       <div className="status-notice-body">
-        {heading ? <p className="status-notice-title">{heading}</p> : null}
+        {heading ? <Heading className="status-notice-title">{heading}</Heading> : null}
         {body ? <div className="status-notice-message">{body}</div> : null}
         {kind === "offline" && canRetry ? <p className="status-notice-hint">Siamsil will try again when you&apos;re back online.</p> : null}
         {canRetry || actions ? (

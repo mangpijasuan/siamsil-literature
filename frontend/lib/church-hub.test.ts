@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createContext, runInContext, runInNewContext } from "node:vm";
 import { APPEARANCE_BOOT_SCRIPT } from "./appearance.ts";
@@ -59,7 +59,7 @@ test("offline worker only intercepts Church Hub shell files and removes its own 
   runInNewContext(read("sw.js"), {
     URL,
     self: { registration: { scope }, clients: { claim: () => Promise.resolve() }, addEventListener: (name: string, cb: (event: WorkerEvent) => void) => handlers.set(name, cb) },
-    caches: { keys: () => Promise.resolve(["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0", "cmm-v2.4.0", "unrelated-app"]), delete: (name: string) => { removed.push(name); return Promise.resolve(true); } },
+    caches: { keys: () => Promise.resolve(["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0", "cmm-v2.4.0", "cmm-v2.5.0", "unrelated-app"]), delete: (name: string) => { removed.push(name); return Promise.resolve(true); } },
   });
   let intercepted = false;
   let activation: Promise<unknown> | undefined;
@@ -69,12 +69,18 @@ test("offline worker only intercepts Church Hub shell files and removes its own 
   assert.equal(intercepted, false);
   handlers.get("activate")?.(event(scope));
   await activation;
-  assert.deepEqual(removed, ["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0"]);
+  assert.deepEqual(removed, ["cmm-v2.1.0", "cmm-v2.2.0", "cmm-v2.3.0", "cmm-v2.4.0"]);
 });
 
 test("every file the page loads is in the offline shell under the same address", () => {
-  const shell = read("sw.js").match(/const SHELL=\[(.*?)\]/)?.[1] ?? "";
+  const shellText = read("sw.js").match(/const SHELL=\[(.*?)\]/)?.[1] ?? "";
+  const entries = [...shellText.matchAll(/'([^']+)'/g)].map(match => match[1]);
+  assert.ok(!entries.includes("./"), "sw.js must not precache ./ which redirects to 404 under Next.js");
+  for (const entry of entries) {
+    const file = entry.split("?")[0];
+    assert.ok(existsSync(new URL(`../public/church-manager/${file}`, import.meta.url)), `missing precache file: ${file}`);
+  }
   const loaded = [...read("index.html").matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|svg|webmanifest)(?:\?[^"]*)?)"/g)].map(match => match[1]);
   assert.ok(loaded.includes("siamsil-technologies.svg"));
-  for (const file of loaded) assert.ok(shell.includes(`'${file}'`), file);
+  for (const file of loaded) assert.ok(entries.includes(file), file);
 });

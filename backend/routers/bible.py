@@ -5,7 +5,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from api_schemas import (
     ApiErrorResponse,
@@ -18,25 +18,35 @@ from api_schemas import (
     BibleVersionSearchResponse,
     BibleVersionsResponse,
 )
+from http_contract import StructuredHTTPException
+from rate_limit import rate_limited
 from services.bible_lookup import BibleLookup, as_bible_verse
 from services.bible_versions import BibleVersions, get_bible_versions
 from services.data_loader import get_store
 
-router = APIRouter(prefix="/bible", tags=["bible"])
+router = APIRouter(prefix="/bible", tags=["bible"], dependencies=[Depends(rate_limited("bible", multiplier=2))])
 logger = logging.getLogger("siamsil.bible")
 
 
 @router.get("/books", response_model=BibleBooksResponse)
 def list_books():
-    store = get_store()
-    books = store.bible_books()
+    versions = get_bible_versions()
+    if versions.available:
+        with _database_errors_as_503():
+            books = BibleLookup(versions).books()
+    else:
+        books = get_store().bible_books()
     return {"count": len(books), "books": books}
 
 
-@router.get("/search", response_model=BibleSearchResponse)
+@router.get("/search", response_model=BibleSearchResponse, dependencies=[Depends(rate_limited("bible-search", 60))])
 def search_bible(q: str = Query(..., min_length=1, max_length=200), limit: int = Query(20, ge=1, le=100)):
-    store = get_store()
-    results = store.search_bible(q, limit)
+    versions = get_bible_versions()
+    if versions.available:
+        with _database_errors_as_503():
+            results = BibleLookup(versions).search_verses(q, limit)
+    else:
+        results = get_store().search_bible(q, limit)
     return {"query": q, "count": len(results), "results": results}
 
 
@@ -52,9 +62,13 @@ def random_verse():
 
 
 @router.get("/chapter", response_model=BibleChapterResponse)
-def get_chapter(book_id: int = Query(..., ge=1), chapter: int = Query(..., ge=1)):
-    store = get_store()
-    verses = store.bible_chapter(book_id, chapter)
+def get_chapter(book_id: int = Query(..., ge=1, le=66), chapter: int = Query(..., ge=1, le=150)):
+    versions = get_bible_versions()
+    if versions.available:
+        with _database_errors_as_503():
+            verses = BibleLookup(versions).chapter_verses(book_id, chapter)
+    else:
+        verses = get_store().bible_chapter(book_id, chapter)
     if not verses:
         raise HTTPException(status_code=404, detail="Chapter not found")
     return {
@@ -76,7 +90,7 @@ VERSION_ERRORS = {
 def _versions_or_503() -> BibleVersions:
     versions = get_bible_versions()
     if not versions.available:
-        raise HTTPException(status_code=503, detail="Bible versions are not loaded yet.")
+        raise StructuredHTTPException(503, "bible_versions_not_loaded", "Bible versions are not loaded yet.")
     return versions
 
 
@@ -85,8 +99,8 @@ def _database_errors_as_503():
     try:
         yield
     except sqlite3.Error as exc:
-        logger.error("Bible versions database error: %s", exc)
-        raise HTTPException(status_code=503, detail="Bible versions are unavailable.") from exc
+        logger.error("Bible versions database error type=%s", type(exc).__name__)
+        raise StructuredHTTPException(503, "database_unavailable", "Bible versions are unavailable.") from exc
 
 
 @router.get("/versions", response_model=BibleVersionsResponse, responses={503: VERSION_ERRORS[503]})
@@ -125,7 +139,12 @@ def get_version_chapter(
     return {"version": version, "book": book, "chapter": chapter, "verse_count": len(verses), "verses": verses}
 
 
-@router.get("/versions/{version_id}/search", response_model=BibleVersionSearchResponse, responses=VERSION_ERRORS)
+@router.get(
+    "/versions/{version_id}/search",
+    response_model=BibleVersionSearchResponse,
+    responses=VERSION_ERRORS,
+    dependencies=[Depends(rate_limited("bible-search", 60))],
+)
 def search_version(
     version_id: str = Path(..., pattern="^[a-z0-9_-]{1,32}$"),
     q: str = Query(..., min_length=2, max_length=100, description="Words to find (all must appear), or a phrase"),

@@ -17,6 +17,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -25,7 +26,9 @@ import release_contract as contract  # noqa: E402
 
 
 def check_health(url: str) -> dict:
-    if not url.startswith("https://") and not url.startswith("http://127.0.0.1") and not url.startswith("http://localhost"):
+    parsed = urllib.parse.urlsplit(url)
+    is_local = parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost", "::1"}
+    if parsed.scheme != "https" and not is_local:
         raise ValueError("Use an HTTPS URL for remote health checks")
     with urllib.request.urlopen(url.rstrip("/") + "/health/ready", timeout=20) as response:
         if response.status != 200:

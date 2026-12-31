@@ -1,5 +1,31 @@
 # Caddy gets and renews the HTTPS certificate by itself.
+# Strict-Transport-Security is intentionally omitted until approved (docs/WORK_QUEUE.md, O3).
 {$API_DOMAIN} {
 	encode gzip
-	reverse_proxy api:8000
+	request_body {
+		max_size 256KB
+	}
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers>Authorization delete
+				request>headers>X-Siamsil-Key delete
+				request>headers>Cookie delete
+			}
+		}
+	}
+	reverse_proxy api:8000 {
+		health_uri /health/ready
+		health_interval 15s
+		health_timeout 5s
+	}
 }

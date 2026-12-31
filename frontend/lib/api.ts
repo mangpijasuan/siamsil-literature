@@ -66,37 +66,56 @@ function resolveBaseUrl(): string {
   return typeof window === "undefined" ? SERVER_API_URL : CLIENT_API_URL;
 }
 
-async function fetchWithPolicy(request: Request): Promise<Response> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => {
-    controller.abort(new DOMException("Siamsil API request timed out", "TimeoutError"));
-  }, API_TIMEOUT_MS);
-  const forwardAbort = () => controller.abort(request.signal.reason);
-  if (request.signal.aborted) forwardAbort();
-  else request.signal.addEventListener("abort", forwardAbort, { once: true });
+type ClientOptions = {
+  accessToken?: string;
+  revalidate?: number;
+  visitorAddress?: string;
+};
 
-  try {
-    if (typeof window === "undefined" && request.method === "GET") {
+function makeFetchWithPolicy(revalidate?: number) {
+  return async function fetchWithPolicy(request: Request): Promise<Response> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      controller.abort(new DOMException("Siamsil API request timed out", "TimeoutError"));
+    }, API_TIMEOUT_MS);
+    const forwardAbort = () => controller.abort(request.signal.reason);
+    if (request.signal.aborted) forwardAbort();
+    else request.signal.addEventListener("abort", forwardAbort, { once: true });
+
+    try {
+      if (
+        typeof window === "undefined"
+        && request.method === "GET"
+        && revalidate !== undefined
+        && revalidate > 0
+        && !request.headers.has("authorization")
+        && !request.headers.has("x-forwarded-for")
+      ) {
+        return await fetch(request, {
+          signal: controller.signal,
+          next: { revalidate },
+        });
+      }
       return await fetch(request, {
+        cache: "no-store",
         signal: controller.signal,
-        next: { revalidate: 60 },
       });
+    } finally {
+      clearTimeout(timeout);
+      request.signal.removeEventListener("abort", forwardAbort);
     }
-    return await fetch(request, {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timeout);
-    request.signal.removeEventListener("abort", forwardAbort);
-  }
+  };
 }
 
-function apiClient(accessToken?: string) {
+function apiClient(options?: string | ClientOptions) {
+  const opts: ClientOptions = typeof options === "string" ? { accessToken: options } : (options ?? {});
+  const headers: Record<string, string> = {};
+  if (opts.accessToken) headers.Authorization = `Bearer ${opts.accessToken}`;
+  if (opts.visitorAddress) headers["X-Forwarded-For"] = opts.visitorAddress;
   return createClient<paths>({
     baseUrl: resolveBaseUrl(),
-    fetch: fetchWithPolicy,
-    headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+    fetch: makeFetchWithPolicy(opts.revalidate),
+    headers: Object.keys(headers).length ? headers : undefined,
   });
 }
 
@@ -121,7 +140,7 @@ async function expectData<T>(request: Promise<ApiResult<T>>, path: string): Prom
     });
   } catch (error) {
     if (error instanceof ApiError) throw error;
-    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+    const timedOut = (error instanceof DOMException || error instanceof Error) && error.name === "TimeoutError";
     throw new ApiError({
       message: timedOut
         ? "The Siamsil service took too long to respond."
@@ -161,15 +180,15 @@ type LearningGroupsResponse = components["schemas"]["LearningGroupsResponse"];
 type RoleAssignmentResponse = components["schemas"]["RoleAssignmentResponse"];
 
 export function getHealth(): Promise<HealthResponse> {
-  return expectData(apiClient().GET("/health"), "/health");
+  return expectData(apiClient({ revalidate: 60 }).GET("/health"), "/health");
 }
 
 export function searchDictionary(
   query: string,
-  options?: { letter?: string; direction?: "en-ctd" | "ctd-en"; limit?: number },
+  options?: { letter?: string; direction?: "en-ctd" | "ctd-en"; limit?: number; visitorAddress?: string },
 ): Promise<DictionarySearchResponse> {
   return expectData(
-    apiClient().GET("/api/v1/dictionary", {
+    apiClient({ visitorAddress: options?.visitorAddress }).GET("/api/v1/dictionary", {
       params: {
         query: {
           q: query,
@@ -183,31 +202,34 @@ export function searchDictionary(
   );
 }
 
-export function getDictionaryEntry(id: number): Promise<DictionaryEntry> {
+export function getDictionaryEntry(id: number, visitorAddress?: string): Promise<DictionaryEntry> {
   return expectData(
-    apiClient().GET("/api/v1/dictionary/{entry_id}", {
+    apiClient({ visitorAddress }).GET("/api/v1/dictionary/{entry_id}", {
       params: { path: { entry_id: id } },
     }),
     "/api/v1/dictionary/{entry_id}",
   );
 }
 
-export function getDictionaryLetters(): Promise<DictionaryLettersResponse> {
-  return expectData(apiClient().GET("/api/v1/dictionary/letters"), "/api/v1/dictionary/letters");
+export function getDictionaryLetters(visitorAddress?: string): Promise<DictionaryLettersResponse> {
+  return expectData(
+    apiClient({ revalidate: 60, visitorAddress }).GET("/api/v1/dictionary/letters"),
+    "/api/v1/dictionary/letters",
+  );
 }
 
 /** Zomi words starting with `prefix`, most used first (word completion). */
-export function suggestZomiWords(prefix: string, limit = 6): Promise<WordSuggestionsResponse> {
+export function suggestZomiWords(prefix: string, limit = 6, visitorAddress?: string): Promise<WordSuggestionsResponse> {
   return expectData(
-    apiClient().GET("/api/v1/words/suggest", { params: { query: { prefix, limit } } }),
+    apiClient({ visitorAddress }).GET("/api/v1/words/suggest", { params: { query: { prefix, limit } } }),
     "/api/v1/words/suggest",
   );
 }
 
 /** English dictionary headwords starting with `query` (word completion). */
-export function suggestDictionaryWords(query: string, limit = 6): Promise<DictionarySuggestionsResponse> {
+export function suggestDictionaryWords(query: string, limit = 6, visitorAddress?: string): Promise<DictionarySuggestionsResponse> {
   return expectData(
-    apiClient().GET("/api/v1/dictionary/suggest", { params: { query: { q: query, limit } } }),
+    apiClient({ visitorAddress }).GET("/api/v1/dictionary/suggest", { params: { query: { q: query, limit } } }),
     "/api/v1/dictionary/suggest",
   );
 }
@@ -220,9 +242,8 @@ export function searchTranslate(
   visitorAddress?: string,
 ): Promise<TranslationSearchResponse> {
   return expectData(
-    apiClient().GET("/api/v1/translate/search", {
+    apiClient({ visitorAddress }).GET("/api/v1/translate/search", {
       params: { query: direction ? { q: query, direction } : { q: query } },
-      ...(visitorAddress ? { headers: { "X-Forwarded-For": visitorAddress } } : {}),
     }),
     "/api/v1/translate/search",
   );
@@ -259,35 +280,40 @@ export function translateExperimental(
   );
 }
 
-export function getBibleBooks(): Promise<BibleBooksResponse> {
-  return expectData(apiClient().GET("/api/v1/bible/books"), "/api/v1/bible/books");
+export function getBibleBooks(visitorAddress?: string): Promise<BibleBooksResponse> {
+  return expectData(apiClient({ revalidate: 60, visitorAddress }).GET("/api/v1/bible/books"), "/api/v1/bible/books");
 }
 
-export function getBibleChapter(bookId: number, chapter: number): Promise<BibleChapterResponse> {
+export function getBibleChapter(bookId: number, chapter: number, visitorAddress?: string): Promise<BibleChapterResponse> {
   return expectData(
-    apiClient().GET("/api/v1/bible/chapter", {
+    apiClient({ visitorAddress }).GET("/api/v1/bible/chapter", {
       params: { query: { book_id: bookId, chapter } },
     }),
     "/api/v1/bible/chapter",
   );
 }
 
-export function getBibleVersions(): Promise<BibleVersionsResponse> {
-  return expectData(apiClient().GET("/api/v1/bible/versions"), "/api/v1/bible/versions");
+export function getBibleVersions(visitorAddress?: string): Promise<BibleVersionsResponse> {
+  return expectData(apiClient({ revalidate: 60, visitorAddress }).GET("/api/v1/bible/versions"), "/api/v1/bible/versions");
 }
 
-export function getBibleVersionBooks(versionId: string): Promise<BibleVersionBooksResponse> {
+export function getBibleVersionBooks(versionId: string, visitorAddress?: string): Promise<BibleVersionBooksResponse> {
   return expectData(
-    apiClient().GET("/api/v1/bible/versions/{version_id}/books", {
+    apiClient({ revalidate: 60, visitorAddress }).GET("/api/v1/bible/versions/{version_id}/books", {
       params: { path: { version_id: versionId } },
     }),
     "/api/v1/bible/versions/{version_id}/books",
   );
 }
 
-export function getBibleVersionChapter(versionId: string, bookId: number, chapter: number): Promise<BibleVersionChapter> {
+export function getBibleVersionChapter(
+  versionId: string,
+  bookId: number,
+  chapter: number,
+  visitorAddress?: string,
+): Promise<BibleVersionChapter> {
   return expectData(
-    apiClient().GET("/api/v1/bible/versions/{version_id}/chapter", {
+    apiClient({ visitorAddress }).GET("/api/v1/bible/versions/{version_id}/chapter", {
       params: { path: { version_id: versionId }, query: { book_id: bookId, chapter } },
     }),
     "/api/v1/bible/versions/{version_id}/chapter",
@@ -297,9 +323,10 @@ export function getBibleVersionChapter(versionId: string, bookId: number, chapte
 export function searchBibleVersion(
   versionId: string,
   params: { q: string; phrase?: boolean; bookId?: number; limit?: number; offset?: number },
+  visitorAddress?: string,
 ): Promise<BibleVersionSearch> {
   return expectData(
-    apiClient().GET("/api/v1/bible/versions/{version_id}/search", {
+    apiClient({ visitorAddress }).GET("/api/v1/bible/versions/{version_id}/search", {
       params: {
         path: { version_id: versionId },
         query: { q: params.q, phrase: params.phrase, book_id: params.bookId, limit: params.limit, offset: params.offset },
@@ -309,9 +336,9 @@ export function searchBibleVersion(
   );
 }
 
-export function searchBible(query: string): Promise<BibleSearchResponse> {
+export function searchBible(query: string, visitorAddress?: string): Promise<BibleSearchResponse> {
   return expectData(
-    apiClient().GET("/api/v1/bible/search", {
+    apiClient({ visitorAddress }).GET("/api/v1/bible/search", {
       params: { query: { q: query } },
     }),
     "/api/v1/bible/search",
@@ -319,23 +346,23 @@ export function searchBible(query: string): Promise<BibleSearchResponse> {
 }
 
 export function getLearningGroups(): Promise<LearningGroupsResponse> {
-  return expectData(apiClient().GET("/api/v1/learning/groups"), "/api/v1/learning/groups");
+  return expectData(apiClient({ revalidate: 60 }).GET("/api/v1/learning/groups"), "/api/v1/learning/groups");
 }
 
 export function getDailyVerse(): Promise<BibleVerse> {
-  return expectData(apiClient().GET("/api/v1/bible/random"), "/api/v1/bible/random");
+  return expectData(apiClient({ revalidate: 60 }).GET("/api/v1/bible/random"), "/api/v1/bible/random");
 }
 
-export function getWordOfDay(): Promise<DictionaryEntry> {
+export function getWordOfDay(visitorAddress?: string): Promise<DictionaryEntry> {
   return expectData(
-    apiClient().GET("/api/v1/dictionary/word-of-day"),
+    apiClient({ revalidate: 60, visitorAddress }).GET("/api/v1/dictionary/word-of-day"),
     "/api/v1/dictionary/word-of-day",
   );
 }
 
 /** The word of the day, or null when it is not available (it is optional page content). */
-export function getDailyWordOrNull(): Promise<DictionaryEntry | null> {
-  return getWordOfDay().catch(() => null);
+export function getDailyWordOrNull(visitorAddress?: string): Promise<DictionaryEntry | null> {
+  return getWordOfDay(visitorAddress).catch(() => null);
 }
 
 export function askSiamsil(message: string): Promise<AskResponse> {
@@ -347,7 +374,7 @@ export function askSiamsil(message: string): Promise<AskResponse> {
 
 export function getCurrentIdentity(accessToken: string): Promise<IdentityResponse> {
   return expectData(
-    apiClient(accessToken).GET("/api/v1/identity/me"),
+    apiClient({ accessToken }).GET("/api/v1/identity/me"),
     "/api/v1/identity/me",
   );
 }
@@ -368,6 +395,9 @@ export function grantUserRole(
 /** A short message for people, based on why a request failed. */
 export function describeApiError(error: unknown, subject: string): string {
   const status = error instanceof ApiError ? error.status : 0;
+  if (status === 503 && error instanceof ApiError && error.code === "database_unavailable") {
+    return `${subject} is temporarily unavailable. Please try again shortly.`;
+  }
   if (status === 503) {
     const hint = process.env.NODE_ENV === "development"
       ? " Build it with python3 ml_pipeline/scripts/build_language_db.py."
@@ -382,6 +412,14 @@ export function describeApiError(error: unknown, subject: string): string {
 
 /** The same failure as a title, message and retry flag, for the shared StatusNotice (components/StatusNotice.tsx). */
 export function describeApiProblem(error: unknown, subject: string): Problem {
+  if (error instanceof ApiError && error.status === 503 && error.code === "database_unavailable") {
+    return {
+      kind: "unavailable",
+      title: `${subject} is temporarily unavailable`,
+      message: "The database could not be reached right now. Please try again shortly.",
+      retry: true,
+    };
+  }
   const status = error instanceof ApiError ? error.status : 0;
   return problemForStatus(status, subject, process.env.NODE_ENV === "development");
 }

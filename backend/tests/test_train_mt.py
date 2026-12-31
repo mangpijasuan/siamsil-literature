@@ -162,7 +162,7 @@ class TrainHelpersTests(unittest.TestCase):
         for name, vocab in vocabularies.items():
             codec, model = Codec(Tokenizer(vocab), max_len=128), Model()
             model.calls = []
-            for direction, (src, tgt) in (("en-zomi", ("en", "ctd")), ("zomi-en", ("ctd", "en"))):
+            for _direction, (src, tgt) in (("en-zomi", ("en", "ctd")), ("zomi-en", ("ctd", "en"))):
                 translate_texts(model, codec, ["text"], src, tgt, torch.device("cpu"), 1, 1)
             self.assertEqual(model.calls, [(5, zomi_id[name]), (zomi_id[name], 5)], name)
 

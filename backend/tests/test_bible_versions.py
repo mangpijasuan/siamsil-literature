@@ -236,12 +236,56 @@ class ImportUsxTests(unittest.TestCase):
         broken.write_bytes(b"not a database")
         client = TestClient(app)
         with patch("routers.bible.get_bible_versions", return_value=BibleVersions(broken)), self.assertLogs("siamsil.bible"):
-            self.assertEqual(client.get("/api/v1/bible/versions").status_code, 503)
+            response = client.get("/api/v1/bible/versions")
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["error"]["code"], "database_unavailable")
 
     def test_missing_database_is_503(self) -> None:
         client = TestClient(app)
         with patch("routers.bible.get_bible_versions", return_value=BibleVersions(self.root / "missing.sqlite")):
-            self.assertEqual(client.get("/api/v1/bible/versions").status_code, 503)
+            response = client.get("/api/v1/bible/versions")
+            self.assertEqual(response.status_code, 503)
+            self.assertEqual(response.json()["error"]["code"], "bible_versions_not_loaded")
+
+    def test_search_enforces_all_terms_past_eighth(self) -> None:
+        con = sqlite3.connect(self.db)
+        con.execute(
+            "INSERT INTO verses (version_id, book_id, chapter, verse, label, text) VALUES (?, ?, ?, ?, ?, ?)",
+            ("tst", 43, 1, 8, "8", "one two three four five six seven eight"),
+        )
+        con.execute(
+            "INSERT INTO verses (version_id, book_id, chapter, verse, label, text) VALUES (?, ?, ?, ?, ?, ?)",
+            ("tst", 43, 1, 9, "9", "one two three four five six seven eight nine"),
+        )
+        con.commit()
+        con.close()
+        total8, hits8 = self.versions.search("tst", "one two three four five six seven eight")
+        self.assertEqual((total8, [h["verse"] for h in hits8]), (2, [8, 9]))
+        total9, hits9 = self.versions.search("tst", "one two three four five six seven eight nine")
+        self.assertEqual((total9, [h["verse"] for h in hits9]), (1, [9]))
+
+    def test_legacy_bible_endpoints_use_versioned_db_when_workbook_empty(self) -> None:
+        client = TestClient(app)
+        empty_store = type("EmptyStore", (), {
+            "bible_books": lambda self: [],
+            "bible_chapter": lambda self, b, c: [],
+            "search_bible": lambda self, q, limit: [],
+        })()
+        with patch("routers.bible.get_bible_versions", return_value=self.versions), patch(
+            "routers.bible.get_store", return_value=empty_store
+        ):
+            books = client.get("/api/v1/bible/books")
+            self.assertEqual(books.status_code, 200)
+            self.assertEqual(books.json()["count"], 1)
+            self.assertEqual(books.json()["books"][0]["book_zomi"], "FIXTURE JOHN")
+
+            chapter = client.get("/api/v1/bible/chapter", params={"book_id": 43, "chapter": 1})
+            self.assertEqual(chapter.status_code, 200)
+            self.assertEqual(chapter.json()["verse_count"], 2)
+
+            search = client.get("/api/v1/bible/search", params={"q": "range text"})
+            self.assertEqual(search.status_code, 200)
+            self.assertEqual(search.json()["count"], 1)
 
 
 if __name__ == "__main__":

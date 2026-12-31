@@ -62,21 +62,29 @@ export default function WorkspaceClient() {
   }, [refresh]);
 
   function download() {
-    const data = exportWorkspace(window.localStorage);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `siamsil-workspace-${data.exported_at.slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    setMessage("Your workspace was downloaded as a file.");
+    try {
+      const data = exportWorkspace(window.localStorage);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `siamsil-workspace-${data.exported_at.slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setMessage("Your workspace was downloaded as a file.");
+    } catch {
+      setMessage("Browser storage is unavailable, so your workspace could not be downloaded.");
+    }
   }
 
   function clearAll() {
     if (!window.confirm("Remove your saved words, searches, Bible bookmarks, notes, highlights and learning progress from this browser? Reading settings are kept. This cannot be undone.")) return;
-    clearWorkspace(window.localStorage);
-    refresh();
-    setMessage("Your workspace was cleared from this browser.");
+    try {
+      clearWorkspace(window.localStorage);
+      refresh();
+      setMessage("Your workspace was cleared from this browser.");
+    } catch {
+      setMessage("Browser storage is unavailable, so your workspace could not be cleared.");
+    }
   }
 
   const { savedWords, savedTranslations, searches, recentChapters, bookmarks, notes, highlights, learning } = workspace;
@@ -88,6 +96,7 @@ export default function WorkspaceClient() {
     { label: "Notes and highlights", value: notes.length + highlights },
     { label: "Learning XP", value: learning.xp },
   ];
+  const hasStats = stats.some((stat) => stat.value > 0);
 
   return (
     <>
@@ -103,7 +112,7 @@ export default function WorkspaceClient() {
               {savedWords.map((word) => (
                 <li key={word.id}>
                   <Link href={`/zomidictionary?q=${encodeURIComponent(word.english)}`} className="ws-item">
-                    <strong className="font-playfair">{word.english}</strong>
+                    <strong>{word.english}</strong>
                     {word.zomi && <span lang="ctd">{word.zomi}</span>}
                   </Link>
                   <button type="button" className="ws-remove" aria-label={`Remove ${word.english}`}
@@ -178,8 +187,8 @@ export default function WorkspaceClient() {
         <Section id="ws-learning" title="Learning progress" action={<Link href="/learning">Practice →</Link>}>
           {learning.xp === 0 && learning.streak === 0 ? <Empty>Practice reviewed phrases in Learn to build your streak.</Empty> : (
             <div className="ws-learning">
-              <div><strong className="font-playfair">{learning.streak}</strong><span>day streak</span></div>
-              <div><strong className="font-playfair">{learning.xp.toLocaleString()}</strong><span>XP</span></div>
+              <div><strong>{learning.streak}</strong><span>day streak</span></div>
+              <div><strong>{learning.xp.toLocaleString()}</strong><span>XP</span></div>
             </div>
           )}
         </Section>
@@ -203,23 +212,25 @@ export default function WorkspaceClient() {
 
       </div>
 
-      <section className="ws-panel ws-appearance" aria-labelledby="ws-appearance">
+      <section id="ws-appearance-section" className="ws-panel ws-appearance" aria-labelledby="ws-appearance-heading">
         <div>
-          <h2 id="ws-appearance">Appearance</h2>
+          <h2 id="ws-appearance-heading">Appearance</h2>
           <p className="ws-empty">Choose your theme. Your preference is saved on this browser.</p>
         </div>
         <AppearanceSelect />
       </section>
 
-      <dl className="ws-stats" aria-label="Workspace summary">
-        {stats.map((stat) => (
-          <div className="ws-stat" key={stat.label}><dd>{ready ? stat.value.toLocaleString() : "–"}</dd><dt>{stat.label}</dt></div>
-        ))}
-      </dl>
+      {ready && hasStats ? (
+        <dl className="ws-stats" aria-label="Workspace summary">
+          {stats.map((stat) => (
+            <div className="ws-stat" key={stat.label}><dd>{stat.value.toLocaleString()}</dd><dt>{stat.label}</dt></div>
+          ))}
+        </dl>
+      ) : null}
 
       {ready && isEmpty(workspace) && (
         <div className="ws-start">
-          <h2 className="font-playfair">Start your workspace</h2>
+          <h2>Start your workspace</h2>
           <p>Nothing is saved yet. Save a word in the dictionary, search or translate, bookmark a verse, or practice a lesson, and it appears here.</p>
           <div className="ws-start-links">
             <Link href="/zomidictionary"><IconBook size={17} /> Dictionary</Link>
@@ -238,8 +249,8 @@ export default function WorkspaceClient() {
         <Section id="ws-account" title="Account" action={<Link href="/signin">Account information →</Link>}><Empty>This workspace is stored locally in your browser. Account registration, security settings and sync are not available yet.</Empty></Section>
       </div>
 
-      <section className="ws-panel ws-data" aria-labelledby="ws-data">
-        <div className="ws-panel-head"><h2 id="ws-data">Your data</h2></div>
+      <section id="ws-data-section" className="ws-panel ws-data" aria-labelledby="ws-data-heading">
+        <div className="ws-panel-head"><h2 id="ws-data-heading">Your data</h2></div>
         <p>
           Siamsil does not collect your workspace. It lives in this browser, so it does not follow you to another device, and clearing
           the browser&apos;s site data removes it. Download a copy to keep it.

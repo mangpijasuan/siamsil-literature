@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { askSiamsil, suggestZomiWords, type AskResponse } from "@/lib/api";
-import { IconArrow, IconBook, IconChat, IconCross, IconTranslate } from "@/components/Icons";
+import { IconArrow, IconArrowUp, IconBook, IconChat, IconCross, IconTranslate } from "@/components/Icons";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
 import StatusNotice from "@/components/StatusNotice";
 import { cleanPrompt, conversationTitle, SI_PROMPT_LIMIT, sourceLabel } from "@/lib/si-chat";
@@ -136,7 +136,7 @@ export default function ChatPage() {
           {zomiCompletion && <p className="si-completion-note">Word prefixes are sent to Siamsil to find suggestions.</p>}
           {completions.length > 0 && <div className="si-completions" role="group" aria-label="Zomi word suggestions">{completions.map(word => <button key={word} type="button" lang="ctd" onClick={() => { const field = composer.current; if (!field || field.selectionStart !== input.length || field.selectionEnd !== input.length) return; const next = completeTrailingWord(input, word); if (next.length > SI_PROMPT_LIMIT) return; setInput(next); field.focus(); requestAnimationFrame(() => field.setSelectionRange(next.length, next.length)); }}>{word}</button>)}</div>}
           <SpellingSuggestions value={input} onChange={setInput} enabled={!pending} />
-          <div className="si-composer-controls"><span className="si-composer-hint">English & Zomi</span><span className="si-count">{input.length}/{SI_PROMPT_LIMIT}</span><button type="submit" className="si-send" disabled={!cleanPrompt(input) || pending} aria-label="Send question"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div>
+          <div className="si-composer-controls"><span className="si-composer-hint">English & Zomi</span><span className="si-count">{input.length}/{SI_PROMPT_LIMIT}</span><button type="submit" className="si-send" disabled={!cleanPrompt(input) || pending} aria-label="Send question"><IconArrowUp size={20} /></button></div>
         </form>
         <p id="si-composer-disclaimer" className="si-composer-disclaimer">SI searches available sources. Each question is a separate lookup.</p>
       </div></div>

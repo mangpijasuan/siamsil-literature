@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
@@ -21,7 +22,7 @@ sys.path.insert(0, str(BACKEND_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from main import app  # type: ignore  # noqa: E402
-from rate_limit import limiter  # type: ignore  # noqa: E402
+from rate_limit import limiter, rate_limited  # type: ignore  # noqa: E402
 from services import source_rights  # type: ignore  # noqa: E402
 from services.language_engine import LanguageEngine  # type: ignore  # noqa: E402
 from settings import parse_partner_keys  # type: ignore  # noqa: E402
@@ -133,6 +134,77 @@ class PartnerKeyTests(unittest.TestCase):
         for bad in ("zomigpt:short:10", f"ZomiGPT:{'a' * 64}:10", f"zomigpt:{'a' * 64}:0", f"a:{'a' * 64}:1,a:{'b' * 64}:1", KEY):
             with self.assertRaises(ValueError, msg=bad):
                 parse_partner_keys(bad)
+
+
+class PartnerRouteCapTests(unittest.TestCase):
+    """A route's own lower cap holds back visitors, not a partner holding an allowance the owner issued."""
+
+    ENTRY_5 = f"zomigpt:{hashlib.sha256(KEY.encode()).hexdigest()}:5"
+
+    def setUp(self) -> None:
+        limiter._counts.clear()
+        self.addCleanup(limiter._counts.clear)
+        self.mini = FastAPI()
+
+        @self.mini.get("/open", dependencies=[Depends(rate_limited("t_open", 2))])
+        def open_route() -> dict:
+            return {}
+
+        @self.mini.get("/guarded", dependencies=[Depends(rate_limited("t_guarded", 2, cap_partners=True))])
+        def guarded_route() -> dict:
+            return {}
+
+        self.client = TestClient(self.mini)
+
+    def statuses(self, path: str, times: int, headers: dict[str, str] | None = None) -> list[int]:
+        settings = SimpleNamespace(rate_limit_per_minute=100, partner_keys=SecretStr(self.ENTRY_5))
+        with patch("rate_limit.get_settings", return_value=settings):
+            return [self.client.get(path, headers=headers or {}).status_code for _ in range(times)]
+
+    def test_a_visitor_is_held_to_the_route_cap(self) -> None:
+        self.assertEqual(self.statuses("/open", 3), [200, 200, 429])
+
+    def test_a_partner_keeps_its_own_allowance_past_the_route_cap(self) -> None:
+        self.assertEqual(self.statuses("/open", 6, {"X-Siamsil-Key": KEY}), [200] * 5 + [429],
+                         "the key's allowance (5), not the route's visitor cap (2)")
+
+    def test_a_route_that_caps_partners_holds_them_too(self) -> None:
+        self.assertEqual(self.statuses("/guarded", 3, {"X-Siamsil-Key": KEY}), [200, 200, 429])
+
+    def test_a_cap_never_raises_a_partner_above_its_own_allowance(self) -> None:
+        small_key = "sk_siamsil_small-key"
+        entries = f"{self.ENTRY_5},small:{hashlib.sha256(small_key.encode()).hexdigest()}:1"
+        settings = SimpleNamespace(rate_limit_per_minute=100, partner_keys=SecretStr(entries))
+        with patch("rate_limit.get_settings", return_value=settings):
+            codes = [self.client.get("/guarded", headers={"X-Siamsil-Key": small_key}).status_code for _ in range(3)]
+        self.assertEqual(codes, [200, 429, 429], "an allowance of 1 stays 1 on a route capped at 2")
+
+    def test_which_real_routes_cap_partners(self) -> None:
+        """Every capped route is listed here, so a new cap forces a choice: visitors only, or everyone."""
+        from identity import router as identity_module
+        from routers import ai, bible, dictionary, search, translate, words
+        from speech import router as speech_module
+
+        found: dict[str, bool] = {}
+        for module in (ai, bible, dictionary, search, translate, words, identity_module, speech_module):
+            router = module.router
+            dependencies = [*router.dependencies]
+            for route in router.routes:
+                dependencies.extend(getattr(route, "dependencies", []))
+            for dependency in dependencies:
+                call = dependency.dependency
+                if getattr(call, "per_minute", None) is not None:
+                    found[call.bucket] = call.cap_partners
+        self.assertEqual(
+            found,
+            {
+                "bible-search": False,   # read: only costly for anonymous traffic
+                "translate_exp": False,  # compute: also bounded by two at a time (503 when busy)
+                "feedback": True,        # writes into the review store
+                "identity": True,        # sign-in surface
+                "speech": True,          # administrator and editor routes
+            },
+        )
 
 
 if __name__ == "__main__":

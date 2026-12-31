@@ -9,15 +9,18 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import date
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 from sqlalchemy.orm import Session
 
 from database import get_session_factory
 from identity.dependencies import require_roles
 from identity.schemas import AuthenticatedUser, RoleName
+from rate_limit import rate_limited
 from speech.repository import SpeechConflict, SpeechForbidden, SpeechNotFound, SpeechRepository
+from speech.rules import SPEAKER_CODE
 from speech.schemas import (
     ConsentCreate,
     ConsentWithdrawal,
@@ -34,7 +37,7 @@ from speech.schemas import (
     SpeakerOut,
 )
 
-router = APIRouter(prefix="/speech", tags=["speech"])
+router = APIRouter(prefix="/speech", tags=["speech"], dependencies=[Depends(rate_limited("speech", 120, cap_partners=True))])
 
 administrator = require_roles(RoleName.ADMINISTRATOR.value)
 reader = require_roles(RoleName.ADMINISTRATOR.value, RoleName.EDITOR.value)
@@ -79,7 +82,7 @@ def register_source(
 @router.get("/sources", response_model=SourceList)
 def list_sources(
     limit: int = Query(default=50, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=5000),
     _: AuthenticatedUser = Depends(reader),
     session: Session = Depends(get_speech_session),
 ) -> SourceList:
@@ -140,7 +143,7 @@ def decide_permission(
 @router.post("/sources/{source_id}/speakers/{speaker_code}", response_model=SourceOut)
 def link_speaker(
     source_id: UUID,
-    speaker_code: str,
+    speaker_code: Annotated[str, Path(pattern=SPEAKER_CODE.pattern)],
     request: Request,
     actor: AuthenticatedUser = Depends(administrator),
     session: Session = Depends(get_speech_session),
@@ -172,7 +175,7 @@ def create_speaker(
 @router.get("/speakers", response_model=SpeakerList)
 def list_speakers(
     limit: int = Query(default=50, ge=1, le=200),
-    offset: int = Query(default=0, ge=0),
+    offset: int = Query(default=0, ge=0, le=5000),
     _: AuthenticatedUser = Depends(reader),
     session: Session = Depends(get_speech_session),
 ) -> SpeakerList:
@@ -181,7 +184,7 @@ def list_speakers(
 
 @router.post("/speakers/{speaker_code}/consents", response_model=SpeakerOut)
 def record_consent(
-    speaker_code: str,
+    speaker_code: Annotated[str, Path(pattern=SPEAKER_CODE.pattern)],
     data: ConsentCreate,
     request: Request,
     actor: AuthenticatedUser = Depends(administrator),
@@ -194,7 +197,7 @@ def record_consent(
 
 @router.post("/speakers/{speaker_code}/withdrawal", response_model=SpeakerOut)
 def withdraw_consent(
-    speaker_code: str,
+    speaker_code: Annotated[str, Path(pattern=SPEAKER_CODE.pattern)],
     data: ConsentWithdrawal,
     request: Request,
     actor: AuthenticatedUser = Depends(administrator),

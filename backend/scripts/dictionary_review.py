@@ -236,7 +236,7 @@ def read_sheet(path: Path, title: str) -> tuple[list[dict], dict]:
     for values in raw[1:]:
         if not any(v not in (None, "") for v in values):
             continue
-        rows.append({name: ("" if v is None else str(v).strip()) for name, v in zip(header, values)})
+        rows.append({name: ("" if v is None else str(v).strip()) for name, v in zip(header, values, strict=False)})
     return rows, about
 
 

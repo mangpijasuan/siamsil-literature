@@ -266,14 +266,14 @@ class DictionaryReviewRepository:
             .where(DictionarySense.id.in_(sense_ids))
         ).all()
         equivalents: dict[str, list[dict[str, Any]]] = {}
-        for sense_id, language, kind, position, text in self.session.execute(
+        for sense_id, language, kind, position, eq_text in self.session.execute(
             select(DictionaryEquivalent.sense_id, DictionaryEquivalent.language, DictionaryEquivalent.kind,
                    DictionaryEquivalent.position, DictionaryEquivalent.text)
             .where(DictionaryEquivalent.sense_id.in_(sense_ids))
             .order_by(DictionaryEquivalent.sense_id, DictionaryEquivalent.language, DictionaryEquivalent.position)
         ):
             equivalents.setdefault(sense_id, []).append(
-                {"language": language, "kind": kind, "position": position, "text": text})
+                {"language": language, "kind": kind, "position": position, "text": eq_text})
         examples: dict[str, list[dict[str, Any]]] = {}
         for sense_id, kind, position, english, ctd in self.session.execute(
             select(DictionaryExample.sense_id, DictionaryExample.kind, DictionaryExample.position,
@@ -351,7 +351,7 @@ class DictionaryReviewRepository:
                 select(DictionaryReviewRecord.record_id)
                 .where(DictionaryReviewRecord.stream == stream).order_by(DictionaryReviewRecord.position)))
             ids = record_ids(records)
-            for position, (stored_id, file_id) in enumerate(zip(stored, ids)):
+            for position, (stored_id, file_id) in enumerate(zip(stored, ids, strict=False)):
                 if stored_id != file_id:
                     raise RecordImportConflict(
                         f"{source_name} record {position + 1} differs from the stored record at the same place; "

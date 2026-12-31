@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from api_schemas import AskResponse
 from rate_limit import rate_limited
@@ -27,6 +27,8 @@ def lookup_query(message: str) -> str:
 
 
 class AskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     message: str = Field(..., min_length=1, max_length=1000)
 
 

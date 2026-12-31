@@ -101,7 +101,7 @@ class ReviewRecordRepository:
 
         stored = list(self.session.scalars(select(CorpusReviewRecord.record_id).order_by(CorpusReviewRecord.position)))
         ids = record_ids(records)
-        for position, (stored_id, file_id) in enumerate(zip(stored, ids)):
+        for position, (stored_id, file_id) in enumerate(zip(stored, ids, strict=False)):
             if stored_id != file_id:
                 raise ReviewImportConflict(
                     f"{source_name} record {position + 1} differs from the stored record at the same place; "

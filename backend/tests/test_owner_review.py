@@ -141,7 +141,7 @@ class OwnerWorkflowTests(CorpusFixture):
     def rated_batch(self, scores: list[tuple[str, str, str]]) -> list[dict]:
         self.review_path, self.key_path, _ = export(self.database, self.dir / "batch", per_model=4, seed="s")
         rows = self.read(self.review_path)
-        for row, (meaning, fluency, correction) in zip(rows, scores):
+        for row, (meaning, fluency, correction) in zip(rows, scores, strict=False):
             row["meaning"], row["fluency"], row["correction"] = meaning, fluency, correction
         self.write(self.review_path, rows)
         return rows

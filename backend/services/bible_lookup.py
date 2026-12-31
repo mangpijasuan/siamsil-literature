@@ -122,6 +122,8 @@ class BibleLookup:
         def text(version: dict | None) -> str | None:
             if version is None:
                 return None
+            if hasattr(self.versions, "verse_text"):
+                return self.versions.verse_text(version["id"], book_id, chapter, verse)
             row = next((r for r in self.versions.chapter(version["id"], book_id, chapter) if r["verse"] == verse), None)
             return row["text"] if row else None
 
@@ -157,6 +159,79 @@ class BibleLookup:
             verses = [verse for verse in self.search_side(query, language, limit) if verse["zomi"]]
             if verses:
                 return verses
+        return []
+
+    def books(self) -> list[dict[str, Any]]:
+        """Books of the cleared Zomi version in the legacy BibleBook shape."""
+        if not self.versions.available:
+            return []
+        zomi, _ = self._chosen()
+        if zomi is None:
+            return []
+        return [
+            {
+                "book_id": book["book_id"],
+                "book_english": book["name"],
+                "book_zomi": book["name_local"] or book["name"],
+                "testament": book["testament"],
+            }
+            for book in self.versions.books(zomi["id"])
+        ]
+
+    def chapter_verses(self, book_id: int, chapter: int) -> list[dict[str, Any]]:
+        """One chapter from the cleared Zomi version (with optional English companion) in BibleVerse shape."""
+        if not self.versions.available:
+            return []
+        zomi, english = self._chosen()
+        if zomi is None:
+            return []
+        book = next((b for b in self.versions.books(zomi["id"]) if b["book_id"] == book_id), None)
+        if not book:
+            return []
+        zomi_rows = self.versions.chapter(zomi["id"], book_id, chapter)
+        if not zomi_rows:
+            return []
+        english_by_verse = (
+            {row["verse"]: row["text"] for row in self.versions.chapter(english["id"], book_id, chapter)}
+            if english else {}
+        )
+        local, name = book.get("name_local"), book.get("name", "")
+        result: list[dict[str, Any]] = []
+        for row in zomi_rows:
+            verse_num = row["verse"]
+            place = f"{chapter}:{verse_num}"
+            reference = f"{local} {place} ({name} {place})" if local and local != name else f"{name} {place}"
+            result.append(as_bible_verse({
+                "testament": book.get("testament", ""),
+                "book_id": book_id,
+                "book_name": name,
+                "book_local": local,
+                "chapter": chapter,
+                "verse": verse_num,
+                "reference": reference,
+                "english": english_by_verse.get(verse_num),
+                "zomi": row["text"],
+            }))
+        return result
+
+    def search_verses(self, query: str, limit: int = 20) -> list[dict[str, Any]]:
+        """Search cleared Zomi version first, else English companion, returning BibleVerse shapes."""
+        if not self.versions.available or not query.strip():
+            return []
+        zomi, english = self._chosen()
+        if zomi is None:
+            return []
+        for version in (zomi, english):
+            if version is None:
+                continue
+            _, hits = self.versions.search(version["id"], query, limit=limit)
+            if hits:
+                return [
+                    as_bible_verse(verse)
+                    for hit in hits
+                    for verse in [self._verse(zomi, english, hit["book_id"], hit["chapter"], hit["verse"])]
+                    if verse["zomi"] is not None
+                ]
         return []
 
 

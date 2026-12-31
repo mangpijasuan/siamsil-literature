@@ -68,7 +68,7 @@ async function checkFacts(page, path, response, transferred) {
   }));
   if (facts.h1 !== 1) report(path, "needs exactly one h1", `has ${facts.h1}`);
   if (facts.main !== 1) report(path, "needs exactly one <main>", `has ${facts.main}`);
-  if (/(\b[\w ]+\b) \| (?:.* \| )?\1$/.test(facts.title)) report(path, "title repeats the site name", facts.title);
+  if (/\| (?:.*\b(\w+)\b.*\| \1$)/.test(facts.title) || /(\b[\w ]+\b) \| (?:.* \| )?\1$/.test(facts.title)) report(path, "title repeats the site name", facts.title);
   if (/, Inc\.?/.test(facts.title)) report(path, "title uses an unconfirmed legal name", facts.title);
   if (!NOT_INDEXED.test(path)) {
     if (facts.description.length < 40) report(path, "description is missing or too short", `${facts.description.length} characters`);

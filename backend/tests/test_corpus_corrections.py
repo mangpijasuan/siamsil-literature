@@ -287,7 +287,7 @@ class ExcelSheetTests(CorpusFixture):
         self.assertEqual([(r["decision"], r["notes"]) for r in rows], [("approve", "checked with a speaker"), ("decline", "")])
         # Everything else in the rows is what review_sample.py wrote, so revise accepts them.
         original = self.read(csv_path)
-        for row, before in zip(rows, original):
+        for row, before in zip(rows, original, strict=False):
             self.assertEqual({k: v for k, v in row.items() if k not in ("decision", "notes")},
                              {k: v for k, v in before.items() if k not in ("decision", "notes")})
         records, errors = revise(rows, approver="E01", roster=ROSTER, review_records=reviews, approved_on="2026-11-14", batch="b")
