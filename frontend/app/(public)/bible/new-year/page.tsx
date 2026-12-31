@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import { Bodoni_Moda, Cormorant } from "next/font/google";
 import NewYearVerse from "@/components/NewYearVerse";
 import { parseSelection, versePath } from "@/lib/new-year-verse";
+
+/** Invitation-style lettering, loaded on this page only. */
+const lettering = Cormorant({ subsets: ["latin"], weight: ["600"], style: ["normal", "italic"], variable: "--font-lettering" });
+const numerals = Bodoni_Moda({ subsets: ["latin"], weight: ["500"], style: ["italic"], variable: "--font-numerals" });
 
 type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> };
 
@@ -28,5 +33,5 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function NewYearPage({ searchParams }: Props) {
   const params = await searchParams;
-  return <NewYearVerse initialSelection={parseSelection(params.lang, params.ref, params.v)} />;
+  return <NewYearVerse fonts={`${lettering.variable} ${numerals.variable}`} initialSelection={parseSelection(params.lang, params.ref, params.v)} />;
 }

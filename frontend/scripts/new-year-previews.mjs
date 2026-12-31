@@ -25,13 +25,14 @@ for (const item of REFERENCES) {
   const { verses } = await get(`/chapter?book_id=${book.book_id}&chapter=${item.chapter}`);
   const text = { year: NEW_YEAR, reference: `${book.name} ${item.chapter}:${item.verse}`, verse: verses.find((row) => row.verse === item.verse).text, credit: "World English Bible · siamsil.org", invitation: "", link: "" };
   const data = await page.evaluate(async ({ drawing, text }) => {
-    await document.fonts.ready;
+    const style = getComputedStyle(document.querySelector("#main-content section"));
+    const font = (name) => style.getPropertyValue(name) + ", Georgia, serif";
     const canvas = document.createElement("canvas");
-    new Function("canvas", "text", "serif", drawing + "\ndrawPicture(canvas, 1200, 630, text, serif);")(canvas, text, getComputedStyle(document.documentElement).getPropertyValue("--font-playfair") + ", Georgia, serif");
-    return { url: canvas.toDataURL("image/jpeg", 0.85), height: canvas.height };
+    await new Function("canvas", "text", "fonts", `${drawing}
+      return loadScene().then((scene) => drawPicture(canvas, 1200, 630, text, scene, fonts));`)(canvas, text, { lettering: font("--font-lettering"), numerals: font("--font-numerals"), verse: font("--font-playfair") });
+    return canvas.toDataURL("image/jpeg", 0.85);
   }, { drawing, text });
-  if (data.height !== 630) throw new Error(`${item.id} does not fit: ${data.height}px tall`);
-  writeFileSync(new URL(`../public/new-year/${item.id}.jpg`, import.meta.url), Buffer.from(data.url.split(",")[1], "base64"));
+  writeFileSync(new URL(`../public/new-year/${item.id}.jpg`, import.meta.url), Buffer.from(data.split(",")[1], "base64"));
   console.log(item.id);
 }
 await browser.close();

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; fade: number; color: string; size: number; confetti: boolean; turn: number };
 type Rocket = { x: number; y: number; vy: number; top: number; color: string };
 
-const COLORS = ["#ffd45e", "#fff1bd", "#f2b632", "#ffe08a", "#e9b94a", "#fff8e0"];
+const COLORS = ["#ffd98a", "#ffe9bd", "#f0b95a", "#ffcf73", "#fff3d6"];
 const MAX_SPARKS = 700;
 const pick = () => COLORS[Math.floor(Math.random() * COLORS.length)];
 
@@ -36,12 +36,12 @@ export default function Fireworks({ playing, celebrate, className }: { playing: 
       const power = 90 + Math.random() * 90;
       for (let i = 0; i < count; i += 1) {
         const angle = (i / count) * Math.PI * 2, speed = power * (.75 + Math.random() * .35);
-        sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: .5 + Math.random() * .3, color: Math.random() < .2 ? "#ffffff" : color, size: 1.6, confetti: false, turn: 0 });
+        sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: .5 + Math.random() * .3, color: Math.random() < .2 ? "#ffffff" : color, size: 1.2 + Math.random() * .5, confetti: false, turn: 0 });
       }
     };
     const confetti = () => {
       for (let i = 0; i < 90 && sparks.length < MAX_SPARKS; i += 1) {
-        sparks.push({ x: Math.random() * width, y: -20 - Math.random() * height * .4, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 120, life: 1, fade: .17, color: pick(), size: 4 + Math.random() * 4, confetti: true, turn: Math.random() * 6 });
+        sparks.push({ x: Math.random() * width, y: -20 - Math.random() * height * .4, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 120, life: 1, fade: .17, color: pick(), size: 2 + Math.random() * 3.5, confetti: true, turn: Math.random() * 6 });
       }
     };
     const draw = (now: number) => {
@@ -53,7 +53,9 @@ export default function Fireworks({ playing, celebrate, className }: { playing: 
       }
       if (now > nextRocket) {
         nextRocket = now + 700 + Math.random() * 1100;
-        rockets.push({ x: width * (.08 + Math.random() * .84), y: height, vy: -height * .75, top: height * (.08 + Math.random() * .34), color: pick() });
+        // Mostly to the left and right, so the lettering in the middle stays clear.
+        const side = Math.random();
+        rockets.push({ x: width * (side < .45 ? .04 + Math.random() * .2 : side < .9 ? .76 + Math.random() * .2 : .3 + Math.random() * .4), y: height * .6, vy: -height * .5, top: height * (.07 + Math.random() * .3), color: pick() });
       }
       // Fade what is already drawn, which leaves a trail, without covering the sky behind the canvas.
       ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1; ctx.fillStyle = "rgba(0,0,0,.16)"; ctx.fillRect(0, 0, width, height);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
@@ -9,7 +10,7 @@ import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
 import { IconFacebook, IconInstagram } from "@/components/Icons";
-import { drawPicture } from "@/lib/new-year-picture";
+import { drawPicture, loadScene, SCENE } from "@/lib/new-year-picture";
 import styles from "./NewYearVerse.module.css";
 
 type Passage = { language: VerseLanguage; version: Version; text: string; label: string; bibleUrl: string };
@@ -54,19 +55,20 @@ function referenceNames(card: Card): string[] {
 
 /** Make the picture to share. Only text cleared for redistribution goes in, even though the page shows every edition; the
  * others are named with the address where they can be read. */
-async function drawCard(card: Card): Promise<File> {
-  if (document.fonts) await document.fonts.ready;
+async function drawCard(card: Card, root: HTMLElement): Promise<File> {
+  const style = getComputedStyle(root);
+  const font = (name: string) => [style.getPropertyValue(name).trim(), "Georgia, serif"].filter(Boolean).join(", ");
   const canvas = document.createElement("canvas");
   const full = card.passages.find(passage => canExportText(passage.version));
   const others = card.passages.filter(passage => passage !== full).map(passage => LANGUAGE_LABELS[passage.language]);
-  drawPicture(canvas, 1080, 1350, {
+  await drawPicture(canvas, 1080, 1350, {
     year: NEW_YEAR,
     reference: referenceNames(card).join(" · "),
     verse: full?.text ?? null,
-    credit: full ? full.version.name + (full.version.copyright ? "\n" + full.version.copyright : "") : null,
+    credit: full?.version.name ?? null,
     invitation: others.length ? `Read it ${full ? "also " : ""}in ${others.join(" and ")} at` : "Read it at",
     link: "siamsil.org" + card.sharePath,
-  }, [getComputedStyle(document.documentElement).getPropertyValue("--font-playfair").trim(), "Georgia, serif"].filter(Boolean).join(", "));
+  }, await loadScene(), { lettering: font("--font-lettering"), numerals: font("--font-numerals"), verse: font("--font-playfair") });
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image export failed")), "image/jpeg", .92));
   return new File([blob], "Siamsil-2027-" + card.selection.reference.id + ".jpg", { type: "image/jpeg" });
 }
@@ -88,9 +90,25 @@ function watchMotion(change: () => void) {
   return () => query.removeEventListener("change", change);
 }
 
+/** The table by the river. Bubbles, city lights and water move over the still picture; positions are percentages of it. */
+const LIGHTS = [[84.4, 8], [57.3, 20.5], [76.5, 24], [77, 31], [84.5, 21], [94.6, 24], [55.5, 36], [66, 40], [98.6, 31], [71.5, 27], [3.5, 28], [9, 26], [21, 30], [11.2, 35], [62, 44.6], [92, 44.6]];
+function Scene() {
+  return (
+    <div className={styles.scene}>
+      <Image src={SCENE.src} width={SCENE.width} height={SCENE.height} alt="" priority unoptimized />
+      <span className={styles.water} />
+      {LIGHTS.map(([left, top], index) => <span key={index} className={styles.light} style={{ left: left + "%", top: top + "%", animationDelay: -index * .73 + "s" }} />)}
+      {["first", "second"].map(name => <span key={name} className={styles.glass} data-glass={name}>
+        {Array.from({ length: 12 }, (_, index) => <i key={index} style={{ left: 12 + (index * 37) % 76 + "%", animationDelay: -index * .41 + "s", animationDuration: 2.4 + (index % 4) * .5 + "s" }} />)}
+      </span>)}
+    </div>
+  );
+}
+
 const LANG_TAGS: Record<VerseLanguage, string> = { zomi: "ctd", english: "en", burmese: "my" };
 
-export default function NewYearVerse({ initialSelection }: { initialSelection: Selection | null }) {
+export default function NewYearVerse({ initialSelection, fonts }: { initialSelection: Selection | null; fonts: string }) {
+  const root = useRef<HTMLElement>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [busy, setBusy] = useState(Boolean(initialSelection));
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -107,8 +125,8 @@ export default function NewYearVerse({ initialSelection }: { initialSelection: S
   const picture = useRef<{ card: Card; file: Promise<File> } | null>(null);
 
   useEffect(() => {
-    if (!card) return;
-    const file = drawCard(card);
+    if (!card || !root.current) return;
+    const file = drawCard(card, root.current);
     file.catch(() => { /* reported when the visitor asks for the picture */ });
     picture.current = { card, file };
   }, [card]);
@@ -162,7 +180,7 @@ export default function NewYearVerse({ initialSelection }: { initialSelection: S
   }
 
   function getPicture(current: Card): Promise<File> {
-    return picture.current?.card === current ? picture.current.file : drawCard(current);
+    return picture.current?.card === current ? picture.current.file : drawCard(current, root.current ?? document.documentElement);
   }
 
   /** Facebook takes the verse's address and shows its picture; the visitor writes a message and presses Post there. */
@@ -197,8 +215,8 @@ export default function NewYearVerse({ initialSelection }: { initialSelection: S
   }
 
   return (
-    <section className={styles.section} aria-labelledby="new-year-title" data-playing={playing}>
-      <div className={styles.sky} aria-hidden="true" />
+    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-revealed={Boolean(card)}>
+      <div className={styles.backdrop} aria-hidden="true"><Scene /></div>
       <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />
       <header className={styles.top}>
         <Link className={styles.back} href="/bible"><span aria-hidden="true">‹</span> Bible</Link>
@@ -223,7 +241,7 @@ export default function NewYearVerse({ initialSelection }: { initialSelection: S
               {card.passages.map(passage => <p key={passage.language}>{passage.version.name}{passage.version.copyright && <> · {passage.version.copyright}</>}</p>)}
               {card.passages.some(passage => !canExportText(passage.version)) && <p>The picture shows full text only for editions free to copy, and names the others. The link opens every verse.</p>}
             </div>
-          </div> : !problem && <p className={styles.prompt}>{busy ? "Finding your verse…" : "Open your Bible verse for the new year, in Zomi, English and Burmese."}</p>}
+          </div> : !problem && <p className={styles.prompt}>{busy ? "Finding your verse…" : "May the new year bring you peace, good health, happiness and beautiful new beginnings."}</p>}
         </div>
         <div className={styles.actions} data-revealed={Boolean(card)}>
           {actionMessage && <p role="status" className={styles.note}>{actionMessage}</p>}
