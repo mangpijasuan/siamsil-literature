@@ -23,7 +23,7 @@ function scatter(seed: number) {
 
 function sky(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const night = ctx.createLinearGradient(0, 0, 0, height);
-  night.addColorStop(0, "#120a3a"); night.addColorStop(.5, "#3a1168"); night.addColorStop(.82, "#8a1f6d"); night.addColorStop(1, "#d8563f");
+  night.addColorStop(0, "#1c1204"); night.addColorStop(.5, "#59390a"); night.addColorStop(.8, "#b9821d"); night.addColorStop(1, "#ffd769");
   ctx.fillStyle = night; ctx.fillRect(0, 0, width, height);
   const random = scatter(2027);
   for (let i = 0; i < 130; i += 1) {
@@ -32,7 +32,7 @@ function sky(ctx: CanvasRenderingContext2D, width: number, height: number) {
   }
   const unit = Math.min(width, height);
   const bursts: [number, number, number, string][] = [
-    [.13, .13, .15, "#ffd45e"], [.87, .1, .17, "#ff7ac6"], [.93, .4, .1, "#6fe3ff"], [.06, .44, .1, "#ff9d5c"], [.3, .04, .09, "#9dffb0"], [.69, .03, .08, "#c6a5ff"],
+    [.13, .13, .15, "#ffd45e"], [.87, .1, .17, "#fff1bd"], [.93, .4, .1, "#f2b632"], [.06, .44, .1, "#ffe08a"], [.3, .04, .09, "#e9b94a"], [.69, .03, .08, "#fff8e0"],
   ];
   ctx.lineCap = "round";
   for (const [x, y, size, color] of bursts) {
@@ -50,7 +50,7 @@ function sky(ctx: CanvasRenderingContext2D, width: number, height: number) {
   }
   ctx.globalAlpha = 1;
   // Hills along the bottom edge.
-  for (const [base, wave, color] of [[.9, .035, "#4b1258"], [.945, .028, "#230a3c"]] as [number, number, string][]) {
+  for (const [base, wave, color] of [[.9, .035, "#6b4509"], [.945, .028, "#2b1a04"]] as [number, number, string][]) {
     ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, height);
     for (let x = 0; x <= width; x += 6) ctx.lineTo(x, height * base + Math.sin(x / width * 9 + base * 40) * height * wave + Math.sin(x / width * 23) * height * wave * .3);
     ctx.lineTo(width, height); ctx.fill();
@@ -69,7 +69,7 @@ export function drawPicture(canvas: HTMLCanvasElement, width: number, minHeight:
     { text: String(text.year), font: `700 ${wide ? 120 : 210}px ${serif}`, color: "gold", leading: wide ? 128 : 226, after: wide ? 14 : 36 },
     ...(text.verse ? [{ text: `“${text.verse.trim()}”`, font: `${verseSize}px ${serif}`, color: "#ffffff", leading: verseSize * 1.42, after: wide ? 14 : 30 }] : []),
     { text: text.reference, font: `700 ${text.verse ? (wide ? 32 : 44) : 64}px ${serif}`, color: "#ffd45e", leading: text.verse ? (wide ? 44 : 60) : 84, after: wide ? 8 : 28 },
-    ...(text.credit ? [{ text: text.credit, font: `${wide ? 17 : 22}px ${sans}`, color: "#f3e3f7", leading: wide ? 24 : 32, after: wide ? 0 : 26 }] : []),
+    ...(text.credit ? [{ text: text.credit, font: `${wide ? 17 : 22}px ${sans}`, color: "#f7ebcf", leading: wide ? 24 : 32, after: wide ? 0 : 26 }] : []),
     ...(wide ? [] : [
       { text: text.invitation, font: `28px ${sans}`, color: "#ffffff", leading: 42, after: 0 },
       { text: text.link, font: `700 28px ${sans}`, color: "#ffffff", leading: 42, after: 0 },
@@ -81,9 +81,10 @@ export function drawPicture(canvas: HTMLCanvasElement, width: number, minHeight:
   sky(ctx, width, canvas.height);
   // A soft shade behind the words keeps them readable over the fireworks.
   const shade = ctx.createRadialGradient(width / 2, canvas.height / 2, 0, width / 2, canvas.height / 2, Math.max(width, canvas.height) * .56);
-  shade.addColorStop(0, "rgba(18,8,46,.78)"); shade.addColorStop(.6, "rgba(18,8,46,.56)"); shade.addColorStop(1, "rgba(18,8,46,0)");
+  shade.addColorStop(0, "rgba(28,18,4,.78)"); shade.addColorStop(.6, "rgba(28,18,4,.56)"); shade.addColorStop(1, "rgba(28,18,4,0)");
   ctx.fillStyle = shade; ctx.fillRect(0, 0, width, canvas.height);
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = "#1c1204"; ctx.shadowBlur = wide ? 12 : 18;
   let y = (canvas.height - content) / 2;
   for (const block of blocks) {
     ctx.font = block.font;
@@ -91,10 +92,11 @@ export function drawPicture(canvas: HTMLCanvasElement, width: number, minHeight:
       y += block.leading / 2;
       if (block.color === "gold") {
         const gold = ctx.createLinearGradient(0, y - block.leading / 2, 0, y + block.leading / 2);
-        gold.addColorStop(.1, "#fff3c4"); gold.addColorStop(.5, "#ffc93c"); gold.addColorStop(.95, "#ff8a3c");
+        gold.addColorStop(.1, "#fff3c4"); gold.addColorStop(.5, "#ffc93c"); gold.addColorStop(.95, "#e2a024");
         ctx.fillStyle = gold;
       } else ctx.fillStyle = block.color;
       ctx.fillText(line, width / 2, y);
+      if (block.text === text.link || block.text === text.invitation) { ctx.fillText(line, width / 2, y); ctx.fillText(line, width / 2, y); }
       y += block.leading / 2;
     }
     y += block.after;

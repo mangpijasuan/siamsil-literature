@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 type Spark = { x: number; y: number; vx: number; vy: number; life: number; fade: number; color: string; size: number; confetti: boolean; turn: number };
 type Rocket = { x: number; y: number; vy: number; top: number; color: string };
 
-const COLORS = ["#ffd45e", "#ff7ac6", "#6fe3ff", "#ff9d5c", "#9dffb0", "#c6a5ff"];
+const COLORS = ["#ffd45e", "#fff1bd", "#f2b632", "#ffe08a", "#e9b94a", "#fff8e0"];
 const MAX_SPARKS = 700;
 const pick = () => COLORS[Math.floor(Math.random() * COLORS.length)];
 
