@@ -100,7 +100,7 @@ export default async function Home() {
           <p className="sl-lede">A source-labelled English–Zomi dictionary, experimental translation and Scripture, in one place, for learners, scholars and developers.</p>
           <HomeHeroSearch />
           <div className="sl-quick"><span>Try:</span>{SUGGESTIONS.map(term => <Link className="sl-chip" key={term} href={`/zomidictionary?q=${encodeURIComponent(term)}`}>{term}</Link>)}</div>
-          <div className="sl-ctas"><Link className="sl-btn sl-btn-primary" href="/zomidictionary">Explore the dictionary</Link><a className="sl-btn sl-btn-outline" href="#api">See the API</a></div>
+          <div className="sl-ctas"><Link className="sl-btn sl-btn-primary" href="/zomidictionary">Explore the dictionary</Link><a className="sl-btn sl-btn-outline" href="#api">See the API</a><Link className="sl-btn sl-btn-outline" href="/bible/new-year">New Year 2027 Verse</Link></div>
         </div>
         <aside className="sl-ledger" aria-labelledby="sl-ledger-title">
           <h2 id="sl-ledger-title" className="sl-ledger-title">Siamsil in numbers</h2>

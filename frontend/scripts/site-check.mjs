@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
 const PAGES = [
-  "/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search",
+  "/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search", "/bible/new-year",
   "/learning", "/learning/citizenship", "/learning/courses", "/library", "/songs", "/zomi-language", "/chat", "/products", "/publisher",
   "/bookstore", "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/invite", "/signin", "/signup", "/profile", "/workspace", "/offline",
   "/church-manager/index.html", "/page-that-does-not-exist",
