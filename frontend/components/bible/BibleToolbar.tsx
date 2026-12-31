@@ -70,7 +70,7 @@ export default function BibleToolbar({ versions, version, compare, books, book, 
 
   const toggleFocus = () => {
     const anchor = [...document.querySelectorAll<HTMLElement>(".sb-verse")]
-      .find((item) => item.getBoundingClientRect().bottom > 130);
+      .find((item) => item.getBoundingClientRect().bottom > 64);
     const before = anchor?.getBoundingClientRect().top ?? 0;
     const next = !focusMode;
     document.documentElement.setAttribute("data-bible-focus", String(next));

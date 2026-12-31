@@ -72,7 +72,8 @@ html[data-bible-face="serif"] .sb-root { --sb-body-font: Georgia, "Times New Rom
 /* ── Toolbar ── */
 .sb-toolbar {
   position: sticky;
-  top: 64px;
+  /* The site header scrolls away with the page, so the bar sticks to the edge of the screen. Any gap here shows verses above it. */
+  top: 0;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -149,7 +150,7 @@ html[data-bible-face="serif"] .sb-root { --sb-body-font: Georgia, "Times New Rom
 }
 @media (max-width: 767px) {
   .sb-desktop { display: none !important; }
-  .sb-toolbar { top: 70px; padding: 8px 10px; gap: 4px; }
+  .sb-toolbar { padding: 8px 10px; gap: 4px; }
   .sb-pill { font-size: 14px; padding: 0 9px; gap: 4px; }
   .sb-toolbar .sb-icon-btn { min-width: 36px; width: 36px; height: 42px; padding: 0 2px; }
   .sb-focus-btn { display: none; }
@@ -196,7 +197,7 @@ html[data-bible-focus="true"] .sb-root { background-image: none; }
   padding: 8px 8px 8px 0;
   margin: 0 -8px;
   border-radius: 12px;
-  scroll-margin-top: 140px;
+  scroll-margin-top: 76px;
   scroll-margin-bottom: 180px;
   transition: background-color 0.15s;
 }
@@ -627,7 +628,6 @@ html[data-bible-focus="true"] .sb-actions { bottom: calc(16px + env(safe-area-in
 
 /* Tablets and desktop: chapter and version controls sit in the centre, tools on the right. */
 @media (min-width: 768px) {
-  .sb-toolbar { top: 76px; }
   .sb-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; }
   .sb-toolbar-group:first-child { grid-column: 2; justify-content: center; }
   .sb-toolbar-group:last-child { grid-column: 3; justify-self: end; }
