@@ -83,8 +83,19 @@ if settings.owner_review_enabled:
     app.include_router(owner_suggestions_router, prefix="/api/v1")
 
 
+def public_content_counts(store: Any) -> dict[str, int]:
+    """Row counts from the content metadata and nothing else. The file name and import time beside them stay private;
+    the home page's "Bible verses" figure reads these counts."""
+    metadata = getattr(store, "metadata", None)
+    counts = metadata.get("counts") if isinstance(metadata, dict) else None
+    if not isinstance(counts, dict):
+        return {}
+    return {str(name): value for name, value in counts.items() if isinstance(value, int) and not isinstance(value, bool)}
+
+
 def readiness_payload() -> tuple[dict[str, Any], bool]:
     checks: dict[str, Any] = {}
+    metadata: dict[str, Any] = {}
     ready = True
 
     engine = get_engine()
@@ -101,7 +112,8 @@ def readiness_payload() -> tuple[dict[str, Any], bool]:
         ready = False
 
     try:
-        get_store()
+        counts = public_content_counts(get_store())
+        metadata = {"counts": counts} if counts else {}
         checks["content_data"] = {"status": "ok"}
     except Exception as exc:  # readiness must report failure without crashing
         checks["content_data"] = {"status": "error", "error": type(exc).__name__}
@@ -114,6 +126,7 @@ def readiness_payload() -> tuple[dict[str, Any], bool]:
     payload = {
         "status": "ok" if ready else "degraded",
         "version": app.version,
+        "metadata": metadata,
         "language": {
             "database": engine.available,
             **language,

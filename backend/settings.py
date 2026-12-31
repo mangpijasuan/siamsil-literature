@@ -173,11 +173,18 @@ class Settings(BaseSettings):
             if not self.database_url:
                 raise ValueError("SIAMSIL_DATABASE_URL is required in staging and production")
             if "*" in self.cors_origins:
-                raise ValueError("Wildcard CORS origin '*' is not allowed in staging or production")
+                raise ValueError(
+                    "Wildcard CORS origin '*' is not allowed in staging or production; "
+                    "list the sites in SIAMSIL_CORS_ORIGINS instead"
+                )
             if "cors_origins" in self.model_fields_set:
                 insecure_origins = [origin for origin in self.cors_origins if not origin.startswith("https://")]
                 if insecure_origins:
-                    raise ValueError("SIAMSIL_CORS_ORIGINS must use HTTPS in staging and production")
+                    # Names the entries: a refused start is only fixable when the log says which value to change.
+                    raise ValueError(
+                        "SIAMSIL_CORS_ORIGINS must use HTTPS in staging and production; change or remove: "
+                        + ", ".join(repr(origin) for origin in insecure_origins)
+                    )
         if self.environment in {"staging", "production"} and self.rights_file is not None:
             # The installer verifies data_dir/rights.json against the release manifest (backend/scripts/fetch_data.py).
             # An override that is a different file would let the API serve under a register nobody verified.

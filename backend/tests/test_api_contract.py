@@ -56,6 +56,44 @@ class ApiContractTests(unittest.TestCase):
         self.assertEqual(payload["checks"]["content_data"]["status"], "ok")
         self.assertEqual(payload["checks"]["application_database"]["status"], "ok")
 
+    def test_readiness_exposes_content_counts_but_not_the_rest_of_the_metadata(self) -> None:
+        """The home page's "Bible verses" figure reads metadata.counts; the file name and import time stay private."""
+        engine = Mock()
+        engine.available = True
+        engine.counts.return_value = {"dictionary_entries": 1, "parallel_sentences": 0, "verified_dictionary": 0}
+        store = Mock()
+        store.metadata = {
+            "source_file": "private-workbook-name.xlsx",
+            "imported_at": "2026-12-01T00:00:00+00:00",
+            "counts": {"bible_verses": 31102, "daily_use_pairs": 12, "note": "text", "flag": True},
+        }
+        database = DatabaseReadiness(ready=True, detail={"status": "ok", "required": True})
+
+        with patch("main.get_engine", return_value=engine), patch("main.get_store", return_value=store), patch(
+            "main.check_application_database", return_value=database
+        ):
+            response = self.client.get("/health/ready")
+
+        self.assertEqual(response.json()["metadata"], {"counts": {"bible_verses": 31102, "daily_use_pairs": 12}})
+        self.assertNotIn("private-workbook-name", response.text)
+        self.assertNotIn("imported_at", response.text)
+
+    def test_readiness_has_empty_metadata_when_the_store_has_no_counts(self) -> None:
+        engine = Mock()
+        engine.available = True
+        engine.counts.return_value = {"dictionary_entries": 1, "parallel_sentences": 0, "verified_dictionary": 0}
+        store = Mock()
+        store.metadata = {}
+        database = DatabaseReadiness(ready=True, detail={"status": "ok", "required": True})
+
+        with patch("main.get_engine", return_value=engine), patch("main.get_store", return_value=store), patch(
+            "main.check_application_database", return_value=database
+        ):
+            response = self.client.get("/health/ready")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["metadata"], {})
+
     def test_validation_errors_use_standard_envelope(self) -> None:
         response = self.client.get("/api/v1/search", headers={"X-Request-ID": "validation-test"})
 
