@@ -1,15 +1,32 @@
 import type { Metadata } from "next";
 import NewYearVerse from "@/components/NewYearVerse";
-import { parseSelection } from "@/lib/new-year-verse";
+import { parseSelection, versePath } from "@/lib/new-year-verse";
 
-export const metadata: Metadata = {
-  title: "Bible Verse for New Year 2027",
-  description: "Welcome 2027 with an uplifting Bible verse in Zomi, English and Burmese. Read the passage, save a card and share it with friends.",
-  alternates: { canonical: "/bible/new-year" },
-};
+type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> };
 
-export default async function NewYearPage({ searchParams }: { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> }) {
+const TITLE = "Bible Verse for New Year 2027";
+const DESCRIPTION = "Happy New Year 2027! Open a Bible verse in Zomi, English and Burmese, and share it with family and friends.";
+
+/** Each shared verse shows its own picture on Facebook and in chats (made by scripts/new-year-previews.mjs). */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
-  const initialSelection = parseSelection(params.lang, params.ref, params.v);
-  return <NewYearVerse initialSelection={initialSelection} />;
+  const selection = parseSelection(params.lang, params.ref, params.v);
+  const image = `/new-year/${selection?.reference.id ?? "isaiah-41-10"}.jpg`;
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/bible/new-year" },
+    openGraph: {
+      type: "website", siteName: "Siamsil Literature", title: "Happy New Year 2027", description: DESCRIPTION,
+      // Facebook posts the address given here, so it must be the shared verse and not the plain page.
+      url: selection ? versePath(selection) : "/bible/new-year",
+      images: [{ url: image, width: 1200, height: 630, alt: "Happy New Year 2027 with a Bible verse" }],
+    },
+    twitter: { card: "summary_large_image", title: "Happy New Year 2027", description: DESCRIPTION, images: [image] },
+  };
+}
+
+export default async function NewYearPage({ searchParams }: Props) {
+  const params = await searchParams;
+  return <NewYearVerse initialSelection={parseSelection(params.lang, params.ref, params.v)} />;
 }

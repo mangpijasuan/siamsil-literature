@@ -215,3 +215,21 @@ export function IconSwap({ size = 16, className = "" }: { size?: number; classNa
     </svg>
   );
 }
+
+export function IconFacebook({ size = 20, className = "" }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M14 8.5V6.6c0-.9.4-1.4 1.5-1.4H17V2.1C16.6 2 15.700 2 14.800 2 12 2 10.200 3.700 10.200 6.400v2.100H7.500V12h2.700v10H14V12h2.700l.5-3.500H14z" />
+    </svg>
+  );
+}
+
+export function IconInstagram({ size = 20, className = "" }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.300" cy="6.700" r=".7" fill="currentColor" />
+    </svg>
+  );
+}
