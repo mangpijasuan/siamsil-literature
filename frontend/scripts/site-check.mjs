@@ -81,10 +81,52 @@ async function checkFacts(page, path, response, transferred) {
   if (kb > MAX_KB) report(path, `downloads more than ${MAX_KB} KB`, `${kb} KB`);
 }
 
+// Synthetic display-API fixtures exercise the multilingual card without reading actual Bible data.
+async function mockNewYearBible(page) {
+  const versions = [
+    { id: "tdb", language_iso: "ctd", abbreviation: "TDB", name: "Synthetic Zomi edition", rights_source: "bible_tdb" },
+    { id: "web", language_iso: "eng", abbreviation: "WEB", name: "Synthetic English edition", rights_source: "bible_web" },
+    { id: "bjb", language_iso: "mya", abbreviation: "BJB", name: "Synthetic Burmese edition", rights_source: "bible_bjb" },
+  ];
+  const books = [
+    ["PSA", 19, "Psalms", [23, 27, 37, 46, 121]],
+    ["PRO", 20, "Proverbs", [3]],
+    ["ISA", 23, "Isaiah", [41]],
+    ["JOS", 6, "Joshua", [1]],
+    ["JHN", 43, "John", [14]],
+    ["ROM", 45, "Romans", [15]],
+    ["PHP", 50, "Philippians", [4]],
+  ].map(([code, book_id, name, chapters]) => ({ code, book_id, name, chapters }));
+  const requests = [];
+  await page.route(/\/api\/v1\/bible\/versions(?:\/|$|\?)/, async route => {
+    const url = new URL(route.request().url());
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, OPTIONS", "access-control-allow-headers": "*" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (url.pathname === "/api/v1/bible/versions") {
+      return route.fulfill({ json: { versions }, headers });
+    }
+    const match = /^\/api\/v1\/bible\/versions\/([^/]+)\/(books|chapter)$/.exec(url.pathname);
+    const version = versions.find(item => item.id === match?.[1]);
+    if (!match || !version) return route.fulfill({ status: 404, json: {}, headers });
+    if (match[2] === "books") return route.fulfill({ json: { version, books }, headers });
+    const chapter = Number(url.searchParams.get("chapter"));
+    const book = books.find(item => item.book_id === Number(url.searchParams.get("book_id")));
+    if (!book || !book.chapters.includes(chapter)) return route.fulfill({ status: 404, json: {}, headers });
+    requests.push({ version: version.id, book: book.code, chapter });
+    const verses = Array.from({ length: 30 }, (_, i) => ({
+      verse: i + 1, label: String(i + 1),
+      text: version.id === "bjb" ? "မြန်မာစာ စမ်းသပ်မှုအတွက် နမူနာစာသားဖြစ်ပါသည်။" : "Synthetic verse text used only to test the responsive card layout.",
+    }));
+    return route.fulfill({ json: { version, book, chapter, verses }, headers });
+  });
+  return requests;
+}
+
 async function checkPage(browser, base, path, view) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, serviceWorkers: "block", bypassCSP: true, reducedMotion: "reduce" });
   await context.addInitScript((mode) => { try { localStorage.setItem("siamsil.theme", mode); } catch { /* storage is off */ } }, view.dark ? "dark" : "light");
   const page = await context.newPage();
+  const newYearRequests = path === "/bible/new-year" ? await mockNewYearBible(page) : null;
   const finished = [];
   page.on("requestfinished", (request) => finished.push(request));
   page.on("pageerror", (error) => report(path, "script error", String(error).slice(0, 160)));
@@ -106,6 +148,23 @@ async function checkPage(browser, base, path, view) {
     const violations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }))
       .violations.map((item) => ({ id: item.id, help: item.help, where: item.nodes[0]?.target.join(" ") ?? "" })));
     for (const item of violations) report(path, `accessibility: ${item.id}`, `${item.help} — ${item.where} (${view.name})`);
+    if (newYearRequests) {
+      if (await page.locator(".tab-bar, .desktop-sidebar").count()) report(path, "greeting card inherits app navigation");
+      await page.getByRole("button", { name: "Receive my verse" }).click();
+      await page.locator("blockquote").nth(2).waitFor({ timeout: 10_000 });
+      const languages = await page.locator("blockquote").evaluateAll(nodes => nodes.map(node => node.lang));
+      if (languages.join(",") !== "ctd,en,my") report(path, "multilingual card has incorrect editions", languages.join(","));
+      const selected = new URL(page.url()).searchParams.get("ref");
+      if (!selected || newYearRequests.length !== 3 ||
+          new Set(newYearRequests.map(item => item.book + ":" + item.chapter)).size !== 1 ||
+          new Set(newYearRequests.map(item => item.version)).size !== 3) {
+        report(path, "multilingual card did not select one shared reference");
+      }
+      const revealedOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (revealedOverflow > 0) report(path, `revealed card scrolls sideways (${view.name})`, `${revealedOverflow}px too wide`);
+      const revealedViolations = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] })).violations.map(item => ({ id: item.id, help: item.help, where: item.nodes[0]?.target.join(" ") ?? "" })));
+      for (const item of revealedViolations) report(path, `revealed card accessibility: ${item.id}`, `${item.help} — ${item.where} (${view.name})`);
+    }
   } catch (error) {
     report(path, "did not load", String(error).split("\n")[0]);
   } finally {
