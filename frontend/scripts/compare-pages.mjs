@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
-const PAGES = ["/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search",
+const PAGES = ["/", "/literature", "/zomidictionary", "/zomidictionary?q=water", "/zomitranslate", "/zomitranslate?q=water", "/bible", "/bible/search", "/bible/new-year",
   "/learning", "/learning/citizenship", "/learning/courses", "/library", "/songs", "/zomi-language", "/chat", "/products", "/publisher", "/bookstore",
   "/pricing", "/resources", "/about", "/help", "/privacy", "/terms", "/invite", "/signin", "/workspace", "/offline", "/church-manager/index.html", "/page-that-does-not-exist"];
 const WIDTHS = [["phone", 390], ["tablet", 820], ["desktop", 1280]];
