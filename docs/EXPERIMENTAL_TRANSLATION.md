@@ -16,7 +16,7 @@ Quality is unchanged by the conversion: on 200 test sentences per direction the 
 
 ## Serve it
 
-Set `SIAMSIL_EXPERIMENTAL_MT_DIR` to one exported folder, or to a parent directory that contains several exported folders (each with its own `serving.json`). The backend loads cleared models on first use and offers:
+Set `SIAMSIL_EXPERIMENTAL_MT_DIR` to one exported folder, or to a parent directory that contains several exported folders (each with its own `serving.json`). On the hosted API, put the folders in `/data/models` (the `models/` folder of the data volume): installing a data release replaces everything else in `/data` and removes what a new bundle leaves out, but it never touches `models/`, and it refuses a bundle that carries one. If the models are kept anywhere else in `/data` they are deleted by the next release. `GET /api/v1/translate/experimental` says `available: false` and names the folder it could not use when no model is there, and Translate then shows "Sentence translation is not available right now" for text that has no stored match. The backend loads cleared models on first use and offers:
 
 - `GET /api/v1/translate/experimental`: whether the mode is available, the default model, and `systems` when more than one cleared model is mounted.
 - `POST /api/v1/translate/experimental` with `{"text": ..., "direction": "en-ctd" | "ctd-en", "system"?: "..."}`: the translation, labelled experimental, with the model's name and version. Up to 500 characters. Omit `system` to use the default.

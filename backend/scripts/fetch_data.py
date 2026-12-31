@@ -168,13 +168,20 @@ def check_release(manifest: object, env: dict[str, str], *, root: Path | None, f
         sys.exit("fetch_data: release verification failed:\n  - " + "\n  - ".join(error.problems))
 
 
+# Folders in the data volume that belong to the deployment, not to a data bundle. An install replaces the bundle's files and
+# removes the ones a new bundle leaves out, but never these: the experimental translation model lives in models/
+# (docs/EXPERIMENTAL_TRANSLATION.md), and a data release must not delete it. A bundle may not carry one of these names.
+KEEP = frozenset({"models"})
+
+
 def install(archive: Path, root: Path, expected: str, manifest: dict | None = None, manifest_raw: bytes | None = None,
             env: dict[str, str] | None = None) -> None:
     """Unpack a checked bundle beside the live files and, only once all of it is unpacked, replace them.
 
     Files from an earlier bundle that this one leaves out are removed, so data dropped from a
-    bundle (for example a source no longer cleared for display) stops being served. The API starts
-    only after this script finishes (backend/Dockerfile), so it never reads a half-replaced tree.
+    bundle (for example a source no longer cleared for display) stops being served. Folders named in KEEP (the
+    translation model) are never removed. The API starts only after this script finishes (backend/Dockerfile), so it
+    never reads a half-replaced tree.
     """
     staging = root / f".staging-{expected}"
     shutil.rmtree(staging, ignore_errors=True)
@@ -187,13 +194,17 @@ def install(archive: Path, root: Path, expected: str, manifest: dict | None = No
                 target = (staging / member.name).resolve()
                 if not (member.isfile() or member.isdir()) or resolved not in target.parents:
                     sys.exit(f"fetch_data: refusing unsafe bundle entry {member.name!r}")
+            carried = sorted(KEEP & {Path(member.name).parts[0] for member in members if Path(member.name).parts})
+            if carried:
+                sys.exit(f"fetch_data: refusing a bundle that carries {', '.join(name + '/' for name in carried)}: "
+                         "that folder is the deployment's own (the translation model) and a data release never replaces it")
             tar.extractall(staging, members=members)
         if manifest is not None:
             # Before anything live is touched: a bundle that disagrees with its manifest installs nothing.
             check_release(manifest, env if env is not None else dict(os.environ), root=staging, full=True,
                           expected=expected)
         for old in root.iterdir():
-            if not old.name.startswith(".") and old.name != "lost+found":
+            if not old.name.startswith(".") and old.name != "lost+found" and old.name not in KEEP:
                 shutil.rmtree(old) if old.is_dir() and not old.is_symlink() else old.unlink()
         for new in staging.iterdir():
             os.replace(new, root / new.name)
