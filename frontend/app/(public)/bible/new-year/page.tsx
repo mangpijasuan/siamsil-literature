@@ -1,20 +1,37 @@
 import type { Metadata } from "next";
-import PageBand from "@/components/PageBand";
+import { Bodoni_Moda, Cormorant } from "next/font/google";
 import NewYearVerse from "@/components/NewYearVerse";
-import styles from "@/components/NewYearVerse.module.css";
-import { parseLanguage, parseSelection } from "@/lib/new-year-verse";
+import { parseSelection, versePath } from "@/lib/new-year-verse";
 
-export const metadata: Metadata = {
-  title: "Bible Verse for New Year 2027",
-  description: "Welcome 2027 with an uplifting Bible verse in Zomi or English. Read the passage, save a card and share the verse link with friends.",
-  alternates: { canonical: "/bible/new-year" },
-};
+/** Invitation-style lettering, loaded on this page only. */
+const lettering = Cormorant({ subsets: ["latin"], weight: ["600"], style: ["normal", "italic"], variable: "--font-lettering" });
+const numerals = Bodoni_Moda({ subsets: ["latin"], weight: ["500"], style: ["italic"], variable: "--font-numerals" });
 
-export default async function NewYearPage({ searchParams }: { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> }) {
+type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> };
+
+const TITLE = "Bible Verse for New Year 2027";
+const DESCRIPTION = "Happy New Year 2027! Open a Bible verse in Zomi, English and Burmese, and share it with family and friends.";
+
+/** Each shared verse shows its own picture on Facebook and in chats (made by scripts/new-year-previews.mjs). */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
-  const initialSelection = parseSelection(params.lang, params.ref, params.v);
-  return <>
-    <div className={styles.compactBand}><PageBand title="A Bible verse for 2027" intro="Welcome the new year with Scripture, prayer and reflection." back={{ href: "/bible", label: "Bible" }} /></div>
-    <NewYearVerse initialLanguage={parseLanguage(params.lang)} initialSelection={initialSelection} />
-  </>;
+  const selection = parseSelection(params.lang, params.ref, params.v);
+  const image = `/new-year/${selection?.reference.id ?? "isaiah-41-10"}.jpg`;
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/bible/new-year" },
+    openGraph: {
+      type: "website", siteName: "Siamsil Literature", title: "Happy New Year 2027", description: DESCRIPTION,
+      // Facebook posts the address given here, so it must be the shared verse and not the plain page.
+      url: selection ? versePath(selection) : "/bible/new-year",
+      images: [{ url: image, width: 1200, height: 630, alt: "Happy New Year 2027 with a Bible verse" }],
+    },
+    twitter: { card: "summary_large_image", title: "Happy New Year 2027", description: DESCRIPTION, images: [image] },
+  };
+}
+
+export default async function NewYearPage({ searchParams }: Props) {
+  const params = await searchParams;
+  return <NewYearVerse fonts={`${lettering.variable} ${numerals.variable}`} initialSelection={parseSelection(params.lang, params.ref, params.v)} />;
 }

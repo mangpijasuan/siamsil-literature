@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canExportText, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, versePath } from "./new-year-verse.ts";
+import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, versePath } from "./new-year-verse.ts";
 
 const web = { id: "web", language_iso: "eng", rights_source: "bible_web", name: "World English Bible", abbreviation: "WEB" };
 const tdb = { id: "tdb", language_iso: "ctd", rights_source: "bible_tdb", name: "Tedim", abbreviation: "TDB" };
+const bjb = { id: "bjb", language_iso: "mya", rights_source: "bible_bjb", name: "Judson", abbreviation: "BJB" };
 test("curated references contain no text and draws exclude the immediately previous reference", () => {
   assert.equal(new Set(REFERENCES.map(item => item.id)).size, REFERENCES.length);
   assert.equal(pickReference(undefined, () => 0).id, REFERENCES[0].id);
@@ -12,7 +13,8 @@ test("curated references contain no text and draws exclude the immediately previ
 });
 test("shared links restore exact reference and edition, rejecting unknown reference IDs", () => {
   const selected = parseSelection("zomi", "psalm-23-1", "tdb")!;
-  assert.equal(versePath(selected, "tdb"), "/bible/new-year?lang=zomi&ref=psalm-23-1&v=tdb");
+  assert.equal(versePath(selected), "/bible/new-year?ref=psalm-23-1&lang=zomi&v=tdb");
+  assert.equal(versePath(parseSelection(undefined, "psalm-23-1", undefined)!), "/bible/new-year?ref=psalm-23-1");
   assert.equal(parseSelection("zomi", "not-a-reference", "tdb"), null);
   assert.equal(parseSelection("english", "psalm-23-1", "<invalid>")?.versionId, undefined);
 });
@@ -23,6 +25,20 @@ test("select only matching language, prefer Tedim, never silently replace a requ
   assert.equal(chooseVersion([web, tdb], "zomi", "missing"), undefined);
   assert.equal(chooseVersion([web, tdb], "zomi", "web"), undefined);
 });
+test("one reference gets the three display editions in card order, not a language selection", () => {
+  const shared = parseSelection(undefined, "psalm-23-1", undefined)!;
+  assert.deepEqual(chooseCardVersions([web, bjb, tdb], shared).map(item => [item.language, item.version?.id]), [
+    ["zomi", "tdb"], ["english", "web"], ["burmese", "bjb"],
+  ]);
+  assert.deepEqual(chooseCardVersions([web, tdb], shared).map(item => item.version?.id), ["tdb", "web", undefined]);
+  assert.equal(chooseVersion([{ ...bjb, language_iso: "eng" }], "burmese"), undefined);
+  assert.equal(chooseVersion([{ ...bjb, language_iso: "bur" }], "burmese")?.id, "bjb");
+  assert.equal(chooseVersion([{ ...bjb, id: "other" }], "burmese"), undefined);
+  const tb77 = { ...tdb, id: "tb77" };
+  const old = parseSelection("zomi", "psalm-23-1", "tb77")!;
+  assert.deepEqual(chooseCardVersions([tdb, web, tb77, bjb], old).map(item => item.version?.id), ["tb77", "web", "bjb"]);
+  assert.equal(chooseCardVersions([tdb, web, bjb], old)[0].version, undefined);
+});
 test("retain exact verse text and source label, including a combined verse", () => {
   const merged = { verse: 10, label: "10–11", text: "Synthetic unmodified text." };
   assert.equal(findVerse([merged], 11), merged);
@@ -32,6 +48,7 @@ test("retain exact verse text and source label, including a combined verse", () 
 test("only verified WEB source identity permits text downloads; everything else is reference only", () => {
   assert.equal(canExportText(web), true);
   assert.equal(canExportText(tdb), false);
+  assert.equal(canExportText(bjb), false);
   assert.equal(canExportText({ ...web, rights_source: null }), false);
   assert.equal(canExportText({ ...web, rights_source: "unknown" }), false);
   assert.equal(canExportText({ ...tdb, rights_source: "bible_web" }), false);
