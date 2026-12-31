@@ -183,7 +183,7 @@ export default function NewYearVerse({ initialLanguage, initialSelection }: { in
         </div>
         <button className={styles.primary} disabled={busy || downloading} onClick={() => void receive({ language, reference: pickReference(card?.selection.reference.id) })}>{busy ? "Finding your verse…" : card ? "Receive another verse" : "Receive my verse"}</button>
       </div>
-      {problem && <StatusNotice problem={problem} onRetry={lastSelection.current ? () => { if (lastSelection.current) void receive(lastSelection.current); } : undefined} />}
+      {problem && <StatusNotice problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
       <div className={styles.card} aria-busy={busy} aria-live="polite">
         <p className={styles.brand}>SIAMSIL <span aria-hidden="true">·</span> LAISIANGTHO</p>
         <div className={styles.cross} aria-hidden="true"><IconCross size={26} /></div>
