@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import sqlite3
@@ -97,6 +98,54 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(con.execute("SELECT x FROM t").fetchone()[0], name)
             con.close()
         self.assertTrue((data / "json" / "daily_use_pairs.json").exists())
+
+    def seed_model(self, data: Path) -> dict[str, bytes]:
+        """A model folder as the operator puts it in the data volume, and the bytes it must still hold afterwards."""
+        folder = data / "models" / "nllb-zomi-everyday-cleared-v1-serving"
+        folder.mkdir(parents=True)
+        files = {"serving.json": b'{"cleared": true}', "model.bin": bytes(range(256)) * 64}
+        for name, content in files.items():
+            (folder / name).write_bytes(content)
+        return {f"models/nllb-zomi-everyday-cleared-v1-serving/{name}": content for name, content in files.items()}
+
+    def test_an_install_keeps_the_translation_model_and_still_removes_what_a_bundle_drops(self) -> None:
+        """A release replaced everything in the volume that the new bundle did not carry, models included."""
+        bundle, sha256 = self.package()
+        data = self.root / "data"
+        data.mkdir()
+        model_files = self.seed_model(data)
+        (data / "dropped_source.json").write_text("[]", encoding="utf-8")  # an earlier bundle's file
+        env = {"SIAMSIL_DATA_BUNDLE_URL": bundle.as_uri(), "SIAMSIL_DATA_BUNDLE_SHA256": sha256,
+               "SIAMSIL_DATA_ROOT": str(data)}
+        with mock.patch.dict(os.environ, env, clear=True), redirect_stdout(io.StringIO()):
+            fetch_data.main()
+        for name, content in model_files.items():
+            self.assertEqual((data / name).read_bytes(), content, name)
+        self.assertFalse((data / "dropped_source.json").exists(), "stale bundle files are still removed")
+        self.assertTrue((data / "siamsil_language.sqlite").exists())
+        self.assertTrue((data / "json" / "rights.json").exists())
+
+    def test_a_bundle_that_carries_a_models_folder_is_refused_and_installs_nothing(self) -> None:
+        carrier = self.root / "carrier.tar.gz"
+        with tarfile.open(carrier, "w:gz") as archive:
+            for name in ("siamsil_language.sqlite", "bible_versions.sqlite"):
+                archive.add(self.root / name, arcname=name)
+            payload = b"not a data file"
+            member = tarfile.TarInfo("models/everyday/model.bin")
+            member.size = len(payload)
+            archive.addfile(member, io.BytesIO(payload))
+        sha256 = hashlib.sha256(carrier.read_bytes()).hexdigest()
+        data = self.root / "data"
+        data.mkdir()
+        model_files = self.seed_model(data)
+        env = {"SIAMSIL_DATA_BUNDLE_URL": carrier.as_uri(), "SIAMSIL_DATA_BUNDLE_SHA256": sha256,
+               "SIAMSIL_DATA_ROOT": str(data)}
+        with mock.patch.dict(os.environ, env, clear=True), redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "carries models/"):
+                fetch_data.main()
+        self.assertEqual(sorted(p.name for p in data.iterdir()), [".fetch.lock", "models"], "nothing was installed")
+        for name, content in model_files.items():
+            self.assertEqual((data / name).read_bytes(), content, name)
 
     def test_a_wrong_checksum_installs_nothing(self) -> None:
         bundle, _ = self.package()
