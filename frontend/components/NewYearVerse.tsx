@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, ZOMI_GREETING, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
@@ -63,6 +63,7 @@ async function drawCard(card: Card, root: HTMLElement): Promise<File> {
   const others = card.passages.filter(passage => passage !== full).map(passage => LANGUAGE_LABELS[passage.language]);
   await drawPicture(canvas, 1080, 1350, {
     year: NEW_YEAR,
+    zomiGreeting: ZOMI_GREETING,
     reference: referenceNames(card).join(" · "),
     verse: full?.text ?? null,
     credit: full?.version.name ?? null,
@@ -223,7 +224,7 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
         <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
       </header>
       <div className={styles.card} data-revealed={Boolean(card)}>
-        <h1 id="new-year-title" className={styles.title}><span className={styles.greeting}>Happy New Year</span> <span className={styles.year}>{NEW_YEAR}</span></h1>
+        <h1 id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span></h1>
         <div className={styles.content} aria-busy={busy} aria-live="polite">
           {problem && <StatusNotice className={styles.notice} compact problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
           {card ? <div className={styles.reveal} key={card.selection.reference.id}>

@@ -1,5 +1,7 @@
 /** Fixed references only. Scripture text is read from Siamsil's existing display API, never generated. */
 export const NEW_YEAR = 2027;
+/** "Happy New Year", in the project owner's own words (given 2027-01-01). */
+export const ZOMI_GREETING = "Kum Thak Nuam";
 export const REFERENCES = [
   { id: "psalm-23-1", code: "PSA", chapter: 23, verse: 1 },
   { id: "psalm-27-1", code: "PSA", chapter: 27, verse: 1 },
