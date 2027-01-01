@@ -79,6 +79,9 @@ class TranslatorTests(unittest.TestCase):
                      "He said \"I am here.\"", "one two three…", "one, two, three,"):
             self.assertEqual(experimental_mt.with_full_stop(text, "en-ctd"), text)
         self.assertEqual(experimental_mt.with_full_stop("I am home. I am tired", "en-ctd"), "I am home. I am tired.")
+        self.assertEqual(experimental_mt.with_full_stop('He said "I am here"', "en-ctd"), 'He said "I am here."')
+        self.assertEqual(experimental_mt.with_full_stop("I am home (at last)", "en-ctd"), "I am home (at last).")
+        self.assertEqual(experimental_mt.with_full_stop("at the cafe\u0301", "en-ctd"), "at the cafe\u0301.")
         self.assertEqual(experimental_mt.with_full_stop("one two three four", "ctd-en"), "one two three four")
         self.assertEqual(experimental_mt.with_full_stop("  ", "en-ctd"), "")
 

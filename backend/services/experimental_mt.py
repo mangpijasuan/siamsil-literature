@@ -12,6 +12,7 @@ immediate children are serving folders (each with serving.json).
 from __future__ import annotations
 
 import json
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -40,8 +41,13 @@ def with_full_stop(text: str, direction: str) -> str:
     text = text.rstrip()
     if direction != "en-ctd" or len(text.split()) < MIN_SENTENCE_WORDS:
         return text
-    last = text.rstrip("\"'”’)]»")[-1:]
-    return text + "." if last.isalnum() else text
+    body = text.rstrip("\"'”’)]»")
+    # NFC joins a letter and its accent, which phones may send as two characters.
+    if not unicodedata.normalize("NFC", body)[-1:].isalnum():
+        return text
+    closing = text[len(body):]
+    # He said "I am here."  but  I am home (at last).
+    return body + "." + closing if closing and not set(closing) & set(")]") else text + "."
 
 
 class ModelNotServable(RuntimeError):
