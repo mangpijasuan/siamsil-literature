@@ -96,6 +96,9 @@ class Settings(BaseSettings):
     # a folder from export_mt_serving.py, or a parent directory of several such folders.
     # Unset turns the mode off.
     experimental_mt_dir: Path | None = None
+    # Processor threads for one local translation. More is not faster on a shared server: on the production VPS (6 vCPU) the
+    # same sentence took 2.3 s with one thread, 1.4 s with two and 3.9 s with four (CTranslate2's default).
+    experimental_mt_threads: int = Field(default=2, ge=1, le=16)
     # Development only: serve a model trained on sources not yet cleared for training.
     experimental_mt_allow_uncleared: bool = False
 

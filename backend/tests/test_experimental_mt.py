@@ -117,6 +117,24 @@ class ServingRulesTests(unittest.TestCase):
             self.settings(environment="production", database_url="postgresql+psycopg://x@localhost/x",
                           experimental_mt_allow_uncleared=True)
 
+    def test_thread_setting_reaches_the_model(self) -> None:
+        path = self.serving(True)
+        for values, expected in (({}, 2), ({"experimental_mt_threads": 3}, 3)):
+            made = []
+            modules = {
+                "ctranslate2": SimpleNamespace(Translator=lambda *args, **kwargs: made.append(kwargs)),
+                "tokenizers": SimpleNamespace(
+                    Tokenizer=SimpleNamespace(from_file=lambda _path: FakeTokenizer({**VOCAB, "ctd_Latn": 7}))
+                ),
+            }
+            with patch.dict(sys.modules, modules), patch.object(
+                experimental_mt, "get_settings", return_value=self.settings(**values)
+            ):
+                experimental_mt.load(path)
+            self.assertEqual(made[0]["intra_threads"], expected)
+        with self.assertRaises(ValueError):
+            self.settings(experimental_mt_threads=0)
+
     def test_missing_serving_record_is_refused(self) -> None:
         with patch.object(experimental_mt, "get_settings", return_value=self.settings()):
             with self.assertRaises(experimental_mt.ModelNotServable):
