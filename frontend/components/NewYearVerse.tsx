@@ -5,11 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, plainReference, sharedPath, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
-import NewYearEnvelope from "@/components/NewYearEnvelope";
+import NewYearOpening from "@/components/NewYearOpening";
 import { IconFacebook, IconInstagram } from "@/components/Icons";
 import { drawPicture, loadScene, SCENE } from "@/lib/new-year-picture";
 import styles from "./NewYearVerse.module.css";
@@ -46,7 +46,7 @@ async function loadCard(selection: Selection): Promise<Card> {
   const passages = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
   if (!passages.length) return unavailable();
   const missing = choices.filter((_, index) => results[index].status === "rejected").map(choice => choice.language);
-  return { selection, passages, missing, sharePath: versePath(selection) };
+  return { selection, passages, missing, sharePath: sharedPath(selection) };
 }
 
 /** The verse's reference as the editions name it, Zomi first: "Late 23:1" and "Psalms 23:1", or one name when they agree. */
@@ -65,11 +65,12 @@ async function drawCard(card: Card, root: HTMLElement): Promise<File> {
   await drawPicture(canvas, 1080, 1350, {
     year: NEW_YEAR,
     zomiGreeting: ZOMI_GREETING,
-    reference: referenceNames(card).join(" · "),
+    reference: plainReference(card.selection.reference),
+    wish: null,
     verse: full?.text ?? null,
     credit: full?.version.name ?? null,
     invitation: others.length ? `Read it ${full ? "also " : ""}in ${others.join(" and ")} at` : "Read it at",
-    link: "siamsil.org" + card.sharePath,
+    link: "siamsil.org" + versePath(card.selection),
   }, await loadScene(), { lettering: font("--font-lettering"), numerals: font("--font-numerals"), verse: font("--font-playfair") });
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image export failed")), "image/jpeg", .92));
   return new File([blob], "Siamsil-2027-" + card.selection.reference.id + ".jpg", { type: "image/jpeg" });
@@ -92,7 +93,7 @@ function watchMotion(change: () => void) {
   return () => query.removeEventListener("change", change);
 }
 
-/** The table by the river. Bubbles, city lights and water move over the still picture; positions are percentages of it. */
+/** The table by the river. City lights and water move over the still picture; positions are percentages of it. */
 const LIGHTS = [[84.4, 8], [57.3, 20.5], [76.5, 24], [77, 31], [84.5, 21], [94.6, 24], [55.5, 36], [66, 40], [98.6, 31], [71.5, 27], [3.5, 28], [9, 26], [21, 30], [11.2, 35], [62, 44.6], [92, 44.6]];
 function Scene() {
   return (
@@ -100,15 +101,12 @@ function Scene() {
       <Image src={SCENE.src} width={SCENE.width} height={SCENE.height} alt="" priority unoptimized />
       <span className={styles.water} />
       {LIGHTS.map(([left, top], index) => <span key={index} className={styles.light} style={{ left: left + "%", top: top + "%", animationDelay: -index * .73 + "s" }} />)}
-      {["first", "second"].map(name => <span key={name} className={styles.glass} data-glass={name}>
-        {Array.from({ length: 12 }, (_, index) => <i key={index} style={{ left: 12 + (index * 37) % 76 + "%", animationDelay: -index * .41 + "s", animationDuration: 2.4 + (index % 4) * .5 + "s" }} />)}
-      </span>)}
     </div>
   );
 }
 
-/** The envelope opens once per visit, not each time someone comes back from reading a chapter. */
-let envelopeSeen = false;
+/** The greeting is written once per visit, not each time someone comes back from reading a chapter. */
+let openingSeen = false;
 
 const LANG_TAGS: Record<VerseLanguage, string> = { zomi: "ctd", english: "en", burmese: "my" };
 
@@ -126,18 +124,15 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   const reduced = useSyncExternalStore(watchMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
   const [motionChoice, setMotionChoice] = useState<boolean | null>(null);
   const playing = motionChoice ?? !reduced;
-  // "skipped" writes the title at once; "opened" leaves its timing alone, because it is already writing.
-  const [envelope, setEnvelope] = useState<"closed" | "opened" | "skipped">(() => envelopeSeen ? "skipped" : "closed");
-  const openCard = (how: "opened" | "skipped") => { envelopeSeen = true; setEnvelope(how); };
-  // The title writes itself once. Using the Stop button, or changing the device's motion setting, ends that for good.
-  const [intro, setIntro] = useState(true);
-  useEffect(() => watchMotion(() => { envelopeSeen = true; setEnvelope("skipped"); setIntro(false); }), []);
+  const [greeted, setGreeted] = useState(() => openingSeen);
   useEffect(() => {
-    if (envelope !== "closed") return;
-    const skip = () => { envelopeSeen = true; setEnvelope("skipped"); };
-    window.addEventListener("keydown", skip, { once: true });
-    return () => window.removeEventListener("keydown", skip);
-  }, [envelope]);
+    if (greeted) return;
+    const finish = () => { openingSeen = true; setGreeted(true); };
+    window.addEventListener("keydown", finish, { once: true });
+    // A change of the motion setting ends the opening too, so it never starts again later in the visit.
+    const stopWatching = watchMotion(finish);
+    return () => { window.removeEventListener("keydown", finish); stopWatching(); };
+  }, [greeted]);
   // Drawn as soon as the verse arrives: phones only open their share sheet right after a tap, not after a wait.
   const picture = useRef<{ card: Card; file: Promise<File> } | null>(null);
 
@@ -166,7 +161,7 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
       if (generation.current !== token) return;
       setCard(result);
       setCelebrate(count => count + 1);
-      window.history.replaceState(null, "", result.sharePath);
+      window.history.replaceState(null, "", versePath(result.selection));
     } catch (error) {
       if (generation.current === token) setProblem(describeApiProblem(error, "Bible verse"));
     } finally {
@@ -232,16 +227,16 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   }
 
   return (
-    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-envelope={envelope} data-intro={intro} data-revealed={Boolean(card)}>
-      {envelope === "closed" && <NewYearEnvelope onOpened={() => openCard("opened")} onSkip={() => openCard("skipped")} />}
+    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-revealed={Boolean(card)}>
+      {!greeted && <NewYearOpening onDone={() => { openingSeen = true; setGreeted(true); }} />}
       <div className={styles.backdrop} aria-hidden="true"><Scene /></div>
       <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />
       <header className={styles.top}>
         <Link className={styles.back} href="/bible"><span aria-hidden="true">‹</span> Bible</Link>
-        <button type="button" className={styles.motion} onClick={() => { setMotionChoice(!playing); setIntro(false); }}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
+        <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
       </header>
       <div className={styles.card} data-revealed={Boolean(card)}>
-        <h1 key={envelope === "skipped" ? "now" : "timed"} id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span><i className={styles.pen} aria-hidden="true" /></h1>
+        <h1 id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span></h1>
         <div className={styles.content} aria-busy={busy} aria-live="polite">
           {problem && <StatusNotice className={styles.notice} compact problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
           {card ? <div className={styles.reveal} key={card.selection.reference.id}>

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Cormorant } from "next/font/google";
 import NewYearVerse from "@/components/NewYearVerse";
-import { NEW_YEAR, parseSelection, versePath, ZOMI_GREETING } from "@/lib/new-year-verse";
+import { NEW_YEAR, parseSelection, PICTURE_VERSION, sharedPath, ZOMI_GREETING } from "@/lib/new-year-verse";
 
 /** Invitation-style lettering, loaded on this page only. */
 const lettering = Cormorant({ subsets: ["latin"], weight: ["600"], style: ["normal", "italic"], variable: "--font-lettering" });
@@ -13,8 +13,6 @@ export const viewport: Viewport = { colorScheme: "dark", themeColor: "#08090d" }
 type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> };
 
 const GREETING = `Happy New Year ${NEW_YEAR} (${ZOMI_GREETING})`;
-/** Raise this when the pictures change, so apps that kept the old one fetch it again. */
-const PICTURE_VERSION = 2;
 const TITLE = "Bible Verse for New Year 2027";
 const DESCRIPTION = "Happy New Year 2027! Open a Bible verse in Zomi, English and Burmese, and share it with family and friends.";
 
@@ -30,7 +28,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     openGraph: {
       type: "website", siteName: "Siamsil Literature", title: GREETING, description: DESCRIPTION,
       // Facebook posts the address given here, so it must be the shared verse and not the plain page.
-      url: selection ? versePath(selection) : "/bible/new-year",
+      url: selection ? sharedPath(selection) : "/bible/new-year",
       images: [{ url: image, width: 1200, height: 630, alt: "Happy New Year 2027 with a Bible verse" }],
     },
     twitter: { card: "summary_large_image", title: GREETING, description: DESCRIPTION, images: [image] },

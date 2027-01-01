@@ -2,28 +2,24 @@
 //
 //   npm run build && npx next start -p 3002, then: node scripts/new-year-previews.mjs
 //
-// Text comes from the World English Bible (public domain, cleared for redistribution) through the public API.
+// The words are the project owner's Zomi wish and the plain verse reference. No Bible edition's text or book names are drawn:
+// TDB is cleared for display only, not for copies (docs/DATA_RIGHTS.md).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { chromium } from "playwright-core";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3002";
-const API = (process.env.SIAMSIL_API_URL ?? "https://api.siamsil.org") + "/api/v1/bible/versions/web";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-const get = async (path) => { const response = await fetch(API + path); if (!response.ok) throw new Error(`${path}: ${response.status}`); return response.json(); };
 const load = (path) => import("data:text/javascript," + encodeURIComponent(stripTypeScriptTypes(read(path))));
 
-const { NEW_YEAR, REFERENCES, ZOMI_GREETING } = await load("../lib/new-year-verse.ts");
+const { NEW_YEAR, plainReference, REFERENCES, ZOMI_GREETING, ZOMI_WISH } = await load("../lib/new-year-verse.ts");
 const drawing = stripTypeScriptTypes(read("../lib/new-year-picture.ts")).replace(/^export /gm, "");
-const { books } = await get("/books");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const page = await browser.newPage({ bypassCSP: true });
 await page.goto(BASE + "/bible/new-year");
 mkdirSync(new URL("../public/new-year/", import.meta.url), { recursive: true });
 for (const item of REFERENCES) {
-  const book = books.find((entry) => entry.code === item.code);
-  const { verses } = await get(`/chapter?book_id=${book.book_id}&chapter=${item.chapter}`);
-  const text = { year: NEW_YEAR, zomiGreeting: ZOMI_GREETING, reference: `${book.name} ${item.chapter}:${item.verse}`, verse: verses.find((row) => row.verse === item.verse).text, credit: "World English Bible · siamsil.org", invitation: "", link: "" };
+  const text = { year: NEW_YEAR, zomiGreeting: ZOMI_GREETING, reference: `Bible verse: ${plainReference(item)}`, wish: ZOMI_WISH, verse: null, credit: "Read it at siamsil.org", invitation: "", link: "" };
   const data = await page.evaluate(async ({ drawing, text }) => {
     const style = getComputedStyle(document.querySelector("#main-content section"));
     const font = (name) => style.getPropertyValue(name) + ", Georgia, serif";

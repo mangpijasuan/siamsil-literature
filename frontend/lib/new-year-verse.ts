@@ -88,6 +88,19 @@ export function versePath(selection: Selection) {
   return "/bible/new-year?" + params.toString();
 }
 
+/** "Philippians 4:13". Pictures leave the site, so they name the verse this way and not with a Bible edition's own book names,
+ * which are cleared for display only. */
+export function plainReference(reference: VerseRef) {
+  const [book, chapter, verse] = reference.id.split("-");
+  return book[0].toUpperCase() + book.slice(1) + " " + chapter + ":" + verse;
+}
+
+/** Raise this when the link pictures change. Facebook keeps what it once read for an address, so the address changes too. */
+export const PICTURE_VERSION = 3;
+export function sharedPath(selection: Selection) {
+  return versePath(selection) + "&p=" + PICTURE_VERSION;
+}
+
 /** One short credit line. A © line that is not "© owner, year" keeps its publisher's full wording. */
 export function shortCredit(version: { abbreviation: string; name: string; copyright?: string | null }): string {
   const copyright = version.copyright ?? "";
