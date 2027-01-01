@@ -14,7 +14,7 @@ from api_schemas import (
     TranslationSearchResponse,
 )
 from database import get_session_factory
-from rate_limit import rate_limited
+from rate_limit import rate_limited, refuse_partners
 from services import result_ranking, source_rights, user_suggestions
 from services.bible_lookup import BibleLookup
 from services.bible_versions import get_bible_versions
@@ -197,7 +197,13 @@ def experimental_status():
     }
 
 
-@router.post("/experimental", response_model=ExperimentalTranslationResponse)
+# The models served here are for Siamsil's own free page: NLLB-200 is CC BY-NC and most training sources are not cleared for
+# commercial use (docs/DATA_RIGHTS.md, "Non-profit use"). Partner applications can be paid products.
+@router.post(
+    "/experimental",
+    response_model=ExperimentalTranslationResponse,
+    dependencies=[Depends(refuse_partners("Experimental translation is not licensed for partner applications."))],
+)
 def translate_experimental(request: ExperimentalTranslateRequest):
     """Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2)."""
     if not request.text.strip():

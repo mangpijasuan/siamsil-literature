@@ -123,6 +123,21 @@ class PartnerKeyTests(unittest.TestCase):
         self.assertEqual(partner, [200, 200, 200, 429], "the partner's own limit (3), not the anonymous one (1)")
         self.assertEqual([self.search(client).status_code for _ in range(2)], [200, 429], "visitors are unaffected")
 
+    def test_a_partner_may_not_use_the_non_commercial_translation_model(self) -> None:
+        """Siamsil's own page may; a partner application can be a paid product (docs/DATA_RIGHTS.md)."""
+        settings = SimpleNamespace(rate_limit_per_minute=0, partner_keys=SecretStr(ENTRY))
+        model = Mock(version="1")
+        model.name = "nllb"
+        model.translate.return_value = "draft"
+        client = TestClient(app)
+        with patch("rate_limit.get_settings", return_value=settings), patch("routers.translate.hosted_mt.status", return_value=None), \
+                patch("routers.translate.experimental_mt.get_translator", return_value=model):
+            visitor = client.post("/api/v1/translate/experimental", json={"text": "water"})
+            partner = client.post("/api/v1/translate/experimental", json={"text": "water"}, headers={"X-Siamsil-Key": KEY})
+        self.assertEqual(visitor.status_code, 200)
+        self.assertEqual(partner.status_code, 403)
+        self.assertEqual(model.translate.call_count, 1, "the model never ran for the partner")
+
     def test_an_unknown_key_is_refused(self) -> None:
         response = self.search(TestClient(app), {"X-Siamsil-Key": "sk_siamsil_wrong"})
         self.assertEqual(response.status_code, 401)

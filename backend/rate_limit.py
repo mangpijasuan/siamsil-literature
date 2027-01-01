@@ -61,6 +61,16 @@ def partner(request: Request) -> tuple[str, int] | None:
     raise HTTPException(status_code=401, detail="Unknown API key.")
 
 
+def refuse_partners(detail: str):
+    """FastAPI dependency for a route that partner applications may not use, whatever their allowance."""
+
+    def dependency(request: Request) -> None:
+        if partner(request) is not None:
+            raise HTTPException(status_code=403, detail=detail)
+
+    return dependency
+
+
 def rate_limited(bucket: str, per_minute: int | None = None):
     """FastAPI dependency enforcing SIAMSIL_RATE_LIMIT_PER_MINUTE for one bucket of routes, per client address, or a
     partner application's own allowance when it sends its key (SIAMSIL_PARTNER_KEYS)."""
