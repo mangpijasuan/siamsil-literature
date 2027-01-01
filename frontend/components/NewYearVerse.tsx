@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, ZOMI_GREETING, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
@@ -30,7 +30,7 @@ async function loadPassage(selection: Selection, language: VerseLanguage, versio
   const row = findVerse(chapter.verses, selection.reference.verse);
   if (!row) return unavailable();
   return {
-    language, version: chapter.version, text: row.text,
+    language, version: chapter.version, text: withoutBrackets(row.text),
     label: formatReference(bookLabel(chapter.book), chapter.chapter, row.label),
     bibleUrl: bibleHref({ v: version.id, book: book.book_id, chapter: chapter.chapter, compare: "none" }, row.verse),
   };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, versePath } from "./new-year-verse.ts";
+import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, versePath, withoutBrackets } from "./new-year-verse.ts";
 
 const web = { id: "web", language_iso: "eng", rights_source: "bible_web", name: "World English Bible", abbreviation: "WEB" };
 const tdb = { id: "tdb", language_iso: "ctd", rights_source: "bible_tdb", name: "Tedim", abbreviation: "TDB" };
@@ -52,4 +52,12 @@ test("only verified WEB source identity permits text downloads; everything else 
   assert.equal(canExportText({ ...web, rights_source: null }), false);
   assert.equal(canExportText({ ...web, rights_source: "unknown" }), false);
   assert.equal(canExportText({ ...tdb, rights_source: "bible_web" }), false);
+});
+
+test("the card drops only the brackets around a word, never a word or a mark", () => {
+  assert.equal(withoutBrackets("{ Word, } next? { Word, } last."), "Word, next? Word, last.");
+  assert.equal(withoutBrackets("a { Word' } b"), "a Word' b");
+  for (const text of ["No brackets (here), at all.", "an open { only", ""]) assert.equal(withoutBrackets(text), text);
+  const source = "x { Word, } y { Word' } z!";
+  assert.equal(withoutBrackets(source).replace(/\s/g, ""), source.replace(/[{}\s]/g, ""));
 });

@@ -57,6 +57,15 @@ export function chooseCardVersions<V extends Version>(versions: readonly V[], se
   }));
 }
 
+/**
+ * The verse without the { } that the TDB text prints around Topa (the English LORD): "{ Topa, } ka" reads "Topa, ka".
+ * The project owner asked for this on the New Year card only (2027-01-01). Every word and mark stays as published, and the
+ * Bible reader and the stored text are unchanged.
+ */
+export function withoutBrackets(text: string): string {
+  return text.replace(/\{\s*([^{}]*?)\s*\}/g, "$1");
+}
+
 /** An API response can combine numbered verses. Keep its full text and original label. */
 export function findVerse(verses: readonly VerseRow[], verse: number): VerseRow | undefined {
   return verses.find(row => {
