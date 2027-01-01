@@ -1,5 +1,7 @@
 /** Fixed references only. Scripture text is read from Siamsil's existing display API, never generated. */
 export const NEW_YEAR = 2027;
+/** "Happy New Year", in the project owner's own words (given 2027-01-01). */
+export const ZOMI_GREETING = "Kum Thak Nuam";
 export const REFERENCES = [
   { id: "psalm-23-1", code: "PSA", chapter: 23, verse: 1 },
   { id: "psalm-27-1", code: "PSA", chapter: 27, verse: 1 },
@@ -53,6 +55,15 @@ export function chooseCardVersions<V extends Version>(versions: readonly V[], se
     language,
     version: chooseVersion(versions, language, selection.language === language ? selection.versionId : undefined),
   }));
+}
+
+/**
+ * The verse without the { } that the TDB text prints around Topa (the English LORD): "{ Topa, } ka" reads "Topa, ka".
+ * The project owner asked for this on the New Year card only (2027-01-01). Every word and mark stays as published, and the
+ * Bible reader and the stored text are unchanged.
+ */
+export function withoutBrackets(text: string): string {
+  return text.replace(/\{\s*([^{}]*?)\s*\}/g, "$1");
 }
 
 /** An API response can combine numbered verses. Keep its full text and original label. */

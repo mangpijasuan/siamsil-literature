@@ -1,6 +1,6 @@
 /** The New Year picture: drawn in the browser for people to share, and by scripts/new-year-previews.mjs for link previews.
  * No imports and no app state, so the script can run the same drawing. The caller decides which text may go in. */
-export type PictureText = { year: number; reference: string; verse: string | null; credit: string | null; invitation: string; link: string };
+export type PictureText = { year: number; zomiGreeting: string; reference: string; verse: string | null; credit: string | null; invitation: string; link: string };
 export type PictureFonts = { lettering: string; numerals: string; verse: string };
 
 /** The table, city lights and river, with a sky that fades out at the top. */
@@ -54,7 +54,7 @@ export async function drawPicture(canvas: HTMLCanvasElement, width: number, heig
   if (!ctx) throw new Error("Image export unavailable");
   canvas.width = width; canvas.height = height;
   // allSettled: a font list ends in system fallbacks, and one that a device lacks must not stop the picture.
-  await Promise.allSettled([`600 60px ${fonts.lettering}`, `italic 500 60px ${fonts.numerals}`, `400 40px ${fonts.verse}`].map(font => document.fonts.load(font, "Happy 2027")));
+  await Promise.allSettled([`600 60px ${fonts.lettering}`, `italic 600 60px ${fonts.lettering}`, `italic 500 60px ${fonts.numerals}`, `400 40px ${fonts.verse}`].map(font => document.fonts.load(font, "Happy 2027")));
   const wide = width > height;
   const night = ctx.createLinearGradient(0, 0, 0, height);
   night.addColorStop(0, "#08090d"); night.addColorStop(1, "#1c1f29");
@@ -84,8 +84,9 @@ export async function drawPicture(canvas: HTMLCanvasElement, width: number, heig
 
   const measure = (size: number) => {
     const blocks: Line[] = [
-      { text: "Happy New Year", font: `600 ${wide ? 62 : 100}px ${fonts.lettering}`, color: "gold", leading: wide ? 66 : 102, after: 0 },
-      { text: String(text.year), font: `italic 500 ${wide ? 104 : 156}px ${fonts.numerals}`, color: "gold", leading: wide ? 116 : 168, after: wide ? 12 : 16 },
+      { text: String(text.year), font: `italic 500 ${wide ? 92 : 132}px ${fonts.numerals}`, color: "gold", leading: wide ? 92 : 132, after: 0 },
+      { text: "Happy New Year", font: `600 ${wide ? 58 : 92}px ${fonts.lettering}`, color: "gold", leading: wide ? 60 : 92, after: 0 },
+      { text: `(${text.zomiGreeting})`, font: `italic 600 ${wide ? 34 : 50}px ${fonts.lettering}`, color: "#ffe6b0", leading: wide ? 40 : 58, after: wide ? 14 : 22 },
       ...(text.verse ? [{ text: `“${text.verse.trim()}”`, font: `400 ${size}px ${fonts.verse}`, color: "#ffffff", leading: size * 1.42, after: wide ? 12 : 18 }] : []),
       { text: text.reference, font: `600 ${text.verse ? (wide ? 36 : 52) : 78}px ${fonts.lettering}`, color: "#ffdf94", leading: text.verse ? (wide ? 44 : 60) : 92, after: 0 },
       ...(text.credit ? [{ text: text.credit, font: `${wide ? 18 : 24}px Arial, sans-serif`, color: "#eadfc8", leading: wide ? 28 : 38, after: 0 }] : []),

@@ -13,7 +13,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const get = async (path) => { const response = await fetch(API + path); if (!response.ok) throw new Error(`${path}: ${response.status}`); return response.json(); };
 const load = (path) => import("data:text/javascript," + encodeURIComponent(stripTypeScriptTypes(read(path))));
 
-const { NEW_YEAR, REFERENCES } = await load("../lib/new-year-verse.ts");
+const { NEW_YEAR, REFERENCES, ZOMI_GREETING } = await load("../lib/new-year-verse.ts");
 const drawing = stripTypeScriptTypes(read("../lib/new-year-picture.ts")).replace(/^export /gm, "");
 const { books } = await get("/books");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -23,7 +23,7 @@ mkdirSync(new URL("../public/new-year/", import.meta.url), { recursive: true });
 for (const item of REFERENCES) {
   const book = books.find((entry) => entry.code === item.code);
   const { verses } = await get(`/chapter?book_id=${book.book_id}&chapter=${item.chapter}`);
-  const text = { year: NEW_YEAR, reference: `${book.name} ${item.chapter}:${item.verse}`, verse: verses.find((row) => row.verse === item.verse).text, credit: "World English Bible · siamsil.org", invitation: "", link: "" };
+  const text = { year: NEW_YEAR, zomiGreeting: ZOMI_GREETING, reference: `${book.name} ${item.chapter}:${item.verse}`, verse: verses.find((row) => row.verse === item.verse).text, credit: "World English Bible · siamsil.org", invitation: "", link: "" };
   const data = await page.evaluate(async ({ drawing, text }) => {
     const style = getComputedStyle(document.querySelector("#main-content section"));
     const font = (name) => style.getPropertyValue(name) + ", Georgia, serif";
