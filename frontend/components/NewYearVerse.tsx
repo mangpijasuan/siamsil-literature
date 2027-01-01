@@ -5,10 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Look, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
+import NewYearDawn from "@/components/NewYearDawn";
 import { IconFacebook, IconInstagram } from "@/components/Icons";
 import { drawPicture, loadScene, SCENE } from "@/lib/new-year-picture";
 import styles from "./NewYearVerse.module.css";
@@ -108,7 +109,7 @@ function Scene() {
 
 const LANG_TAGS: Record<VerseLanguage, string> = { zomi: "ctd", english: "en", burmese: "my" };
 
-export default function NewYearVerse({ initialSelection, fonts }: { initialSelection: Selection | null; fonts: string }) {
+export default function NewYearVerse({ initialSelection, fonts, look = "night" }: { initialSelection: Selection | null; fonts: string; look?: Look }) {
   const root = useRef<HTMLElement>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [busy, setBusy] = useState(Boolean(initialSelection));
@@ -150,7 +151,7 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
       if (generation.current !== token) return;
       setCard(result);
       setCelebrate(count => count + 1);
-      window.history.replaceState(null, "", result.sharePath);
+      window.history.replaceState(null, "", result.sharePath + (look === "dawn" ? "&look=dawn" : ""));
     } catch (error) {
       if (generation.current === token) setProblem(describeApiProblem(error, "Bible verse"));
     } finally {
@@ -216,12 +217,12 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   }
 
   return (
-    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-revealed={Boolean(card)}>
-      <div className={styles.backdrop} aria-hidden="true"><Scene /></div>
-      <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />
+    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-look={look} data-playing={playing} data-revealed={Boolean(card)}>
+      <div className={styles.backdrop} aria-hidden="true">{look === "dawn" ? <NewYearDawn /> : <Scene />}</div>
+      {look === "night" && <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />}
       <header className={styles.top}>
         <Link className={styles.back} href="/bible"><span aria-hidden="true">‹</span> Bible</Link>
-        <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
+        <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{(playing ? "Stop " : "Play ") + (look === "dawn" ? "movement" : "fireworks")}</button>
       </header>
       <div className={styles.card} data-revealed={Boolean(card)}>
         <h1 id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span></h1>

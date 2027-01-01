@@ -79,6 +79,12 @@ export function findVerse(verses: readonly VerseRow[], verse: number): VerseRow 
   });
 }
 
+/** How the card looks. "dawn" is a trial, seen only at ?look=dawn; shared links always open the usual night card. */
+export type Look = "night" | "dawn";
+export function parseLook(value: unknown): Look {
+  return value === "dawn" ? "dawn" : "night";
+}
+
 export function versePath(selection: Selection) {
   const params = new URLSearchParams({ ref: selection.reference.id });
   if (selection.language && selection.versionId) {

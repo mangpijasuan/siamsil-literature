@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bodoni_Moda, Cormorant } from "next/font/google";
 import NewYearVerse from "@/components/NewYearVerse";
-import { NEW_YEAR, parseSelection, versePath, ZOMI_GREETING } from "@/lib/new-year-verse";
+import { NEW_YEAR, parseLook, parseSelection, versePath, ZOMI_GREETING } from "@/lib/new-year-verse";
 
 /** Invitation-style lettering, loaded on this page only. */
 const lettering = Cormorant({ subsets: ["latin"], weight: ["600"], style: ["normal", "italic"], variable: "--font-lettering" });
@@ -10,7 +10,7 @@ const numerals = Bodoni_Moda({ subsets: ["latin"], weight: ["500"], style: ["ita
 /** This page is always dark, so the browser's own bars should be too. */
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#08090d" };
 
-type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> };
+type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string; look?: string }> };
 
 const GREETING = `Happy New Year ${NEW_YEAR} (${ZOMI_GREETING})`;
 /** Raise this when the pictures change, so apps that kept the old one fetch it again. */
@@ -39,5 +39,5 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function NewYearPage({ searchParams }: Props) {
   const params = await searchParams;
-  return <NewYearVerse fonts={`${lettering.variable} ${numerals.variable}`} initialSelection={parseSelection(params.lang, params.ref, params.v)} />;
+  return <NewYearVerse look={parseLook(params.look)} fonts={`${lettering.variable} ${numerals.variable}`} initialSelection={parseSelection(params.lang, params.ref, params.v)} />;
 }

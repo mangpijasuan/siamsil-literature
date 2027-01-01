@@ -142,3 +142,15 @@
 @keyframes twinkle { 0%, 60%, 100% { opacity: 0; } 30% { opacity: .9; } }
 @keyframes ripple { from { background-position: 0 0; } to { background-position: 0 30px; } }
 @keyframes rise { 0% { bottom: 0; opacity: 0; } 15% { opacity: .95; } 85% { opacity: .8; } 100% { bottom: 96%; opacity: 0; } }
+/* The sunrise look (?look=dawn): plum in place of black. */
+:global(html):has(.section[data-look="dawn"]), :global(body):has(.section[data-look="dawn"]) { background: #150b1d !important; }
+.section[data-look="dawn"] { --gold: linear-gradient(105deg, #ffdf9a 0%, #fff6dc 22%, #ffd78a 42%, #fffaf0 52%, #ffd78a 64%, #fff6dc 82%, #ffdf9a 100%); background: linear-gradient(180deg, #1b2450, #3b2c60 40%, #150b1d) fixed #150b1d; }
+.section[data-look="dawn"]::before { background: #1b2450; }
+.section[data-look="dawn"]::after { background: #150b1d; }
+.section[data-look="dawn"] :is(.greeting, .year) { filter: drop-shadow(0 2px 8px rgba(27,16,50,.6)); }
+.section[data-look="dawn"] :is(.zomi, .wish, .wishEnglish, .back, .motion) { text-shadow: 0 0 5px rgba(50,22,58,.9), 0 0 14px rgba(50,22,58,.8); }
+.section[data-look="dawn"] .wish { color: #fff6e0; }
+.section[data-look="dawn"] .wishEnglish { color: #fff; }
+.section[data-look="dawn"] .primary { background: linear-gradient(105deg, #ffe2a6, #fffaf0 45%, #ffe2a6); color: #47203a; }
+.section[data-look="dawn"] :is(.passages, .details) { background: rgba(33,17,43,.93); }
+.section[data-look="dawn"] .actions[data-revealed="true"] { background: #150b1d; }
