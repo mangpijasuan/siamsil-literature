@@ -21,6 +21,8 @@ Set `SIAMSIL_EXPERIMENTAL_MT_DIR` to one exported folder, or to a parent directo
 - `GET /api/v1/translate/experimental`: whether the mode is available, the default model, and `systems` when more than one cleared model is mounted.
 - `POST /api/v1/translate/experimental` with `{"text": ..., "direction": "en-ctd" | "ctd-en", "system"?: "..."}`: the translation, labelled experimental, with the model's name and version. Up to 500 characters. Omit `system` to use the default.
 
+`SIAMSIL_EXPERIMENTAL_MT_THREADS` (default 2) is the number of processor threads for one translation. More threads are not always faster: on the production server the same sentence took 2.3 s with one, 1.4 s with two and 3.9 s with four (measured 2027-01-01 while the server was busy). Measure on the server before changing it.
+
 Outside development the backend refuses a model whose `serving.json` is not cleared, and says which sources are not cleared. `SIAMSIL_EXPERIMENTAL_MT_ALLOW_UNCLEARED=true` lets a developer try such a model locally; settings reject it in staging and production.
 
 Models trained before Zomi was labelled `ctd` use the language token `zom_Latn`; they are served unchanged.

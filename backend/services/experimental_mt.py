@@ -112,7 +112,9 @@ def load(model_dir: Path) -> ExperimentalTranslator:
     import ctranslate2
     from tokenizers import Tokenizer
 
-    translator = ctranslate2.Translator(str(model_dir), device="cpu", compute_type="int8")
+    translator = ctranslate2.Translator(
+        str(model_dir), device="cpu", compute_type="int8", intra_threads=get_settings().experimental_mt_threads
+    )
     return ExperimentalTranslator(translator, Tokenizer.from_file(str(model_dir / "tokenizer.json")), serving)
 
 

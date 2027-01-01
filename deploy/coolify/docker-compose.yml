@@ -48,6 +48,8 @@ services:
       # Optional: cleared CTranslate2 serving folder (docs/EXPERIMENTAL_TRANSLATION.md).
       # Mount the folder into the api container (Coolify Persistent Storage), then set this path.
       SIAMSIL_EXPERIMENTAL_MT_DIR: ${SIAMSIL_EXPERIMENTAL_MT_DIR:-}
+      # Processor threads per translation (docs/EXPERIMENTAL_TRANSLATION.md).
+      SIAMSIL_EXPERIMENTAL_MT_THREADS: ${SIAMSIL_EXPERIMENTAL_MT_THREADS:-2}
     volumes:
       - siamsil_data:/data
     depends_on:
