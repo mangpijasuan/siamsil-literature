@@ -65,6 +65,7 @@ test("the short credit keeps the copyright owner and never drops an unfamiliar �
   assert.equal(shortCredit({ ...tdb, copyright: "Tedim (Chin) Bible © Bible Society of Myanmar, 2011. Old and New Testament" }), "TDB © Bible Society of Myanmar, 2011");
   assert.equal(shortCredit({ ...web, copyright: "World English Bible: public domain (eBible.org)." }), "World English Bible · public domain");
   assert.equal(shortCredit({ ...bjb, copyright: "Burmese: Judson Bible Bible without Deuterocanon" }), "Judson");
+  assert.equal(shortCredit({ ...tdb, copyright: "Text © 2011 Some Society. Revised 2015" }), "TDB Text © 2011 Some Society. Revised 2015");
   assert.equal(shortCredit({ ...tdb, copyright: "Text © Some Society" }), "TDB Text © Some Society");
   assert.equal(shortCredit({ ...bjb, copyright: null }), "Judson");
 });

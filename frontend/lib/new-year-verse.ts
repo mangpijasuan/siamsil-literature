@@ -88,10 +88,10 @@ export function versePath(selection: Selection) {
   return "/bible/new-year?" + params.toString();
 }
 
-/** One short credit line. An edition whose © line has no year to cut at keeps its publisher's full wording. */
+/** One short credit line. A © line that is not "© owner, year" keeps its publisher's full wording. */
 export function shortCredit(version: { abbreviation: string; name: string; copyright?: string | null }): string {
   const copyright = version.copyright ?? "";
-  const owner = /©[^©]*?\b\d{4}\b/.exec(copyright)?.[0];
+  const owner = /©\s*[^\s\d©][^©]*?\b\d{4}\b/.exec(copyright)?.[0];
   if (owner) return version.abbreviation + " " + owner;
   if (copyright.includes("©")) return version.abbreviation + " " + copyright;
   return version.name + (/public domain/i.test(copyright) ? " · public domain" : "");
