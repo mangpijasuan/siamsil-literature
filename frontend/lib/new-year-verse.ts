@@ -2,6 +2,9 @@
 export const NEW_YEAR = 2027;
 /** "Happy New Year", in the project owner's own words (given 2027-01-01). */
 export const ZOMI_GREETING = "Kum Thak Nuam";
+/** The New Year wish on the opening screen. The Zomi is the project owner's, word for word (given 2027-01-01). */
+export const ZOMI_WISH = "Kum thak in note tungah lungmuanna, cidamna, lungdamna, leh kipatna thak a hoih mahmah hong tungsak ta hen.";
+export const ENGLISH_WISH = "May the new year bring you peace, good health, happiness and beautiful new beginnings.";
 export const REFERENCES = [
   { id: "psalm-23-1", code: "PSA", chapter: 23, verse: 1 },
   { id: "psalm-27-1", code: "PSA", chapter: 27, verse: 1 },
