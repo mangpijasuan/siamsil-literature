@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
@@ -228,7 +228,7 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
           {problem && <StatusNotice className={styles.notice} compact problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
           {card ? <div className={styles.reveal} key={card.selection.reference.id}>
             <div className={styles.passages}>
-              <h2 className={styles.reference}>{referenceNames(card).map((label, index) => <span key={label}>{index > 0 && " · "}{label}</span>)}</h2>
+              <h2 className={styles.reference}>{referenceNames(card).map((label, index) => <Fragment key={label}>{index > 0 && " · "}<span>{label}</span></Fragment>)}</h2>
               {card.passages.map(passage => <article className={styles.passage} key={passage.language}>
                 <blockquote className={styles.verse} lang={LANG_TAGS[passage.language]}>{passage.text}</blockquote>
                 <Link className={styles.edition} href={passage.bibleUrl} aria-label={`${LANGUAGE_LABELS[passage.language]} · ${passage.version.abbreviation}: read ${passage.label} in the Bible`}>
