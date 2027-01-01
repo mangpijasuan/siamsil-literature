@@ -30,6 +30,20 @@ NOTE = (
 )
 
 
+# Fewer words than this are usually a word or a greeting, which would only gain a stray full stop.
+MIN_SENTENCE_WORDS = 3
+
+
+def with_full_stop(text: str, direction: str) -> str:
+    """English as the model should read it. Without an ending mark it drops the end of the Zomi sentence ("... buh huan" for
+    "... buh huan hi."), and people seldom type one on a phone. The project owner chose the fuller form on 2027-01-01."""
+    text = text.rstrip()
+    if direction != "en-ctd" or len(text.split()) < MIN_SENTENCE_WORDS:
+        return text
+    last = text.rstrip("\"'”’)]»")[-1:]
+    return text + "." if last.isalnum() else text
+
+
 class ModelNotServable(RuntimeError):
     pass
 
@@ -65,7 +79,7 @@ class ExperimentalTranslator:
 
     def translate(self, text: str, direction: str) -> str:
         src, tgt = DIRECTIONS[direction]
-        pieces = self.tokenizer.encode(text, add_special_tokens=False).tokens[:MAX_SOURCE_TOKENS]
+        pieces = self.tokenizer.encode(with_full_stop(text, direction), add_special_tokens=False).tokens[:MAX_SOURCE_TOKENS]
         result = self.translator.translate_batch(
             [[self.tokens[src], *pieces, "</s>"]],
             target_prefix=[[self.tokens[tgt]]],
