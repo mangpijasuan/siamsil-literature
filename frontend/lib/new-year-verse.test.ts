@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, versePath, withoutBrackets } from "./new-year-verse.ts";
+import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, shortCredit, versePath, withoutBrackets } from "./new-year-verse.ts";
 
 const web = { id: "web", language_iso: "eng", rights_source: "bible_web", name: "World English Bible", abbreviation: "WEB" };
 const tdb = { id: "tdb", language_iso: "ctd", rights_source: "bible_tdb", name: "Tedim", abbreviation: "TDB" };
@@ -60,4 +60,11 @@ test("the card drops only the brackets around a word, never a word or a mark", (
   for (const text of ["No brackets (here), at all.", "an open { only", ""]) assert.equal(withoutBrackets(text), text);
   const source = "x { Word, } y { Word' } z!";
   assert.equal(withoutBrackets(source).replace(/\s/g, ""), source.replace(/[{}\s]/g, ""));
+});
+test("the short credit keeps the copyright owner and never drops an unfamiliar © line", () => {
+  assert.equal(shortCredit({ ...tdb, copyright: "Tedim (Chin) Bible © Bible Society of Myanmar, 2011. Old and New Testament" }), "TDB © Bible Society of Myanmar, 2011");
+  assert.equal(shortCredit({ ...web, copyright: "World English Bible: public domain (eBible.org)." }), "World English Bible · public domain");
+  assert.equal(shortCredit({ ...bjb, copyright: "Burmese: Judson Bible Bible without Deuterocanon" }), "Judson");
+  assert.equal(shortCredit({ ...tdb, copyright: "Text © Some Society" }), "TDB Text © Some Society");
+  assert.equal(shortCredit({ ...bjb, copyright: null }), "Judson");
 });

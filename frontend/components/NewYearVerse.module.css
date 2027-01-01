@@ -1,7 +1,7 @@
 /* A one-off greeting card: black night, gold lettering and moving light on purpose, not the site theme. Scoped to this route. */
 :global(body):has(.section) { padding-bottom: 0 !important; background: #08090d; }
 /* The strip an in-app browser shows around a short page. */
-:global(html):has(.section) { background: #08090d !important; }
+:global(html):has(.section) { background: #08090d !important; color-scheme: dark !important; }
 .section {
   /* One card-shaped column: the whole phone, or a tall card in the middle of a wide screen. */
   --column: min(100%, max(64svh, 340px));
@@ -26,6 +26,10 @@
   font-family: var(--si-font-ui), system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
+/* iPhone browsers colour the area behind their own bars from a solid element fixed to the edge of the page. */
+.section::before, .section::after { content: ""; position: fixed; z-index: 2; inset: 0 0 auto; height: 6px; background: #08090d; pointer-events: none; }
+.section::after { inset: auto 0 0; }
+.section[data-revealed="true"]::after { display: none; }
 .fireworks { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .backdrop { position: fixed; inset: 0 auto 0 50%; z-index: -2; width: var(--column); transform: translateX(-50%); overflow: hidden; pointer-events: none; }
 /* Two fine gold lines around the card. */
@@ -89,7 +93,11 @@
 .verse:lang(my) { font-family: "Noto Sans Myanmar", "Myanmar Sangam MN", "Myanmar Text", system-ui, sans-serif; font-size: clamp(16px, 4.8vw, 21px); line-height: 1.95; }
 .edition { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: #ffd45e; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,212,94,.5); text-underline-offset: 4px; }
 .details { margin: 14px 0 20px; padding: 10px 14px; background: rgba(10,11,16,.9); color: #f3ead6; font-size: 12px; line-height: 1.6; }
-.details p { margin: 0 0 4px; }
+.details p { margin: 8px 0 0; }
+.details summary { min-height: 44px; cursor: pointer; list-style: none; }
+.details summary::-webkit-details-marker { display: none; }
+.details summary span { display: block; }
+.details summary b { display: inline-block; padding: 2px 0; color: #ffe6b0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin: clamp(16px, 3svh, 30px) auto 0; }
 .primary, .facebook, .instagram {
@@ -116,7 +124,7 @@
 .more { flex: 1 1 100%; display: flex; justify-content: space-around; gap: 4px; }
 .textButton { min-height: 44px; padding: 6px 2px; border: 0; white-space: nowrap; background: transparent; color: #ffe6b0; font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .primary:disabled, .facebook:disabled, .instagram:disabled, .textButton:disabled { cursor: wait; opacity: .75; }
-.section :is(a, button, input):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.section :is(a, button, input, summary):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .note { flex: 1 1 100%; margin: 0; color: #fff; font-size: 14px; line-height: 1.5; }
 .notice { margin-top: 18px; text-align: left; }
 .linkLabel { flex: 1 1 100%; text-align: left; font-size: 14px; }

@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
@@ -238,10 +238,11 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
               </article>)}
             </div>
             {card.missing.length > 0 && <p className={styles.note}>{card.missing.map(language => LANGUAGE_LABELS[language]).join(", ")} {card.missing.length === 1 ? "edition is" : "editions are"} unavailable for this verse. <button type="button" className={styles.textButton} disabled={busy} onClick={() => void receive(card.selection)}>Retry</button></p>}
-            <div className={styles.details}>
+            <details className={styles.details}>
+              <summary>{card.passages.map(passage => <span key={passage.language}>{shortCredit(passage.version)}</span>)}<b>Full credits</b></summary>
               {card.passages.map(passage => <p key={passage.language}>{passage.version.name}{passage.version.copyright && <> · {passage.version.copyright}</>}</p>)}
               {card.passages.some(passage => !canExportText(passage.version)) && <p>The picture shows full text only for editions free to copy, and names the others. The link opens every verse.</p>}
-            </div>
+            </details>
           </div> : !problem && (busy ? <p className={styles.wish}>Finding your verse…</p> : <>
             <p className={styles.wish} lang="ctd">{ZOMI_WISH}</p>
             <p className={styles.wishEnglish}>{ENGLISH_WISH}</p>
