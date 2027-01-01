@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, PICTURE_VERSION, REFERENCES, sharedPath, shortCredit, versePath, withoutBrackets } from "./new-year-verse.ts";
+import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, PICTURE_VERSION, plainReference, REFERENCES, sharedPath, shortCredit, versePath, withoutBrackets } from "./new-year-verse.ts";
 
 const web = { id: "web", language_iso: "eng", rights_source: "bible_web", name: "World English Bible", abbreviation: "WEB" };
 const tdb = { id: "tdb", language_iso: "ctd", rights_source: "bible_tdb", name: "Tedim", abbreviation: "TDB" };
@@ -74,4 +74,7 @@ test("the address given to Facebook changes with the pictures and opens the same
   const params = new URL(sharedPath(selected), "https://example.org").searchParams;
   assert.equal(params.get("p"), String(PICTURE_VERSION));
   assert.deepEqual(parseSelection(params.get("lang"), params.get("ref"), params.get("v")), selected);
+});
+test("every picture can name its verse without an edition's book names", () => {
+  for (const item of REFERENCES) assert.match(plainReference(item), new RegExp("^[A-Z][a-z]+ " + item.chapter + ":" + item.verse + "$"));
 });
