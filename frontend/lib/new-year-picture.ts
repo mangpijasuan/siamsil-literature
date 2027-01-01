@@ -4,7 +4,7 @@ export type PictureText = { year: number; zomiGreeting: string; reference: strin
 export type PictureFonts = { lettering: string; numerals: string; verse: string };
 
 /** The table, city lights and river, with a sky that fades out at the top. */
-export const SCENE = { src: "/new-year/scene.webp", width: 960, height: 899 };
+export const SCENE = { src: "/new-year/scene-2.webp", width: 960, height: 899 };
 
 export async function loadScene(): Promise<HTMLImageElement> {
   const image = new Image();

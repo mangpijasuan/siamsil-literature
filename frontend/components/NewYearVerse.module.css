@@ -39,11 +39,7 @@
 .scene { position: absolute; inset: auto 0 0; aspect-ratio: 1106 / 1036; }
 .scene img { display: block; width: 100%; height: 100%; }
 .light { position: absolute; width: 5%; aspect-ratio: 1; margin: -2.5% 0 0 -2.5%; border-radius: 50%; background: radial-gradient(circle, rgba(255,240,200,.95), rgba(255,205,120,.4) 22%, transparent 62%); opacity: 0; }
-.water { position: absolute; inset: 47% 0 22% 48%; opacity: 0; mix-blend-mode: screen; background: repeating-linear-gradient(178deg, transparent 0 5px, rgba(255,205,120,.34) 7px, transparent 10px 15px); mask-image: linear-gradient(90deg, transparent, #000 25% 85%, transparent), linear-gradient(180deg, transparent, #000 20% 70%, transparent); mask-composite: intersect; }
-.glass { position: absolute; overflow: hidden; }
-.glass[data-glass="first"] { inset: 32.500% 63.500% 48% 26%; }
-.glass[data-glass="second"] { inset: 35.500% 53.500% 46.500% 38.500%; }
-.glass i { position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff6da; opacity: 0; }
+.water { position: absolute; inset: 47% 0 22% 28%; opacity: 0; mix-blend-mode: screen; background: repeating-linear-gradient(178deg, transparent 0 5px, rgba(255,205,120,.34) 7px, transparent 10px 15px); mask-image: linear-gradient(90deg, transparent, #000 25% 85%, transparent), linear-gradient(180deg, transparent, #000 20% 70%, transparent); mask-composite: intersect; }
 
 .top { width: var(--column); margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .back, .motion {
@@ -72,7 +68,7 @@
 .year { padding: 0 .08em .02em; font-family: var(--font-numerals), Georgia, serif; font-size: clamp(66px, min(24vw, 14svh), 136px); font-style: italic; font-weight: 500; line-height: 1; letter-spacing: .01em; }
 .greeting { font-family: var(--font-lettering), Georgia, serif; font-size: clamp(34px, min(12vw, 7.6svh), 72px); font-weight: 600; line-height: 1.12; letter-spacing: -.01em; white-space: nowrap; /* The gold only paints inside the box: room for the tails of p and y. */ padding-bottom: .16em; margin-bottom: -.16em; }
 .zomi { display: block; color: #ffe6b0; font-family: var(--font-lettering), Georgia, serif; font-size: clamp(25px, min(7.4vw, 4.4svh), 40px); font-style: italic; font-weight: 600; line-height: 1.2; text-shadow: 0 0 8px #08090d, 0 0 16px #08090d; }
-/* Very short screens: only the Zomi wish, so nothing runs over the glasses. */
+/* Very short screens: only the Zomi wish, so the words stay clear of the city. */
 @media (max-height: 639px) { .wishEnglish { display: none; } }
 .card[data-revealed="true"] .title { margin: 0 0 14px; }
 .card[data-revealed="true"] .year { font-size: clamp(46px, 14vw, 60px); }
@@ -138,4 +134,3 @@
 @keyframes arrive { from { opacity: 0; transform: translateY(30px); } }
 @keyframes twinkle { 0%, 60%, 100% { opacity: 0; } 30% { opacity: .9; } }
 @keyframes ripple { from { background-position: 0 0; } to { background-position: 0 30px; } }
-@keyframes rise { 0% { bottom: 0; opacity: 0; } 15% { opacity: .95; } 85% { opacity: .8; } 100% { bottom: 96%; opacity: 0; } }

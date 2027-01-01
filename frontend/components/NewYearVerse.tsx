@@ -93,7 +93,7 @@ function watchMotion(change: () => void) {
   return () => query.removeEventListener("change", change);
 }
 
-/** The table by the river. Bubbles, city lights and water move over the still picture; positions are percentages of it. */
+/** The table by the river. City lights and water move over the still picture; positions are percentages of it. */
 const LIGHTS = [[84.4, 8], [57.3, 20.5], [76.5, 24], [77, 31], [84.5, 21], [94.6, 24], [55.5, 36], [66, 40], [98.6, 31], [71.5, 27], [3.5, 28], [9, 26], [21, 30], [11.2, 35], [62, 44.6], [92, 44.6]];
 function Scene() {
   return (
@@ -101,9 +101,6 @@ function Scene() {
       <Image src={SCENE.src} width={SCENE.width} height={SCENE.height} alt="" priority unoptimized />
       <span className={styles.water} />
       {LIGHTS.map(([left, top], index) => <span key={index} className={styles.light} style={{ left: left + "%", top: top + "%", animationDelay: -index * .73 + "s" }} />)}
-      {["first", "second"].map(name => <span key={name} className={styles.glass} data-glass={name}>
-        {Array.from({ length: 12 }, (_, index) => <i key={index} style={{ left: 12 + (index * 37) % 76 + "%", animationDelay: -index * .41 + "s", animationDuration: 2.4 + (index % 4) * .5 + "s" }} />)}
-      </span>)}
     </div>
   );
 }
