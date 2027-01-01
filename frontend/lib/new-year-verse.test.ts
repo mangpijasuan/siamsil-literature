@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, REFERENCES, shortCredit, versePath, withoutBrackets } from "./new-year-verse.ts";
+import { canExportText, chooseCardVersions, chooseVersion, findVerse, parseSelection, pickReference, PICTURE_VERSION, REFERENCES, sharedPath, shortCredit, versePath, withoutBrackets } from "./new-year-verse.ts";
 
 const web = { id: "web", language_iso: "eng", rights_source: "bible_web", name: "World English Bible", abbreviation: "WEB" };
 const tdb = { id: "tdb", language_iso: "ctd", rights_source: "bible_tdb", name: "Tedim", abbreviation: "TDB" };
@@ -68,4 +68,10 @@ test("the short credit keeps the copyright owner and never drops an unfamiliar �
   assert.equal(shortCredit({ ...tdb, copyright: "Text © 2011 Some Society. Revised 2015" }), "TDB Text © 2011 Some Society. Revised 2015");
   assert.equal(shortCredit({ ...tdb, copyright: "Text © Some Society" }), "TDB Text © Some Society");
   assert.equal(shortCredit({ ...bjb, copyright: null }), "Judson");
+});
+test("the address given to Facebook changes with the pictures and opens the same verse", () => {
+  const selected = parseSelection("zomi", "psalm-23-1", "tdb")!;
+  const params = new URL(sharedPath(selected), "https://example.org").searchParams;
+  assert.equal(params.get("p"), String(PICTURE_VERSION));
+  assert.deepEqual(parseSelection(params.get("lang"), params.get("ref"), params.get("v")), selected);
 });

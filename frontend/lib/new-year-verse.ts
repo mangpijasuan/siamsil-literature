@@ -88,6 +88,12 @@ export function versePath(selection: Selection) {
   return "/bible/new-year?" + params.toString();
 }
 
+/** Raise this when the link pictures change. Facebook keeps what it once read for an address, so the address changes too. */
+export const PICTURE_VERSION = 3;
+export function sharedPath(selection: Selection) {
+  return versePath(selection) + "&p=" + PICTURE_VERSION;
+}
+
 /** One short credit line. A © line that is not "© owner, year" keeps its publisher's full wording. */
 export function shortCredit(version: { abbreviation: string; name: string; copyright?: string | null }): string {
   const copyright = version.copyright ?? "";

@@ -1,0 +1,22 @@
+/* One timeline of 4.2 seconds: greeting, blue stroke, underline, year, last stroke. `night` ends last. */
+.night { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; overflow: hidden; background: radial-gradient(ellipse 90% 46% at 50% 48%, #2b1e0f 0, #14100e 50%, #08090d 82%); cursor: pointer; }
+.sheet { position: relative; width: min(94vw, 760px); aspect-ratio: 1229 / 700; transform: rotate(-5deg); filter: drop-shadow(0 3px 10px rgba(0,0,0,.8)) drop-shadow(0 0 22px rgba(255,190,90,.16)); }
+.sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sheet svg, .spark { --hide: linear-gradient(105deg, #000 52%, transparent 58%); }
+.spark { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; opacity: 0; background: radial-gradient(circle, #fff 0 4%, rgba(255,232,170,.9) 9%, rgba(255,200,110,.35) 26%, transparent 62%); }
+.glint { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 8px 2px rgba(255,205,120,.8); opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .night { display: grid; animation: leave .6s 3.6s ease-in forwards; }
+  .sheet svg { mask: var(--hide) 100% 0 / 220% 100% no-repeat; animation: write 1.7s .25s cubic-bezier(.45, .1, .55, .9) forwards; }
+  .sheet .over { animation-duration: .5s; animation-delay: 1.75s; }
+  .sheet .under { animation-duration: .5s; animation-delay: 2s; }
+  .sheet .year { animation-duration: .8s; animation-delay: 2.25s; }
+  .sheet .last { animation-duration: .45s; animation-delay: 2.85s; }
+  .spark { animation: lead 1.7s .25s cubic-bezier(.45, .1, .55, .9); }
+  .glint { animation: glint 1.1s ease-in-out both; }
+}
+@keyframes write { to { mask-position: 0 0; } }
+@keyframes lead { 0% { left: -2%; top: 42%; opacity: 0; } 10%, 90% { opacity: 1; } 30% { top: 26%; } 50% { top: 44%; } 70% { top: 24%; } 100% { left: 102%; top: 32%; opacity: 0; } }
+@keyframes glint { 50% { opacity: 1; transform: translateY(-10px) scale(1.3); } }
+@keyframes leave { to { opacity: 0; transform: scale(1.12); visibility: hidden; } }

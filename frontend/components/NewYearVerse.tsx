@@ -5,11 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit, LANGUAGE_LABELS, NEW_YEAR, pickReference, sharedPath, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
-import NewYearEnvelope from "@/components/NewYearEnvelope";
+import NewYearOpening from "@/components/NewYearOpening";
 import { IconFacebook, IconInstagram } from "@/components/Icons";
 import { drawPicture, loadScene, SCENE } from "@/lib/new-year-picture";
 import styles from "./NewYearVerse.module.css";
@@ -66,6 +66,7 @@ async function drawCard(card: Card, root: HTMLElement): Promise<File> {
     year: NEW_YEAR,
     zomiGreeting: ZOMI_GREETING,
     reference: referenceNames(card).join(" · "),
+    wish: null,
     verse: full?.text ?? null,
     credit: full?.version.name ?? null,
     invitation: others.length ? `Read it ${full ? "also " : ""}in ${others.join(" and ")} at` : "Read it at",
@@ -107,8 +108,8 @@ function Scene() {
   );
 }
 
-/** The envelope opens once per visit, not each time someone comes back from reading a chapter. */
-let envelopeSeen = false;
+/** The greeting is written once per visit, not each time someone comes back from reading a chapter. */
+let openingSeen = false;
 
 const LANG_TAGS: Record<VerseLanguage, string> = { zomi: "ctd", english: "en", burmese: "my" };
 
@@ -126,18 +127,15 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   const reduced = useSyncExternalStore(watchMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
   const [motionChoice, setMotionChoice] = useState<boolean | null>(null);
   const playing = motionChoice ?? !reduced;
-  // "skipped" writes the title at once; "opened" leaves its timing alone, because it is already writing.
-  const [envelope, setEnvelope] = useState<"closed" | "opened" | "skipped">(() => envelopeSeen ? "skipped" : "closed");
-  const openCard = (how: "opened" | "skipped") => { envelopeSeen = true; setEnvelope(how); };
-  // The title writes itself once. Using the Stop button, or changing the device's motion setting, ends that for good.
-  const [intro, setIntro] = useState(true);
-  useEffect(() => watchMotion(() => { envelopeSeen = true; setEnvelope("skipped"); setIntro(false); }), []);
+  const [greeted, setGreeted] = useState(() => openingSeen);
   useEffect(() => {
-    if (envelope !== "closed") return;
-    const skip = () => { envelopeSeen = true; setEnvelope("skipped"); };
-    window.addEventListener("keydown", skip, { once: true });
-    return () => window.removeEventListener("keydown", skip);
-  }, [envelope]);
+    if (greeted) return;
+    const finish = () => { openingSeen = true; setGreeted(true); };
+    window.addEventListener("keydown", finish, { once: true });
+    // A change of the motion setting ends the opening too, so it never starts again later in the visit.
+    const stopWatching = watchMotion(finish);
+    return () => { window.removeEventListener("keydown", finish); stopWatching(); };
+  }, [greeted]);
   // Drawn as soon as the verse arrives: phones only open their share sheet right after a tap, not after a wait.
   const picture = useRef<{ card: Card; file: Promise<File> } | null>(null);
 
@@ -203,7 +201,7 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   /** Facebook takes the verse's address and shows its picture; the visitor writes a message and presses Post there. */
   function shareToFacebook() {
     if (!card) return;
-    const url = new URL(card.sharePath, window.location.origin).href;
+    const url = new URL(sharedPath(card.selection), window.location.origin).href;
     const opened = window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank");
     if (opened) opened.opener = null;
     else void share();
@@ -232,16 +230,16 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   }
 
   return (
-    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-envelope={envelope} data-intro={intro} data-revealed={Boolean(card)}>
-      {envelope === "closed" && <NewYearEnvelope onOpened={() => openCard("opened")} onSkip={() => openCard("skipped")} />}
+    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-revealed={Boolean(card)}>
+      {!greeted && <NewYearOpening onDone={() => { openingSeen = true; setGreeted(true); }} />}
       <div className={styles.backdrop} aria-hidden="true"><Scene /></div>
       <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />
       <header className={styles.top}>
         <Link className={styles.back} href="/bible"><span aria-hidden="true">‹</span> Bible</Link>
-        <button type="button" className={styles.motion} onClick={() => { setMotionChoice(!playing); setIntro(false); }}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
+        <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
       </header>
       <div className={styles.card} data-revealed={Boolean(card)}>
-        <h1 key={envelope === "skipped" ? "now" : "timed"} id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span><i className={styles.pen} aria-hidden="true" /></h1>
+        <h1 id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span></h1>
         <div className={styles.content} aria-busy={busy} aria-live="polite">
           {problem && <StatusNotice className={styles.notice} compact problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
           {card ? <div className={styles.reveal} key={card.selection.reference.id}>

@@ -1,6 +1,6 @@
 /** The New Year picture: drawn in the browser for people to share, and by scripts/new-year-previews.mjs for link previews.
  * No imports and no app state, so the script can run the same drawing. The caller decides which text may go in. */
-export type PictureText = { year: number; zomiGreeting: string; reference: string; verse: string | null; credit: string | null; invitation: string; link: string };
+export type PictureText = { year: number; zomiGreeting: string; reference: string; wish: string | null; verse: string | null; credit: string | null; invitation: string; link: string };
 export type PictureFonts = { lettering: string; numerals: string; verse: string };
 
 /** The table, city lights and river, with a sky that fades out at the top. */
@@ -13,7 +13,7 @@ export async function loadScene(): Promise<HTMLImageElement> {
   return image;
 }
 
-type Line = { text: string; font: string; color: string; leading: number; after: number };
+type Line = { text: string; font: string; color: string; leading: number; after: number; width?: number; rule?: boolean };
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
@@ -87,11 +87,12 @@ export async function drawPicture(canvas: HTMLCanvasElement, width: number, heig
       { text: String(text.year), font: `italic 500 ${wide ? 92 : 132}px ${fonts.numerals}`, color: "gold", leading: wide ? 92 : 132, after: 0 },
       { text: "Happy New Year", font: `600 ${wide ? 58 : 92}px ${fonts.lettering}`, color: "gold", leading: wide ? 60 : 92, after: 0 },
       { text: `(${text.zomiGreeting})`, font: `italic 600 ${wide ? 34 : 50}px ${fonts.lettering}`, color: "#ffe6b0", leading: wide ? 40 : 58, after: wide ? 14 : 22 },
+      ...(text.wish ? [{ text: text.wish, font: `italic 600 ${wide ? 37 : 52}px ${fonts.lettering}`, color: "#ffffff", leading: wide ? 46 : 64, after: wide ? 44 : 60, width: .925, rule: true }] : []),
       ...(text.verse ? [{ text: `“${text.verse.trim()}”`, font: `400 ${size}px ${fonts.verse}`, color: "#ffffff", leading: size * 1.42, after: wide ? 12 : 18 }] : []),
-      { text: text.reference, font: `600 ${text.verse ? (wide ? 36 : 52) : 78}px ${fonts.lettering}`, color: "#ffdf94", leading: text.verse ? (wide ? 44 : 60) : 92, after: 0 },
+      { text: text.reference, font: `600 ${text.verse || text.wish ? (wide ? 36 : 52) : 78}px ${fonts.lettering}`, color: "#ffdf94", leading: text.verse || text.wish ? (wide ? 44 : 60) : 92, after: 0 },
       ...(text.credit ? [{ text: text.credit, font: `${wide ? 18 : 24}px Arial, sans-serif`, color: "#eadfc8", leading: wide ? 28 : 38, after: 0 }] : []),
     ];
-    const lines = blocks.map(block => { ctx.font = block.font; return { ...block, lines: wrapText(ctx, block.text, area.width) }; });
+    const lines = blocks.map(block => { ctx.font = block.font; return { ...block, lines: wrapText(ctx, block.text, area.width * (block.width ?? 1)) }; });
     return { lines, height: lines.reduce((sum, block) => sum + block.lines.length * block.leading + block.after, 0) };
   };
   let size = wide ? 38 : 54;
@@ -114,6 +115,8 @@ export async function drawPicture(canvas: HTMLCanvasElement, width: number, heig
       ctx.fillText(line, area.x, y);
       y += block.leading / 2;
     }
+    // A wish is not scripture, so a line keeps it apart from the verse's name.
+    if (block.rule) { ctx.fillStyle = "#d9ab55"; ctx.fillRect(area.x - area.width * .2, y + block.after * .45, area.width * .4, 2); }
     y += block.after;
   }
   if (!wide) {
