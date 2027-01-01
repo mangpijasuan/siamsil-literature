@@ -129,6 +129,15 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   // "skipped" writes the title at once; "opened" leaves its timing alone, because it is already writing.
   const [envelope, setEnvelope] = useState<"closed" | "opened" | "skipped">(() => envelopeSeen ? "skipped" : "closed");
   const openCard = (how: "opened" | "skipped") => { envelopeSeen = true; setEnvelope(how); };
+  // The title writes itself once. Using the Stop button, or changing the device's motion setting, ends that for good.
+  const [intro, setIntro] = useState(true);
+  useEffect(() => watchMotion(() => { envelopeSeen = true; setEnvelope("skipped"); setIntro(false); }), []);
+  useEffect(() => {
+    if (envelope !== "closed") return;
+    const skip = () => { envelopeSeen = true; setEnvelope("skipped"); };
+    window.addEventListener("keydown", skip, { once: true });
+    return () => window.removeEventListener("keydown", skip);
+  }, [envelope]);
   // Drawn as soon as the verse arrives: phones only open their share sheet right after a tap, not after a wait.
   const picture = useRef<{ card: Card; file: Promise<File> } | null>(null);
 
@@ -223,13 +232,13 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   }
 
   return (
-    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-envelope={envelope} data-still={motionChoice === false} data-revealed={Boolean(card)} onKeyDown={envelope === "closed" ? () => openCard("skipped") : undefined}>
+    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-envelope={envelope} data-intro={intro} data-revealed={Boolean(card)}>
       {envelope === "closed" && <NewYearEnvelope onOpened={() => openCard("opened")} onSkip={() => openCard("skipped")} />}
       <div className={styles.backdrop} aria-hidden="true"><Scene /></div>
       <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />
       <header className={styles.top}>
         <Link className={styles.back} href="/bible"><span aria-hidden="true">‹</span> Bible</Link>
-        <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
+        <button type="button" className={styles.motion} onClick={() => { setMotionChoice(!playing); setIntro(false); }}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
       </header>
       <div className={styles.card} data-revealed={Boolean(card)}>
         <h1 key={envelope === "skipped" ? "now" : "timed"} id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span><i className={styles.pen} aria-hidden="true" /></h1>

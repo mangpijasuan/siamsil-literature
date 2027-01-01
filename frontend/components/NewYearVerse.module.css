@@ -136,10 +136,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .section { --write: 3.3s; }
   .section[data-envelope="skipped"] { --write: .1s; }
-  .section:not([data-still="true"]) :is(.greeting, .year) { mask: linear-gradient(100deg, #000 52%, transparent 60%) 0 0 / 220% 100% no-repeat; animation: write 1.3s var(--write) ease-in-out both, foil 7s linear infinite; }
-  .section:not([data-still="true"]) .greeting { animation-delay: calc(var(--write) + .8s), 0s; animation-duration: 1.7s, 7s; }
-  .section:not([data-still="true"]) .zomi { animation: appear 1s calc(var(--write) + 2.1s) ease-out both; }
-  .section:not([data-still="true"]) .pen { display: block; position: absolute; left: 0; top: 68%; width: 46px; height: 46px; margin: -34px 0 0 -23px; opacity: 0; pointer-events: none; background: radial-gradient(circle, #fff 0 4%, rgba(255,232,170,.9) 9%, rgba(255,200,110,.35) 26%, transparent 62%); animation: pen 1.7s calc(var(--write) + .8s) ease-in-out; }
+  .section[data-intro="true"] :is(.greeting, .year) { mask: linear-gradient(100deg, #000 52%, transparent 60%) 0 0 / 220% 100% no-repeat; animation: write 1.3s var(--write) ease-in-out both, foil 7s linear infinite; }
+  .section[data-intro="true"] .greeting { animation-delay: calc(var(--write) + .8s), 0s; animation-duration: 1.7s, 7s; }
+  .section[data-intro="true"] .zomi { animation: appear 1s calc(var(--write) + 2.1s) ease-out both; }
+  .section[data-intro="true"] .pen { display: block; position: absolute; left: 0; top: 68%; width: 46px; height: 46px; margin: -34px 0 0 -23px; opacity: 0; pointer-events: none; background: radial-gradient(circle, #fff 0 4%, rgba(255,232,170,.9) 9%, rgba(255,200,110,.35) 26%, transparent 62%); animation: pen 1.7s calc(var(--write) + .8s) ease-in-out; }
   .section[data-playing="true"] .scene { transform-origin: 40% 100%; animation: closer 22s ease-in-out infinite alternate; }
 }
 .section[data-playing="true"] .primary { animation: glow 2.6s ease-in-out infinite; }
