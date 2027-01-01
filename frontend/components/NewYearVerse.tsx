@@ -259,7 +259,7 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
               <button type="button" className={styles.textButton} disabled={busy} onClick={() => void sharePicture("save")}>Save picture</button>
               <button type="button" className={styles.textButton} disabled={busy} onClick={receiveAnother}>Another verse</button>
             </div>
-          </> : <button type="button" className={styles.primary} disabled={busy} onClick={receiveAnother}>{busy ? "Finding your verse…" : "Receive my verse"}</button>}
+          </> : <button type="button" className={styles.primary} disabled={busy} onClick={receiveAnother}>{busy ? "Finding your verse…" : "Receive your verse"}</button>}
         </div>
       </div>
     </section>
