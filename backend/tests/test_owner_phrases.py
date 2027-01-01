@@ -30,7 +30,7 @@ class ListTests(unittest.TestCase):
         self.assertTrue(owner_phrases.read())
 
     def test_a_phrase_without_the_owners_approval_is_refused(self) -> None:
-        for change in ({"approved_by": "R02"}, {"approved_by": ""}, {"approved_on": ""}, {"zomi": []}, {"english": [" ! "]}):
+        for change in ({"approved_by": "R02"}, {"approved_by": ""}, {"approved_on": ""}, {"approved_on": "2027-02-31"}, {"zomi": []}, {"english": [" ! "]}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.read({**GOOD, **change})
 
@@ -43,8 +43,18 @@ class ListTests(unittest.TestCase):
             for text in ("Synthetic phrase", "  synthetic   PHRASE!! "):
                 self.assertEqual([m["zomi"] for m in owner_phrases.matches(text, "en-ctd")], ["ZOMI_A", "ZOMI_B"], text)
             self.assertEqual(owner_phrases.matches("zomi_b.", "ctd-en"), [{"english": "Synthetic phrase", "zomi": "ZOMI_B"}])
-            for text, direction in (("a synthetic phrase here", "en-ctd"), ("Synthetic phrase", "ctd-en"), ("ZOMI_A", "en-ctd"), ("?", None)):
+            for text, direction in (("a synthetic phrase here", "en-ctd"), ("Synthetic phrase", "ctd-en"), ("ZOMI_A", "en-ctd"), ("?", None), ("synthetic, phrase", "en-ctd")):
                 self.assertEqual(owner_phrases.matches(text, direction), [], (text, direction))
+
+
+class BrokenListTests(unittest.TestCase):
+    def test_a_broken_list_turns_the_phrases_off_and_nothing_else(self) -> None:
+        owner_phrases.phrases.cache_clear()
+        self.addCleanup(owner_phrases.phrases.cache_clear)
+        for problem in (ValueError("bad"), FileNotFoundError("gone"), KeyError("phrases")):
+            owner_phrases.phrases.cache_clear()
+            with patch.object(owner_phrases, "read", side_effect=problem), self.assertLogs("siamsil.phrases", "ERROR"):
+                self.assertEqual(owner_phrases.matches("Happy New Year", "en-ctd"), [])
 
 
 class RouteTests(unittest.TestCase):

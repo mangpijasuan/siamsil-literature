@@ -6,8 +6,10 @@ text that is the whole phrase matches; case, spacing and end punctuation do not 
 from __future__ import annotations
 
 import json
+import logging
 import re
 import unicodedata
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -15,13 +17,15 @@ from typing import Any
 PATH = Path(__file__).resolve().parents[1] / "phrases" / "owner_approved.json"
 SOURCE = "owner_phrase"
 LABEL = "Approved by the project owner"
+logger = logging.getLogger("siamsil.phrases")
 OWNER_CODE = re.compile(r"^O\d{2}$")
 APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'"})
 
 
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFC", text).translate(APOSTROPHES).casefold()
-    return " ".join(re.sub(r"[.,!?;:\"“”…]", " ", text).split())
+    # Only marks around the phrase are ignored; one inside it can change what it says.
+    return " ".join(text.split()).strip(" .,!?;:\"“”…")
 
 
 def read(path: Path = PATH) -> list[dict[str, Any]]:
@@ -30,8 +34,12 @@ def read(path: Path = PATH) -> list[dict[str, Any]]:
     seen: set[str] = set()
     for phrase in phrases:
         name = phrase.get("id") or "a phrase"
-        if not OWNER_CODE.match(str(phrase.get("approved_by", ""))) or not re.match(r"^\d{4}-\d{2}-\d{2}$", str(phrase.get("approved_on", ""))):
-            raise ValueError(f"{name}: needs approved_by (the owner's code) and approved_on")
+        if not OWNER_CODE.match(str(phrase.get("approved_by", ""))):
+            raise ValueError(f"{name}: needs approved_by, the owner's code")
+        try:
+            date.fromisoformat(str(phrase.get("approved_on", "")))
+        except ValueError:
+            raise ValueError(f"{name}: needs approved_on, a real date (YYYY-MM-DD)") from None
         for side in ("english", "zomi"):
             texts = phrase.get(side)
             if not isinstance(texts, list) or not texts or not all(isinstance(text, str) and normalize(text) for text in texts):
@@ -45,7 +53,12 @@ def read(path: Path = PATH) -> list[dict[str, Any]]:
 
 @lru_cache(maxsize=1)
 def phrases() -> tuple[dict[str, Any], ...]:
-    return tuple(read())
+    """The list, or none of it when the file is not valid: Translate then works as it does without the list."""
+    try:
+        return tuple(read())
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        logger.error("Approved phrases are off; the list is not valid: %s", error)
+        return ()
 
 
 def matches(text: str, direction: str | None) -> list[dict[str, str]]:

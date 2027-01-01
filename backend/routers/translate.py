@@ -212,7 +212,8 @@ def experimental_status():
     responses={403: {"model": ApiErrorResponse, "description": "Partner applications may not use this route"}},
 )
 def translate_experimental(request: ExperimentalTranslateRequest):
-    """Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2)."""
+    """Opt-in machine translation, labelled experimental (docs/ROADMAP.md, Phase 2). A whole phrase the project owner approved
+    is returned instead of machine output, with `experimental: false` (docs/OWNER_PHRASES.md)."""
     if not request.text.strip():
         raise HTTPException(status_code=422, detail="Enter text to translate.")
 

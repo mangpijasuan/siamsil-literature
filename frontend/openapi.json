@@ -4806,7 +4806,7 @@
         ]
       },
       "post": {
-        "description": "Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2).",
+        "description": "Opt-in machine translation, labelled experimental (docs/ROADMAP.md, Phase 2). A whole phrase the project owner approved\nis returned instead of machine output, with `experimental: false` (docs/OWNER_PHRASES.md).",
         "operationId": "translate_experimental_api_v1_translate_experimental_post",
         "requestBody": {
           "content": {

@@ -150,7 +150,7 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
   }
 
   return (
-    <section className="tr-exp" id="tr-experimental" aria-label="Machine translation (experimental)">
+    <section className="tr-exp" id="tr-experimental" aria-label={current?.result && !current.result.experimental ? "Approved translation" : "Machine translation (experimental)"}>
       {(loading || current) && (
         <div className={`tr-exp-card${loading ? " is-pending" : ""}`} aria-busy={loading}>
           <div className="tr-exp-top">
