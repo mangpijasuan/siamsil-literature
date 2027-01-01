@@ -99,7 +99,8 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
       };
       await Promise.all(Array.from({ length: Math.min(3, parts.length) }, worker));
       if (request !== nextRequest.current) return;
-      setAnswer({ key, result: { ...results[0], translation: results.map((item) => item.translation).join(" ") } });
+      // A text can mix an approved phrase with machine sentences: then the whole answer is labelled machine translation.
+      setAnswer({ key, result: { ...(results.find((item) => item.experimental) ?? results[0]), translation: results.map((item) => item.translation).join(" ") } });
     } catch (reason: unknown) {
       controller.abort();
       if (request !== nextRequest.current) return;
@@ -149,7 +150,7 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
   }
 
   return (
-    <section className="tr-exp" id="tr-experimental" aria-label="Machine translation (experimental)">
+    <section className="tr-exp" id="tr-experimental" aria-label={current?.result && !current.result.experimental ? "Approved translation" : "Machine translation (experimental)"}>
       {(loading || current) && (
         <div className={`tr-exp-card${loading ? " is-pending" : ""}`} aria-busy={loading}>
           <div className="tr-exp-top">
@@ -160,7 +161,7 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
                 className={`tr-icon-action tr-exp-save${isSaved(savedId(current.result)) ? " saved" : ""}`}
                 aria-pressed={isSaved(savedId(current.result))}
                 aria-label={isSaved(savedId(current.result)) ? "Saved on this device. Select to remove" : "Save this translation on this device"}
-                title="Saved on this device only, marked experimental and unreviewed"
+                title={current.result.experimental ? "Saved on this device only, marked experimental and unreviewed" : "Saved on this device only"}
                 onClick={() => saveResult(current.result!)}
               >
                 <IconBookmark filled={isSaved(savedId(current.result))} />
@@ -173,11 +174,11 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
             <>
               <p className="font-playfair tr-exp-text" lang={LANG_ATTR[shown.target.code]}>{current.result.translation}</p>
               <div className="tr-exp-actions">
-                <TranslateFeedback
+                {current.result.experimental && <TranslateFeedback
                   sourceText={query} output={current.result.translation} direction={direction}
                   targetName={shown.target.name} targetLang={LANG_ATTR[shown.target.code]}
                   system={current.result.system} systemVersion={current.result.system_version}
-                />
+                />}
                 <button type="button" className="tr-icon-action" aria-label={copied ? "Copied" : `Copy ${shown.target.name} translation`} title={copied ? "Copied" : "Copy"} onClick={() => copyResult(current.result!.translation)}>
                   <IconCopy />
                 </button>
@@ -189,9 +190,14 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
               </div>
               <p className="tr-exp-copied" role="status">{copied ? "Copied" : ""}</p>
               <p className="tr-exp-meta">
-                <span className="tr-chip tr-chip-experimental">Experimental</span>
-                <span className="tr-chip tr-chip-unverified">Unreviewed</span>
-                <span className="tr-exp-model">Model: {modelLabel(current.result.system)} · {shortVersion(current.result.system_version)}</span>
+                {current.result.experimental ? <>
+                  <span className="tr-chip tr-chip-experimental">Experimental</span>
+                  <span className="tr-chip tr-chip-unverified">Unreviewed</span>
+                  <span className="tr-exp-model">Model: {modelLabel(current.result.system)} · {shortVersion(current.result.system_version)}</span>
+                </> : <>
+                  <span className="tr-chip">Approved phrase</span>
+                  <span className="tr-chip tr-chip-verified">Verified</span>
+                </>}
               </p>
               <details className="tr-exp-about">
                 <summary>About this translation</summary>
@@ -217,7 +223,7 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
         <summary>Options</summary>
         {hosted && auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
         {systems.length > 1 && <p className="tr-exp-note">Model: {system ? modelLabel(system) : "default"}. Change it in the box above the translation.</p>}
-        {current?.result && (
+        {current?.result?.experimental && (
           <button type="button" className="tr-exp-switch" disabled={loading || !query.trim()} onClick={generate}>Regenerate (experimental)</button>
         )}
       </details>

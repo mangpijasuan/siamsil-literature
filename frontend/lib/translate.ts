@@ -61,7 +61,7 @@ export function isCurrentLookup(text: string, selected: Direction, query: string
 /** Linguistic review and source type are independent labels. Published Bible text is not a Siamsil-approved translation. */
 export function matchProvenance(match: { source: string; label?: string | null; verified: boolean; flagged?: boolean | null }) {
   const source = match.source === "daily_use" ? (match.verified && !match.flagged ? "Reviewed phrase" : "Daily-use phrase") :
-    ({ dictionary: "Dictionary", translation_pair: "Workbook pair", bible: "Bible", parallel_corpus: "Corpus example" } as Record<string, string>)[match.source] ?? match.label ?? match.source;
+    ({ owner_phrase: "Approved phrase", dictionary: "Dictionary", translation_pair: "Workbook pair", bible: "Bible", parallel_corpus: "Corpus example" } as Record<string, string>)[match.source] ?? match.label ?? match.source;
   const status = match.flagged ? "Needs review" : match.source === "bible" ? "Published text" : match.verified ? "Verified" : "Unreviewed";
   return { source, status };
 }

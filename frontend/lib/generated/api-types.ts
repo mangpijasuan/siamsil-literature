@@ -537,7 +537,8 @@ export interface paths {
         put?: never;
         /**
          * Translate Experimental
-         * @description Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2).
+         * @description Opt-in machine translation, labelled experimental (docs/ROADMAP.md, Phase 2). A whole phrase the project owner approved
+         *     is returned instead of machine output, with `experimental: false` (docs/OWNER_PHRASES.md).
          */
         post: operations["translate_experimental_api_v1_translate_experimental_post"];
         delete?: never;

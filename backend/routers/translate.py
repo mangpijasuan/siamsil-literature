@@ -21,7 +21,7 @@ from services.bible_lookup import BibleLookup
 from services.bible_versions import get_bible_versions
 from services.data_loader import get_store
 from services.language_catalog import canonical_code, direction_for
-from services import experimental_mt, hosted_mt
+from services import experimental_mt, hosted_mt, owner_phrases
 from services.language_engine import DIRECTION_PATTERN, canonical_direction, entry_zomi, get_engine
 from services.translation import active_system
 
@@ -90,7 +90,12 @@ def search_matches(
     corpus = engine.search_parallel(q, limit=limit, direction=direction)
     overlay = _overlay_matches(q, limit=8, direction=direction)
 
-    results: list[dict] = []
+    # The owner's own wording for the whole text comes before every other result.
+    results: list[dict] = [
+        {**pair, "source": owner_phrases.SOURCE, "label": owner_phrases.LABEL, "verified": True, "exact": True,
+         "permissions": source_rights.for_result(owner_phrases.SOURCE)}
+        for pair in owner_phrases.matches(q, direction)
+    ]
 
     for entry in dictionary:
         results.append(
@@ -207,9 +212,23 @@ def experimental_status():
     responses={403: {"model": ApiErrorResponse, "description": "Partner applications may not use this route"}},
 )
 def translate_experimental(request: ExperimentalTranslateRequest):
-    """Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2)."""
+    """Opt-in machine translation, labelled experimental (docs/ROADMAP.md, Phase 2). A whole phrase the project owner approved
+    is returned instead of machine output, with `experimental: false` (docs/OWNER_PHRASES.md)."""
     if not request.text.strip():
         raise HTTPException(status_code=422, detail="Enter text to translate.")
+
+    approved = owner_phrases.matches(request.text, request.direction)
+    if approved:
+        return {
+            "input": request.text,
+            "direction": request.direction,
+            "translation": approved[0]["english" if request.direction == "ctd-en" else "zomi"],
+            "experimental": False,
+            "label": owner_phrases.LABEL,
+            "note": "This wording was given and approved by Siamsil's project owner. It is not machine translation.",
+            "system": owner_phrases.SOURCE,
+            "system_version": "1",
+        }
 
     if hosted_mt.status() is not None:
         if request.system and request.system != hosted_mt.SYSTEM:

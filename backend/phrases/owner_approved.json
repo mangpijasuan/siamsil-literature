@@ -1,0 +1,12 @@
+{
+  "about": "Phrases the project owner gave and approved (docs/OWNER_PHRASES.md). The first Zomi text is shown first. Never add machine output or a guess.",
+  "phrases": [
+    {
+      "id": "happy-new-year",
+      "english": ["Happy New Year"],
+      "zomi": ["Kum Thak Nuam", "A Nuam Kum Thak"],
+      "approved_by": "O01",
+      "approved_on": "2027-01-01"
+    }
+  ]
+}

@@ -114,6 +114,7 @@ test("stale text and direction do not reuse a lookup", () => {
 test("source and review badges never promote an unreviewed or flagged match", () => {
   assert.deepEqual(matchProvenance({ source: "dictionary", verified: false }), { source: "Dictionary", status: "Unreviewed" });
   assert.deepEqual(matchProvenance({ source: "daily_use", verified: true }), { source: "Reviewed phrase", status: "Verified" });
+  assert.deepEqual(matchProvenance({ source: "owner_phrase", verified: true }), { source: "Approved phrase", status: "Verified" });
   assert.deepEqual(matchProvenance({ source: "daily_use", verified: true, flagged: true }), { source: "Daily-use phrase", status: "Needs review" });
   assert.deepEqual(matchProvenance({ source: "parallel_corpus", verified: false }), { source: "Corpus example", status: "Unreviewed" });
   assert.deepEqual(matchProvenance({ source: "bible", verified: false }), { source: "Bible", status: "Published text" });
