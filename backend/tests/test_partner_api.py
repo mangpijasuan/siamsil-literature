@@ -133,10 +133,11 @@ class PartnerKeyTests(unittest.TestCase):
         with patch("rate_limit.get_settings", return_value=settings), patch("routers.translate.hosted_mt.status", return_value=None), \
                 patch("routers.translate.experimental_mt.get_translator", return_value=model):
             visitor = client.post("/api/v1/translate/experimental", json={"text": "water"})
+            self.assertEqual(model.translate.call_count, 1, "a visitor's request runs the model")
             partner = client.post("/api/v1/translate/experimental", json={"text": "water"}, headers={"X-Siamsil-Key": KEY})
         self.assertEqual(visitor.status_code, 200)
         self.assertEqual(partner.status_code, 403)
-        self.assertEqual(model.translate.call_count, 1, "the model never ran for the partner")
+        self.assertEqual(model.translate.call_count, 1, "and the partner's does not")
 
     def test_an_unknown_key_is_refused(self) -> None:
         response = self.search(TestClient(app), {"X-Siamsil-Key": "sk_siamsil_wrong"})

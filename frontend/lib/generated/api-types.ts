@@ -2820,6 +2820,15 @@ export interface operations {
                     "application/json": components["schemas"]["ExperimentalTranslationResponse"];
                 };
             };
+            /** @description Partner applications may not use this route */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
             /** @description Validation Error */
             422: {
                 headers: {

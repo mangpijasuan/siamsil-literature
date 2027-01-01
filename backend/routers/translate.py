@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
 from api_schemas import (
+    ApiErrorResponse,
     ExperimentalTranslationResponse,
     ExperimentalTranslationStatus,
     ExperimentalTranslationSystem,
@@ -203,6 +204,7 @@ def experimental_status():
     "/experimental",
     response_model=ExperimentalTranslationResponse,
     dependencies=[Depends(refuse_partners("Experimental translation is not licensed for partner applications."))],
+    responses={403: {"model": ApiErrorResponse, "description": "Partner applications may not use this route"}},
 )
 def translate_experimental(request: ExperimentalTranslateRequest):
     """Opt-in machine translation, always labelled experimental (docs/ROADMAP.md, Phase 2)."""
