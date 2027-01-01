@@ -6,16 +6,17 @@ type Spark = { x: number; y: number; vx: number; vy: number; life: number; fade:
 type Rocket = { x: number; y: number; vy: number; top: number; color: string };
 
 const COLORS = ["#ffd98a", "#ffe9bd", "#f0b95a", "#ffcf73", "#fff3d6"];
-const MAX_SPARKS = 700;
+const MAX_SPARKS = 900;
+const FINALE = 11;
 const pick = () => COLORS[Math.floor(Math.random() * COLORS.length)];
 
-/** Decorative fireworks behind the page. `celebrate` adds a burst with confetti each time it goes up. Stops when `playing`
+/** Decorative fireworks behind the page. `celebrate` adds confetti and a finale of large bursts each time it goes up. Stops when `playing`
  * is false and while the tab is hidden. */
 export default function Fireworks({ playing, celebrate, className }: { playing: boolean; celebrate: number; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const party = useRef(0);
 
-  useEffect(() => { if (celebrate > 0) party.current = 5; }, [celebrate]);
+  useEffect(() => { if (celebrate > 0) party.current = FINALE; }, [celebrate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -23,7 +24,7 @@ export default function Fireworks({ playing, celebrate, className }: { playing: 
     if (!canvas || !ctx || !playing) return;
     let sparks: Spark[] = [];
     let rockets: Rocket[] = [];
-    let frame = 0, last = performance.now(), nextRocket = 0, width = 0, height = 0;
+    let frame = 0, last = performance.now(), nextRocket = 0, nextBurst = 0, width = 0, height = 0;
 
     const resize = () => {
       const scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -31,9 +32,9 @@ export default function Fireworks({ playing, celebrate, className }: { playing: 
       canvas.width = width * scale; canvas.height = height * scale;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
     };
-    const explode = (x: number, y: number, color: string) => {
+    const explode = (x: number, y: number, color: string, size = 1) => {
       const count = Math.min(56, MAX_SPARKS - sparks.length);
-      const power = 90 + Math.random() * 90;
+      const power = (90 + Math.random() * 90) * size;
       for (let i = 0; i < count; i += 1) {
         const angle = (i / count) * Math.PI * 2, speed = power * (.75 + Math.random() * .35);
         sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, fade: .5 + Math.random() * .3, color: Math.random() < .2 ? "#ffffff" : color, size: 1.2 + Math.random() * .5, confetti: false, turn: 0 });
@@ -46,9 +47,10 @@ export default function Fireworks({ playing, celebrate, className }: { playing: 
     };
     const draw = (now: number) => {
       const dt = Math.min((now - last) / 1000, .05); last = now;
-      if (party.current > 0) {
-        if (party.current === 5) confetti();
-        explode(width * (.15 + Math.random() * .7), height * (.1 + Math.random() * .35), pick());
+      if (party.current > 0 && now > nextBurst) {
+        nextBurst = now + 190;
+        if (party.current === FINALE) confetti();
+        explode(width * (.15 + Math.random() * .7), height * (.1 + Math.random() * .35), pick(), 1.5);
         party.current -= 1;
       }
       if (now > nextRocket) {

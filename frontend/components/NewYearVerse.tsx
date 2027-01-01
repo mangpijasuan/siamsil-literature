@@ -9,6 +9,7 @@ import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, shortCredit
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
+import NewYearEnvelope from "@/components/NewYearEnvelope";
 import { IconFacebook, IconInstagram } from "@/components/Icons";
 import { drawPicture, loadScene, SCENE } from "@/lib/new-year-picture";
 import styles from "./NewYearVerse.module.css";
@@ -106,6 +107,9 @@ function Scene() {
   );
 }
 
+/** The envelope opens once per visit, not each time someone comes back from reading a chapter. */
+let envelopeSeen = false;
+
 const LANG_TAGS: Record<VerseLanguage, string> = { zomi: "ctd", english: "en", burmese: "my" };
 
 export default function NewYearVerse({ initialSelection, fonts }: { initialSelection: Selection | null; fonts: string }) {
@@ -122,6 +126,18 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   const reduced = useSyncExternalStore(watchMotion, () => window.matchMedia(REDUCED_MOTION).matches, () => true);
   const [motionChoice, setMotionChoice] = useState<boolean | null>(null);
   const playing = motionChoice ?? !reduced;
+  // "skipped" writes the title at once; "opened" leaves its timing alone, because it is already writing.
+  const [envelope, setEnvelope] = useState<"closed" | "opened" | "skipped">(() => envelopeSeen ? "skipped" : "closed");
+  const openCard = (how: "opened" | "skipped") => { envelopeSeen = true; setEnvelope(how); };
+  // The title writes itself once. Using the Stop button, or changing the device's motion setting, ends that for good.
+  const [intro, setIntro] = useState(true);
+  useEffect(() => watchMotion(() => { envelopeSeen = true; setEnvelope("skipped"); setIntro(false); }), []);
+  useEffect(() => {
+    if (envelope !== "closed") return;
+    const skip = () => { envelopeSeen = true; setEnvelope("skipped"); };
+    window.addEventListener("keydown", skip, { once: true });
+    return () => window.removeEventListener("keydown", skip);
+  }, [envelope]);
   // Drawn as soon as the verse arrives: phones only open their share sheet right after a tap, not after a wait.
   const picture = useRef<{ card: Card; file: Promise<File> } | null>(null);
 
@@ -216,15 +232,16 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
   }
 
   return (
-    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-revealed={Boolean(card)}>
+    <section ref={root} className={`${styles.section} ${fonts}`} aria-labelledby="new-year-title" data-playing={playing} data-envelope={envelope} data-intro={intro} data-revealed={Boolean(card)}>
+      {envelope === "closed" && <NewYearEnvelope onOpened={() => openCard("opened")} onSkip={() => openCard("skipped")} />}
       <div className={styles.backdrop} aria-hidden="true"><Scene /></div>
       <Fireworks className={styles.fireworks} playing={playing} celebrate={celebrate} />
       <header className={styles.top}>
         <Link className={styles.back} href="/bible"><span aria-hidden="true">‹</span> Bible</Link>
-        <button type="button" className={styles.motion} onClick={() => setMotionChoice(!playing)}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
+        <button type="button" className={styles.motion} onClick={() => { setMotionChoice(!playing); setIntro(false); }}>{playing ? "Stop fireworks" : "Play fireworks"}</button>
       </header>
       <div className={styles.card} data-revealed={Boolean(card)}>
-        <h1 id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span></h1>
+        <h1 key={envelope === "skipped" ? "now" : "timed"} id="new-year-title" className={styles.title}><span className={styles.year}>{NEW_YEAR}</span> <span className={styles.greeting}>Happy New Year</span> <span className={styles.zomi}>(<span lang="ctd">{ZOMI_GREETING}</span>)</span><i className={styles.pen} aria-hidden="true" /></h1>
         <div className={styles.content} aria-busy={busy} aria-live="polite">
           {problem && <StatusNotice className={styles.notice} compact problem={problem} onRetry={() => { const selection = lastSelection.current; if (selection) void receive(selection); }} />}
           {card ? <div className={styles.reveal} key={card.selection.reference.id}>
