@@ -122,7 +122,7 @@ export default function WorkspaceClient() {
                   <Link href={translateHref(item.source, item.direction)} className="ws-item">
                     <strong lang={item.direction === "ctd-en" ? "ctd" : "en"}>{item.source}</strong>
                     <span lang={item.direction === "ctd-en" ? "en" : "ctd"}>{item.target}</span>
-                    <span className="ws-meta">Experimental machine translation · not verified{item.system ? ` · ${item.system}` : ""}</span>
+                    <span className="ws-meta">{item.system === "owner_phrase" ? "Approved phrase · verified" : <>Experimental machine translation · not verified{item.system ? ` · ${item.system}` : ""}</>}</span>
                   </Link>
                   <button type="button" className="ws-remove" aria-label={`Remove saved translation of ${item.source}`}
                     onClick={() => setWorkspace({ ...workspace, savedTranslations: removeSavedTranslation(window.localStorage, item.id) })}>Remove</button>

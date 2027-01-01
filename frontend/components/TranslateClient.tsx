@@ -368,7 +368,7 @@ export default function TranslateClient({
               showLookup ? <p className="tr-output-placeholder">No stored translation for this text. Try a single word, check the spelling, or look in the dictionary.</p> :
               showAuto ? null : <p className="tr-output-placeholder">{text.trim() ? (automaticAvailable ? "Waiting for typing to stop…" : "Select Translate to look up this text.") : mtUnavailable ? "Translates words and short phrases. Sentences are not available right now." : "Your translation will appear here."}</p>}
             {showAuto && activeDraft && <ExperimentalTranslation key={`${activeDraft.direction}:${activeDraft.text}`} query={activeDraft.text} direction={activeDraft.direction} automatic={automaticAvailable} />}
-            {(showLookup || longLookup) && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} automatic={automaticAvailable} />}
+            {(showLookup || longLookup) && primary?.source !== "owner_phrase" && <ExperimentalTranslation query={longLookup && localLong ? localLong.text : query} direction={longLookup && localLong ? localLong.direction : direction} automatic={automaticAvailable} />}
           </section>
         </div>
         </form>
