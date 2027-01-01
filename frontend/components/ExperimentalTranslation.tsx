@@ -193,7 +193,6 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
                 {current.result.experimental ? <>
                   <span className="tr-chip tr-chip-experimental">Experimental</span>
                   <span className="tr-chip tr-chip-unverified">Unreviewed</span>
-                  <span className="tr-exp-model">Model: {modelLabel(current.result.system)} · {shortVersion(current.result.system_version)}</span>
                 </> : <>
                   <span className="tr-chip">Approved phrase</span>
                   <span className="tr-chip tr-chip-verified">Verified</span>
@@ -202,6 +201,11 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
               <details className="tr-exp-about">
                 <summary>About this translation</summary>
                 <p className="tr-exp-note">{current.result.note}</p>
+                {current.result.experimental && <>
+                  <p className="tr-exp-note">Model: {modelLabel(current.result.system)} · {shortVersion(current.result.system_version)}{systems.length > 1 && ". Change it in Settings."}</p>
+                  {hosted && auto && <p className="tr-exp-note">{status.note}</p>}
+                  <button type="button" className="tr-exp-switch" disabled={loading || !query.trim()} onClick={generate}>Translate again</button>
+                </>}
               </details>
             </>
           )}
@@ -219,14 +223,6 @@ export default function ExperimentalTranslation({ query, direction, automatic }:
         </button>
       )}
       {hosted && !auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
-      <details className="tr-exp-options">
-        <summary>Options</summary>
-        {hosted && auto && <p className="tr-exp-note" id="tr-exp-provider-note">{status.note}</p>}
-        {systems.length > 1 && <p className="tr-exp-note">Model: {system ? modelLabel(system) : "default"}. Change it in the box above the translation.</p>}
-        {current?.result?.experimental && (
-          <button type="button" className="tr-exp-switch" disabled={loading || !query.trim()} onClick={generate}>Regenerate (experimental)</button>
-        )}
-      </details>
     </section>
   );
 }

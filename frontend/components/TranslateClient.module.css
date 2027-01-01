@@ -35,3 +35,24 @@
 .words a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-surface); color: var(--ds-ink); text-decoration: none; overflow-wrap: anywhere; }
 .words a:hover { border-color: var(--ds-ink-3); }
 .words a:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+
+/* The text card holds only the text: Clear sits in its corner, everything else is under Settings. */
+.page.page :global(.tr-source-panel) { position: relative; }
+.clear { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: none; color: var(--ds-ink-2); cursor: pointer; }
+.clear svg { width: 20px; height: 20px; }
+.clear:hover { background: var(--ds-surface-2); color: var(--ds-ink); }
+.clear:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: -2px; }
+.page.page.page.page .clear ~ :global(.tr-input) { width: calc(100% - 40px); }
+.hostedNote { flex-basis: 100%; margin: 0; color: var(--ds-ink-2); font-size: 14px; line-height: 1.4; }
+.page.page .settings { display: grid; gap: 12px; padding: 16px 20px; }
+.settings p { margin: 0; color: var(--ds-ink-2); font-size: 14px; line-height: 1.5; }
+.setting { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--ds-ink); font-size: 16px; cursor: pointer; }
+.setting input { flex: none; width: 22px; height: 22px; accent-color: var(--si-brand-gold); }
+.model { display: grid; gap: 6px; color: var(--ds-ink-2); font-size: 14px; }
+.model select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--ds-line); border-radius: 10px; background: var(--ds-surface); color: var(--ds-ink); font: inherit; font-size: 16px; }
+.setting input:focus-visible, .model select:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .page.page.page.page :global(.tr-hs) { gap: 28px; }
+  .page.page.page.page :global(.tr-output-panel .tr-exp) { margin-top: 0; }
+  .page.page.page.page :global(.tr-swap) { align-self: center; }
+}
