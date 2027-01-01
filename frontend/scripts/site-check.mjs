@@ -150,7 +150,7 @@ async function checkPage(browser, base, path, view) {
     for (const item of violations) report(path, `accessibility: ${item.id}`, `${item.help} — ${item.where} (${view.name})`);
     if (newYearRequests) {
       if (await page.locator(".tab-bar, .desktop-sidebar").count()) report(path, "greeting card inherits app navigation");
-      await page.getByRole("button", { name: "Receive my verse" }).click();
+      await page.getByRole("button", { name: "Receive your verse" }).click();
       await page.locator("blockquote").nth(2).waitFor({ timeout: 10_000 });
       const languages = await page.locator("blockquote").evaluateAll(nodes => nodes.map(node => node.lang));
       if (languages.join(",") !== "ctd,en,my") report(path, "multilingual card has incorrect editions", languages.join(","));
