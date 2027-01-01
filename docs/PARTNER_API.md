@@ -37,6 +37,11 @@ SZSD v4 rows mix workbook layers with different rights under one label, and the 
 layer per row, so they are judged as the release (`szsd_75k_v4`). Since v1.0 each row keeps its layer; a layer whose register record is pinned to a different workbook file than the one released is
 labelled not-allowed (`false`) until the owner re-attests that file (`rights_policy.py repin`).
 
+**Experimental machine translation is not for partners.** `POST /translate/experimental` runs models built on NLLB-200
+(CC BY-NC 4.0) and trained on Bible text that is not cleared for commercial use ([DATA_RIGHTS.md](DATA_RIGHTS.md)). It
+serves Siamsil's own free page. A request with a partner key is refused with 403, and a partner application must not call
+it without its key either.
+
 ## Partner API keys
 
 Without a key, an application shares the anonymous per-address allowance (`SIAMSIL_RATE_LIMIT_PER_MINUTE`, 120 a minute

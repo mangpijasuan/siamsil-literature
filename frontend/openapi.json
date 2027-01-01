@@ -4829,6 +4829,16 @@
             },
             "description": "Successful Response"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Partner applications may not use this route"
+          },
           "422": {
             "content": {
               "application/json": {
