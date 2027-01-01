@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ApiError, describeApiProblem, getBibleVersionBooks, getBibleVersionChapter, getBibleVersions } from "@/lib/api";
 import { bibleHref, formatReference, bookLabel } from "@/lib/bible/references";
-import { canExportText, chooseCardVersions, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
+import { canExportText, chooseCardVersions, ENGLISH_WISH, findVerse, LANGUAGE_LABELS, NEW_YEAR, pickReference, versePath, withoutBrackets, ZOMI_GREETING, ZOMI_WISH, type Selection, type VerseLanguage, type Version } from "@/lib/new-year-verse";
 import type { Problem } from "@/lib/problems";
 import StatusNotice from "@/components/StatusNotice";
 import Fireworks from "@/components/Fireworks";
@@ -242,7 +242,10 @@ export default function NewYearVerse({ initialSelection, fonts }: { initialSelec
               {card.passages.map(passage => <p key={passage.language}>{passage.version.name}{passage.version.copyright && <> · {passage.version.copyright}</>}</p>)}
               {card.passages.some(passage => !canExportText(passage.version)) && <p>The picture shows full text only for editions free to copy, and names the others. The link opens every verse.</p>}
             </div>
-          </div> : !problem && <p className={styles.prompt}>{busy ? "Finding your verse…" : "May the new year bring you peace, good health, happiness and beautiful new beginnings."}</p>}
+          </div> : !problem && (busy ? <p className={styles.wish}>Finding your verse…</p> : <>
+            <p className={styles.wish} lang="ctd">{ZOMI_WISH}</p>
+            <p className={styles.wishEnglish}>{ENGLISH_WISH}</p>
+          </>)}
         </div>
         <div className={styles.actions} data-revealed={Boolean(card)}>
           {actionMessage && <p role="status" className={styles.note}>{actionMessage}</p>}
