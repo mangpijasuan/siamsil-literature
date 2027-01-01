@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Bodoni_Moda, Cormorant } from "next/font/google";
 import NewYearVerse from "@/components/NewYearVerse";
-import { parseSelection, versePath } from "@/lib/new-year-verse";
+import { NEW_YEAR, parseSelection, versePath, ZOMI_GREETING } from "@/lib/new-year-verse";
 
 /** Invitation-style lettering, loaded on this page only. */
 const lettering = Cormorant({ subsets: ["latin"], weight: ["600"], style: ["normal", "italic"], variable: "--font-lettering" });
@@ -9,6 +9,9 @@ const numerals = Bodoni_Moda({ subsets: ["latin"], weight: ["500"], style: ["ita
 
 type Props = { searchParams: Promise<{ lang?: string; ref?: string; v?: string }> };
 
+const GREETING = `Happy New Year ${NEW_YEAR} (${ZOMI_GREETING})`;
+/** Raise this when the pictures change, so apps that kept the old one fetch it again. */
+const PICTURE_VERSION = 2;
 const TITLE = "Bible Verse for New Year 2027";
 const DESCRIPTION = "Happy New Year 2027! Open a Bible verse in Zomi, English and Burmese, and share it with family and friends.";
 
@@ -16,18 +19,18 @@ const DESCRIPTION = "Happy New Year 2027! Open a Bible verse in Zomi, English an
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const params = await searchParams;
   const selection = parseSelection(params.lang, params.ref, params.v);
-  const image = `/new-year/${selection?.reference.id ?? "isaiah-41-10"}.jpg`;
+  const image = `/new-year/${selection?.reference.id ?? "isaiah-41-10"}.jpg?v=${PICTURE_VERSION}`;
   return {
     title: TITLE,
     description: DESCRIPTION,
     alternates: { canonical: "/bible/new-year" },
     openGraph: {
-      type: "website", siteName: "Siamsil Literature", title: "Happy New Year 2027", description: DESCRIPTION,
+      type: "website", siteName: "Siamsil Literature", title: GREETING, description: DESCRIPTION,
       // Facebook posts the address given here, so it must be the shared verse and not the plain page.
       url: selection ? versePath(selection) : "/bible/new-year",
       images: [{ url: image, width: 1200, height: 630, alt: "Happy New Year 2027 with a Bible verse" }],
     },
-    twitter: { card: "summary_large_image", title: "Happy New Year 2027", description: DESCRIPTION, images: [image] },
+    twitter: { card: "summary_large_image", title: GREETING, description: DESCRIPTION, images: [image] },
   };
 }
 
