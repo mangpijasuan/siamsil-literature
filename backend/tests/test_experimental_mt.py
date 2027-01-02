@@ -69,6 +69,22 @@ class TranslatorTests(unittest.TestCase):
             (["ctd_Latn", "ZOMI_IN", "</s>"], ["eng_Latn"]),
         ])
 
+    def test_english_sentence_without_an_ending_mark_gets_a_full_stop(self) -> None:
+        model = translator()
+        model.translate("my mother is cooking ", "en-ctd")
+        self.assertEqual(model.translator.calls[0][0], ["eng_Latn", "my", "mother", "is", "cooking.", "</s>"])
+
+    def test_full_stop_is_added_only_where_it_is_missing(self) -> None:
+        for text in ("water", "good morning", "We will meet.", "Where are you?", "Come here now!", "He said this:",
+                     "He said \"I am here.\"", "one two three…", "one, two, three,"):
+            self.assertEqual(experimental_mt.with_full_stop(text, "en-ctd"), text)
+        self.assertEqual(experimental_mt.with_full_stop("I am home. I am tired", "en-ctd"), "I am home. I am tired.")
+        self.assertEqual(experimental_mt.with_full_stop('He said "I am here"', "en-ctd"), 'He said "I am here."')
+        self.assertEqual(experimental_mt.with_full_stop("I am home (at last)", "en-ctd"), "I am home (at last).")
+        self.assertEqual(experimental_mt.with_full_stop("at the cafe\u0301", "en-ctd"), "at the cafe\u0301.")
+        self.assertEqual(experimental_mt.with_full_stop("one two three four", "ctd-en"), "one two three four")
+        self.assertEqual(experimental_mt.with_full_stop("  ", "en-ctd"), "")
+
     def test_models_trained_with_the_old_token_still_work(self) -> None:
         model = translator({**VOCAB, "zom_Latn": 6})
         self.assertEqual(model.tokens["ctd"], "zom_Latn")
