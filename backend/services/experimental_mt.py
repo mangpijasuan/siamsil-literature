@@ -12,6 +12,7 @@ immediate children are serving folders (each with serving.json).
 from __future__ import annotations
 
 import json
+import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -28,6 +29,25 @@ NOTE = (
     "Made by an experimental model that may contain errors. It is not a verified translation; "
     "check important text with a Zomi speaker."
 )
+
+
+# Fewer words than this are usually a word or a greeting, which would only gain a stray full stop.
+MIN_SENTENCE_WORDS = 3
+
+
+def with_full_stop(text: str, direction: str) -> str:
+    """English as the model should read it. Without an ending mark it drops the end of the Zomi sentence ("... buh huan" for
+    "... buh huan hi."), and people seldom type one on a phone. The project owner chose the fuller form on 2027-01-01."""
+    text = text.rstrip()
+    if direction != "en-ctd" or len(text.split()) < MIN_SENTENCE_WORDS:
+        return text
+    body = text.rstrip("\"'”’)]»")
+    # NFC joins a letter and its accent, which phones may send as two characters.
+    if not unicodedata.normalize("NFC", body)[-1:].isalnum():
+        return text
+    closing = text[len(body):]
+    # He said "I am here."  but  I am home (at last).
+    return body + "." + closing if closing and not set(closing) & set(")]") else text + "."
 
 
 class ModelNotServable(RuntimeError):
@@ -65,7 +85,7 @@ class ExperimentalTranslator:
 
     def translate(self, text: str, direction: str) -> str:
         src, tgt = DIRECTIONS[direction]
-        pieces = self.tokenizer.encode(text, add_special_tokens=False).tokens[:MAX_SOURCE_TOKENS]
+        pieces = self.tokenizer.encode(with_full_stop(text, direction), add_special_tokens=False).tokens[:MAX_SOURCE_TOKENS]
         result = self.translator.translate_batch(
             [[self.tokens[src], *pieces, "</s>"]],
             target_prefix=[[self.tokens[tgt]]],
