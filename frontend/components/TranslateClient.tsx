@@ -9,7 +9,7 @@ import { useWordCompletions } from "@/lib/useWordCompletions";
 import { completeTrailingWord, completionPrefix, usefulCompletions } from "@/lib/wordComplete";
 import { pushHistory, useRecentSearches, useSavedTranslations } from "@/lib/localData";
 import { modelLabel, useMtSettings } from "@/lib/mtSettings";
-import { IconSwap } from "@/components/Icons";
+import { IconSettings, IconSwap } from "@/components/Icons";
 import ExperimentalTranslation from "@/components/ExperimentalTranslation";
 import SpellingSuggestions from "@/components/SpellingSuggestions";
 import StatusNotice from "@/components/StatusNotice";
@@ -45,6 +45,7 @@ function readAutoChoice(key: string): boolean | null {
 // "Detect language" stays as the reader left it while they move around the site (each lookup is a new page render).
 let rememberedDetect = true;
 const VISIBLE_ALTERNATES = 5;
+const HOSTED_NOTE = "When you pause, your text is sent to Siamsil and the hosted provider.";
 // English starters always use English → Zomi; no fabricated Zomi starter text.
 const EXAMPLES = ["water", "thank you", "good morning", "family", "school"];
 // Zomi input only: phones already complete English, and nothing completes Zomi.
@@ -104,7 +105,7 @@ export default function TranslateClient({
   const setDetect = (value: boolean) => { rememberedDetect = value; setDetectState(value); };
   // Shown on the tab once the looked-up text is clearly English; derived, so it survives the page render of each lookup.
   const detected: "English" | null = detect && query && looksEnglish(query) ? "English" : null;
-  const [panel, setPanel] = useState<"history" | "saved" | null>(null);
+  const [panel, setPanel] = useState<"history" | "saved" | "settings" | null>(null);
   const mt = useMtSettings();
   const saved = useSavedTranslations();
   const [pending, startTransition] = useTransition();
@@ -270,6 +271,11 @@ export default function TranslateClient({
         </div>
         <div className="tr-workbench-panels">
           <section className="tr-source-panel" aria-label={`${chosen.source.name} source text`}>
+          {text && (
+            <button type="button" className={styles.clear} onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" title="Clear" disabled={pending}>
+              <IconClose />
+            </button>
+          )}
           <label className="tr-panel-label" htmlFor="tr-source-input">Enter {chosen.source.name} text</label>
           <textarea
             id="tr-source-input"
@@ -319,28 +325,8 @@ export default function TranslateClient({
           )}
           {zomiInput && !pending && !looksEnglish(text) && <SpellingSuggestions value={text} onChange={setText} />}
           <div className="tr-input-bar">
-            {mt.status?.available && <>
-            <label className="tr-auto-input"><input type="checkbox" checked={autoWhileTyping} onChange={event => setAutoWhileTyping(event.target.checked)} aria-describedby="tr-auto-notice" /> Translate as you type</label>
-            <span className="tr-auto-note" id="tr-auto-notice">{hosted ? "Text is sent to Siamsil and the hosted provider after you pause when enabled." : "Text is sent to Siamsil after you pause when enabled."}</span>
-            <details className="tr-options">
-              <summary>Translation options</summary>
-              {mt.systems.length > 0 && (
-                <label className="tr-model-pick">
-                  <span className="tr-model-label">Translation model</span>
-                  <select value={mt.system ?? ""} onChange={(event) => mt.setSystem(event.target.value)} disabled={mt.systems.length < 2}>
-                    {mt.systems.map((item) => <option key={item.name} value={item.name}>{modelLabel(item.name)}</option>)}
-                  </select>
-                </label>
-              )}
-              <p className="tr-model-note">Experimental translations may contain mistakes.</p>
-            </details>
-            </>}
+            {hosted && <p className={styles.hostedNote}>{autoWhileTyping ? HOSTED_NOTE : "Automatic translation is off. Turn it on in Settings."}</p>}
             <span className="tr-count">{text.length}/{MAX_LENGTH}</span>
-            {text && (
-              <button type="button" className="tr-clear" onClick={() => { setText(""); submit(""); inputRef.current?.focus(); }} aria-label="Clear text and translation" disabled={pending}>
-                <IconClose /> <span>Clear</span>
-              </button>
-            )}
             {!automaticAvailable && <button type="submit" className="tr-submit" disabled={!text.trim() || text.length > MAX_LENGTH || pending}>
               {pending ? "Looking up…" : "Translate"}
             </button>}
@@ -382,8 +368,32 @@ export default function TranslateClient({
             <span className="tr-pill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1Z" /></svg></span>
             <span className="tr-pill-label">Saved{saved.items.length > 0 ? ` (${saved.items.length})` : ""}</span>
           </button>
+          {mt.status?.available && (
+            <button type="button" className="tr-pill" aria-expanded={panel === "settings"} aria-controls={panel === "settings" ? "tr-settings" : undefined} onClick={() => setPanel(panel === "settings" ? null : "settings")}>
+              <span className="tr-pill-icon" aria-hidden="true"><IconSettings /></span>
+              <span className="tr-pill-label">Settings</span>
+            </button>
+          )}
         </div>
-        {panel && (
+        {panel === "settings" && (
+          <section className={`tr-hs-panel ${styles.settings}`} id="tr-settings" aria-label="Translation settings">
+            <label className={styles.setting}>
+              <input type="checkbox" checked={autoWhileTyping} onChange={(event) => setAutoWhileTyping(event.target.checked)} aria-describedby="tr-auto-notice" />
+              <span>Translate as you type</span>
+            </label>
+            <p id="tr-auto-notice">When this is on, your text is sent to Siamsil{hosted ? " and the hosted provider" : ""} each time you pause.</p>
+            {mt.systems.length > 0 && (
+              <label className={styles.model}>
+                <span>Translation model</span>
+                <select value={mt.system ?? ""} onChange={(event) => mt.setSystem(event.target.value)} disabled={mt.systems.length < 2}>
+                  {mt.systems.map((item) => <option key={item.name} value={item.name}>{modelLabel(item.name)}</option>)}
+                </select>
+              </label>
+            )}
+            <p>Experimental translations may contain mistakes.</p>
+          </section>
+        )}
+        {(panel === "history" || panel === "saved") && (
           <section className="tr-hs-panel" id="tr-hs-panel" aria-label={panel === "history" ? "History" : "Saved translations"}>
             {panel === "history" ? (
               recent.length === 0 ? <p className="tr-hs-empty">Nothing yet. Words and phrases you translate are kept on this device only.</p> : (

@@ -6,7 +6,7 @@ import { getExperimentalTranslationStatus, type ExperimentalTranslationStatus } 
 import { modelLabel, pickDefaultSystem } from "@/lib/mtModel";
 
 /**
- * The experimental model the reader chose, shared by the model menu in the source card and the output card. The first
+ * The experimental model the reader chose, shared by the model menu under Settings and the output card. The first
  * choice is "Everyday (experimental)" when it is mounted; an explicit pick is remembered on this device only.
  */
 const KEY = "siamsil.mt.system";
