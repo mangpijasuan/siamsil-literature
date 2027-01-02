@@ -381,7 +381,7 @@ export default function TranslateClient({
               <input type="checkbox" checked={autoWhileTyping} onChange={(event) => setAutoWhileTyping(event.target.checked)} aria-describedby="tr-auto-notice" />
               <span>Translate as you type</span>
             </label>
-            <p id="tr-auto-notice">{hosted ? HOSTED_NOTE : "When this is on, your text is sent to Siamsil each time you pause."}</p>
+            <p id="tr-auto-notice">When this is on, your text is sent to Siamsil{hosted ? " and the hosted provider" : ""} each time you pause.</p>
             {mt.systems.length > 0 && (
               <label className={styles.model}>
                 <span>Translation model</span>
